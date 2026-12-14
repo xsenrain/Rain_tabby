@@ -1,8 +1,11 @@
 .p-2.h-100.d-flex.flex-column
+    .d-flex.align-items-center.px-2.py-2.mb-1
+        i.fas.fa-folder-open.me-2.text-muted
+        strong(translate) Profiles
     input.form-control.form-control-sm.mb-1(
         type='text',
         [(ngModel)]='filter',
-        [placeholder]='"Filter"|translate',
+        [placeholder]='"Search profiles"|translate',
         (ngModelChange)='onFilterChange()'
     )
 

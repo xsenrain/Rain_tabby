@@ -100,12 +100,12 @@ msgstr "允许在选定的文件夹中快速打开终端"
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:25
 #: locale/tmp-html/tabby-terminal/src/components/colorSchemeSettingsTab.component.html:11
 msgid "Always dark"
-msgstr "始终使用暗色"
+msgstr "深色"
 
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:27
 #: locale/tmp-html/tabby-terminal/src/components/colorSchemeSettingsTab.component.html:13
 msgid "Always light"
-msgstr "始终使用亮色"
+msgstr "浅色"
 
 #: locale/tmp-html/tabby-terminal/src/components/appearanceSettingsTab.component.html:2
 #: tabby-terminal/src/settings.ts:14
@@ -299,7 +299,7 @@ msgstr "关闭"
 
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:45
 msgid "Close and never show again"
-msgstr "关闭且不再提示"
+msgstr "开始使用"
 
 #: tabby-core/src/hotkeys.ts:240
 msgid "Close focused pane"
@@ -538,7 +538,7 @@ msgstr "新标签页的默认配置"
 
 #: locale/tmp-html/tabby-settings/src/components/editProfileGroupModal.component.html:16
 msgid "Default profile group settings"
-msgstr "默认配置设置"
+msgstr "会话分组默认设置"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:101
 msgid "Default profile settings"
@@ -825,6 +825,15 @@ msgid "File: {description}"
 msgstr "文件： {description}"
 
 #: tabby-settings/src/components/profilesSettingsTab.component.ts:9
+msgid "Imported from .ssh/config"
+msgstr "从 .ssh/config 导入"
+
+msgid "Search profiles"
+msgstr "搜索会话"
+
+msgid "New profile group"
+msgstr "新建会话分组"
+
 msgid "Filter"
 msgstr "筛选"
 
@@ -939,7 +948,7 @@ msgstr "取自配色方案"
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:23
 #: locale/tmp-html/tabby-terminal/src/components/colorSchemeSettingsTab.component.html:9
 msgid "From system"
-msgstr "来自系统"
+msgstr "跟随系统"
 
 #: locale/tmp-html/tabby-terminal/src/components/appearanceSettingsTab.component.html:44
 msgid "From theme"
@@ -1317,7 +1326,7 @@ msgstr "名称"
 
 #: tabby-settings/src/components/configSyncSettingsTab.component.ts:60
 msgid "Name for the new config"
-msgstr "新配置名称"
+msgstr "新会话名称"
 
 #: locale/tmp-html/tabby-ssh/src/components/sftpCreateDirectoryModal.component.html:3
 msgid "Name for the new directory"
@@ -1353,11 +1362,11 @@ msgstr "新名称"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:23
 msgid "New profile"
-msgstr "新配置"
+msgstr "新建会话"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:24
 msgid "New profile Group"
-msgstr "新建配置分组"
+msgstr "新建会话分组"
 
 #: tabby-terminal/src/tabContextMenu.ts:176
 msgid "New profile name"
@@ -1646,12 +1655,12 @@ msgstr "配置名称"
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:4
 #: tabby-electron/src/services/dockMenu.service.ts:40
 msgid "Profiles"
-msgstr "配置"
+msgstr "会话管理"
 
 #: tabby-core/src/commands.ts:32
 #: tabby-settings/src/settings.ts:58
 msgid "Profiles & connections"
-msgstr "配置和连接"
+msgstr "会话与连接"
 
 #: locale/tmp-html/tabby-local/src/components/commandLineEditor.component.html:12
 msgid "Program"
@@ -2030,7 +2039,7 @@ msgstr "在标签页上显示配置图标"
 
 #: tabby-core/src/hotkeys.ts:16
 msgid "Show profile selector"
-msgstr "显示配置选择器"
+msgstr "显示会话选择器"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:68
 msgid "Show recent profiles in selector"
@@ -2168,7 +2177,7 @@ msgstr "允许使用变量替换。"
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:19
 #: locale/tmp-html/tabby-terminal/src/components/colorSchemeSettingsTab.component.html:5
 msgid "Switch color scheme"
-msgstr "切换配色方案"
+msgstr "界面外观"
 
 #: tabby-core/src/tabContextMenu.ts:290
 msgid "Switch profile"
@@ -2276,7 +2285,7 @@ msgstr "终端标识"
 
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:7
 msgid "Thank you for downloading Tabby!"
-msgstr "感谢您下载 Tabby！"
+msgstr "设置语言、外观和快捷键，稍后可在设置中更改。"
 
 #: locale/tmp-html/tabby-settings/src/components/windowSettingsTab.component.html:5
 msgid "Theme"
@@ -2320,7 +2329,7 @@ msgstr "切换终端窗口"
 
 #: locale/tmp-html/tabby-core/src/components/welcomeTab.component.html:40
 msgid "Toggles the Tabby window visibility"
-msgstr "切换 Tabby 显示或隐藏"
+msgstr "显示或隐藏 RainTabby 窗口"
 
 #: locale/tmp-html/tabby-settings/src/components/windowSettingsTab.component.html:130
 #: locale/tmp-html/tabby-settings/src/components/windowSettingsTab.component.html:74

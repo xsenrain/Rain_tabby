@@ -1,15 +1,20 @@
 ---
-appId: org.tabby
-productName: Tabby
+appId: com.rain.tabby
+productName: RainTabby
 compression: normal
+publish:
+  provider: github
+  owner: xsenrain
+  repo: Rain_tabby
 npmRebuild: false
 protocols:
-  - name: Tabby URL
+  - name: RainTabby URL
     schemes:
-      - tabby
+      - raintabby
 files:
 - '**/*'
 - dist
+- '!dist/sentry.js*'
 - '!lib'
 - '!src'
 - '!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme,node.lib}'
@@ -39,6 +44,8 @@ files:
 extraResources:
 - builtin-plugins
 - extras
+- from: LICENSE
+  to: LICENSE-Tabby.txt
 asarUnpack:
 - 'dist/*.map'
 - node_modules/keytar/build/Release/*.node
@@ -46,7 +53,7 @@ asarUnpack:
 - node_modules/node-pty/build/Release/conpty/*
 win:
   icon: "./build/windows/icon.ico"
-  artifactName: tabby-${version}-portable-${env.ARCH}.${ext}
+  artifactName: RainTabby-Portable-${version}-${env.ARCH}.${ext}
   signtoolOptions:
     rfc3161TimeStampServer: http://timestamp.sectigo.com
   # OpenConsole.exe is already signed by Microsoft
@@ -54,14 +61,14 @@ win:
   - '!OpenConsole.exe'
 nsis:
   oneClick: false
-  artifactName: tabby-${version}-setup-${env.ARCH}.${ext}
+  artifactName: RainTabby-Setup-${version}-${env.ARCH}.${ext}
   installerIcon: "./build/windows/icon.ico"
   allowToChangeInstallationDirectory: true
-  shortcutName: Tabby Terminal
+  shortcutName: RainTabby
 mac:
   category: public.app-category.utilities
   icon: "./build/mac/icon.icns"
-  artifactName: tabby-${version}-macos-${env.ARCH}.${ext}
+  artifactName: RainTabby-macOS-${version}-${env.ARCH}.${ext}
   hardenedRuntime: true
   entitlements: "./build/mac/entitlements.plist"
   entitlementsInherit: "./build/mac/entitlements.plist"
@@ -81,13 +88,13 @@ mac:
 linux:
   category: "Utility;TerminalEmulator;System"
   icon: "./build/icons"
-  artifactName: tabby-${version}-linux-${env.ARCH}.${ext}
+  artifactName: RainTabby-Linux-${version}-${env.ARCH}.${ext}
   executableArgs:
   - "--no-sandbox"
   desktop:
     entry:
-      StartupWMClass: tabby
-      MimeType: x-scheme-handler/tabby
+      StartupWMClass: raintabby
+      MimeType: x-scheme-handler/raintabby
 snap:
   plugs:
   - default

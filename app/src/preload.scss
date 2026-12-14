@@ -11,7 +11,7 @@ app-root {
   height: 100vh;
   display: flex;
   animation: 0.5s ease-out fadeIn;
-  background-image: radial-gradient(#3a66820a 0%,  #000e17 30%, black 100%);
+  background-image: radial-gradient(#16324b 0%, #0c1c30 45%, #070f1d 100%);
   background-color: black;
 
   &>div {
@@ -27,7 +27,7 @@ app-root {
 
       .bar {
         transition: 1s ease-out width;
-        background: #a1c5e4;
+        background: #55e9dc;
         height: 3px;
         box-shadow: 0 0 2px #ffffff1f;
       }
@@ -47,7 +47,7 @@ app-root {
   width: 120px;
   height: 120px;
   background: url('../assets/logo.svg');
-  background-repeat: none;
+  background-repeat: no-repeat;
   background-size: contain;
   margin: auto;
 }
@@ -55,13 +55,9 @@ app-root {
 
 .tabby-title {
   color: #a1c5e4;
-  font-family: 'Source Sans Pro';
+  font-family: 'Segoe UI', sans-serif;
   text-align: center;
   font-weight: normal;
   font-size: 32px;
   margin: 0;
-
-  sup {
-      color: #842fe0;
-  }
 }

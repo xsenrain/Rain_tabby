@@ -12,7 +12,7 @@ export function logMainError (label: string, err: unknown): void {
     const message = `[${new Date().toISOString()}] ${label}: ${detail}\n`
     process.stderr.write(message)
     try {
-        const dir = process.env.TABBY_CONFIG_DIRECTORY ?? app.getPath('userData')
+        const dir = app.getPath('userData')
         fs.appendFileSync(path.join(dir, 'main-process-errors.log'), message)
     } catch { }
 }

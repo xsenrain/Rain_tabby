@@ -1,7 +1,3 @@
-!macro customInit
-  nsExec::Exec '"$LOCALAPPDATA\tabby\Update.exe" --uninstall -s'
-!macroend
-
 !macro removeOwnedTabbyRegistration KEY COMMAND_KEY ARGUMENTS
   ReadRegStr $R0 HKCU "Software\Classes\${KEY}\${COMMAND_KEY}" ""
   ${If} $R0 == '$INSTDIR\${APP_EXECUTABLE_FILENAME} ${ARGUMENTS}'
@@ -15,10 +11,10 @@
   ; same path rather than remove the installation.
   ${IfNot} ${isUpdated}
     Push $R0
-    !insertmacro removeOwnedTabbyRegistration "*\shell\Tabby" "command" 'paste "%V"'
-    !insertmacro removeOwnedTabbyRegistration "Directory\shell\Tabby" "command" 'open "%V"'
-    !insertmacro removeOwnedTabbyRegistration "Directory\Background\shell\Tabby" "command" 'open "%V"'
-    !insertmacro removeOwnedTabbyRegistration "tabby" "shell\open\command" '"%1"'
+    !insertmacro removeOwnedTabbyRegistration "*\shell\RainTabby" "command" 'paste "%V"'
+    !insertmacro removeOwnedTabbyRegistration "Directory\shell\RainTabby" "command" 'open "%V"'
+    !insertmacro removeOwnedTabbyRegistration "Directory\Background\shell\RainTabby" "command" 'open "%V"'
+    !insertmacro removeOwnedTabbyRegistration "raintabby" "shell\open\command" '"%1"'
     Pop $R0
   ${EndIf}
 !macroend

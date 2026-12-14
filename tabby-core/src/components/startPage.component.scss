@@ -15,13 +15,15 @@
 }
 
 .tabby-title {
-    margin: 0 0 60px;
+    margin: 10px 0 30px;
+    color: inherit;
+    font-weight: 600;
 }
 
 footer {
     flex: none;
     padding: 20px 30px;
-    background: rgba(0,0,0,.5);
+    border-top: 1px solid var(--theme-secondary);
 }
 
 .list-group-item ::ng-deep svg {

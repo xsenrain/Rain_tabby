@@ -10,8 +10,9 @@ input {
 
 .profile-tree {
     max-height: 100%;
-    overflow-y: scroll;
-    scrollbar-width: none;
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-width: thin;
 
     .fw-20 {
         width: 20px;

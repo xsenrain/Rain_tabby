@@ -88,15 +88,15 @@ export class PasswordStorageService {
     }
 
     private getKeytarKeyForConnection (profile: SSHProfile): string {
-        let key = `ssh@${profile.options.host}`
+        let key = `raintabby:ssh@${profile.options.host}`
         if (profile.options.port) {
-            key = `ssh@${profile.options.host}:${profile.options.port}`
+            key = `raintabby:ssh@${profile.options.host}:${profile.options.port}`
         }
         return key
     }
 
     private getKeytarKeyForPrivateKey (id: string): string {
-        return `ssh-private-key:${id}`
+        return `raintabby:ssh-private-key:${id}`
     }
 
     private getVaultKeyForConnection (profile: SSHProfile, username?: string) {

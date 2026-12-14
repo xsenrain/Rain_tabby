@@ -216,7 +216,7 @@ export class Application {
             this.tray.setContextMenu(contextMenu)
         }
 
-        this.tray.setToolTip(`Tabby ${app.getVersion()}`)
+        this.tray.setToolTip(`RainTabby ${app.getVersion()}`)
     }
 
     disableTray (): void {
@@ -305,7 +305,7 @@ export class Application {
             {
                 label: 'Application',
                 submenu: [
-                    { role: 'about', label: 'About Tabby' },
+                    { role: 'about', label: 'About RainTabby' },
                     { type: 'separator' },
                     {
                         label: 'Preferences',
@@ -371,7 +371,7 @@ export class Application {
                     {
                         label: 'Website',
                         click () {
-                            shell.openExternal('https://eugeny.github.io/tabby')
+                            shell.openExternal('https://github.com/xsenrain/Rain_tabby')
                         },
                     },
                 ],

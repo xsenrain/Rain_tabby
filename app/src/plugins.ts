@@ -80,7 +80,7 @@ export function initModuleLookup (userPluginsPath: string): void {
     paths.unshift(builtinPluginsPath)
     // paths.unshift(path.join((process as any).resourcesPath, 'app.asar', 'node_modules'))
     if (process.env.TABBY_PLUGINS) {
-        process.env.TABBY_PLUGINS.split(':').map(x => paths.push(normalizePath(x)))
+        process.env.TABBY_PLUGINS.split(path.delimiter).map(x => paths.push(normalizePath(x)))
     }
 
     // An inherited NODE_PATH (e.g. Tabby leaks its own into the shells it spawns,

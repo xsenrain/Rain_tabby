@@ -533,7 +533,7 @@ export class ProfilesService {
                     if (!group) {
                         group = {
                             id: `${slugify(profile.group!)}`,
-                            name: `${profile.group!}`,
+                            name: profile.group === 'Imported from .ssh/config' ? this.translate.instant('Imported from .ssh/config') : profile.group!,
                             editable: false,
                             profiles: [],
                         }

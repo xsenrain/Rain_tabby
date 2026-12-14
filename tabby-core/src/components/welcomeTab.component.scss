@@ -7,7 +7,28 @@
     overflow-y: auto;
 }
 
+.container {
+    max-width: 620px;
+    padding: 24px;
+}
+
+.tabby-title {
+    font-weight: 600;
+    color: inherit;
+}
+
+.form-line {
+    min-height: 66px;
+    border-bottom: 1px solid var(--theme-secondary);
+}
+
+.btn-primary {
+    min-width: 170px;
+    padding: 10px 24px;
+}
+
 .tabby-logo {
-    width: 60px;
-    height: 60px;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 12px;
 }

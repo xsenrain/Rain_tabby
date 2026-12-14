@@ -121,8 +121,13 @@ export class SettingsTabComponent extends BaseTabComponent {
 
     async checkForUpdates () {
         this.checkingForUpdate = true
-        this.updateAvailable = await this.updater.check()
-        this.checkingForUpdate = false
+        try {
+            this.updateAvailable = await this.updater.check()
+        } catch (e) {
+            await this.platform.showMessageBox({ type: 'warning', message: String(e), buttons: ['OK'] })
+        } finally {
+            this.checkingForUpdate = false
+        }
     }
 
     showReleaseNotes () {

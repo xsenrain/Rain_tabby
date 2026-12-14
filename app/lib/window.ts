@@ -57,14 +57,13 @@ export class Window {
 
         const maximized = this.windowConfig.get('maximized')
         const bwOptions: BrowserWindowConstructorOptions = {
-            width: 800,
-            height: 600,
-            title: 'Tabby',
+            width: 1120,
+            height: 740,
+            title: 'RainTabby',
             minWidth: 400,
             minHeight: 300,
             webPreferences: {
                 nodeIntegration: true,
-                preload: path.join(__dirname, 'sentry.js'),
                 backgroundThrottling: false,
                 contextIsolation: false,
             },

@@ -40,10 +40,10 @@ profileDefaults:
   ssh:
     disableDynamicTitle: true
 recoverTabs: true
-enableAnalytics: true
+enableAnalytics: false
 enableWelcomeTab: true
 electronFlags: []
-enableAutomaticUpdates: true
+enableAutomaticUpdates: false
 hideTray: false
 version: 1
 vault: null
@@ -59,6 +59,6 @@ hacks:
   disableTouchBar: false
   enableFluentBackground: false
   globalHotkey: null
-language: null
+language: zh-CN
 defaultQuickConnectProvider: "ssh"
-showProfileTree: false
+showProfileTree: true

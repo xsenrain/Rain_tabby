@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core'
 import { Logger, LogService, ConfigService, UpdaterService, PlatformService, TranslateService } from 'tabby-core'
 import { ElectronService } from '../services/electron.service'
 
-const UPDATES_URL = 'https://api.github.com/repos/eugeny/tabby/releases/latest'
+const UPDATES_URL = 'https://api.github.com/repos/xsenrain/Rain_tabby/releases/latest'
 
 @Injectable()
 export class ElectronUpdaterService extends UpdaterService {
@@ -101,6 +101,9 @@ export class ElectronUpdaterService extends UpdaterService {
         } else {
             this.logger.debug('Checking for updates through fallback method.')
             const response = await fetch(UPDATES_URL)
+            if (!response.ok) {
+                return false
+            }
             const data = await response.json()
             const version = data.tag_name.substring(1)
             if (this.electron.app.getVersion() !== version) {

@@ -57,7 +57,7 @@ function flattenMessageFormatTranslation (po: any) {
     const translation = {}
     po = po.translations['']
     for (const k of Object.keys(po)) {
-        translation[k] = po[k].msgstr[0] || k
+        translation[k] = (po[k].msgstr[0] || k).replace(/\bTabby\b(?! Web)/g, 'RainTabby')
     }
     return translation
 }

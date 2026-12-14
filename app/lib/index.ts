@@ -4,16 +4,11 @@ import { logMainError } from './errors'
 import { app, ipcMain, Menu, dialog } from 'electron'
 import { execFile } from 'child_process'
 
-// set userData Path on portable version
-import './portable'
-
-// set defaults of environment variables
 import 'dotenv/config'
-process.env.TABBY_PLUGINS ??= ''
-process.env.TABBY_CONFIG_DIRECTORY ??= app.getPath('userData')
+import './portable'
+process.env.TABBY_PLUGINS = process.env.RAINTABBY_PLUGINS ?? ''
 
 process.setSourceMapsEnabled(true)
-import './sentry'
 import './lru'
 import { parseArgs } from './cli'
 import { Application } from './app'
@@ -24,7 +19,7 @@ import { loadConfig } from './config'
 // any window or jump list, or Electron generates its own ID and windows split from the pinned icon.
 // Dev builds keep the default so they don't take over the installed app's pin and jump list.
 if (process.platform === 'win32' && !process.defaultApp) {
-    app.setAppUserModelId('org.tabby')
+    app.setAppUserModelId('com.rain.tabby')
 }
 
 const argv = parseArgs(process.argv, process.cwd())
@@ -43,17 +38,13 @@ process.mainModule = module
 
 const application = new Application(configStore)
 
-// Register tabby:// URL scheme
+// Register raintabby:// URL scheme
 if (process.platform === 'linux') {
     // setAsDefaultProtocolClient runs `xdg-settings set default-url-scheme-handler`,
     // which in xdg-utils 1.1.3 also makes Tabby the text/html handler on GNOME-like desktops
-    execFile('xdg-mime', ['default', process.env.CHROME_DESKTOP ?? 'tabby.desktop', 'x-scheme-handler/tabby'], () => null)
-} else if (process.defaultApp) {
-    if (process.argv.length >= 2) {
-        app.setAsDefaultProtocolClient('tabby', process.execPath, [process.argv[1]])
-    }
-} else {
-    app.setAsDefaultProtocolClient('tabby')
+    execFile('xdg-mime', ['default', process.env.CHROME_DESKTOP ?? 'raintabby.desktop', 'x-scheme-handler/raintabby'], () => null)
+} else if (!process.defaultApp && !process.env.PORTABLE_EXECUTABLE_FILE && !process.env.RAINTABBY_CONFIG_DIRECTORY) {
+    app.setAsDefaultProtocolClient('raintabby')
 }
 
 ipcMain.on('app:new-window', () => {
@@ -122,7 +113,7 @@ app.on('ready', async () => {
         window.focus()
     } catch (err) {
         logMainError('Failed to open window', err)
-        dialog.showErrorBox('Tabby failed to start', String(err?.stack ?? err))
+        dialog.showErrorBox('RainTabby failed to start', String(err?.stack ?? err))
         app.exit(1)
     }
 })
