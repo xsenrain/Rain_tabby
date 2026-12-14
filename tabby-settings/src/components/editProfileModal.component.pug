@@ -19,6 +19,10 @@
                 )
 
             .mb-3(*ngIf='defaultsMode === "disabled"')
+                label(translate) Notes
+                input.form-control(type='text', maxlength='256', [(ngModel)]='profile.notes')
+
+            .mb-3(*ngIf='defaultsMode === "disabled"')
                 label(translate) Group
                 input.form-control(
                     type='text',

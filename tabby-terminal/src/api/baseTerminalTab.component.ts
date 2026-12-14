@@ -74,6 +74,14 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
     ]
 
     session: BaseSession|null = null
+    protected connectingProfile = false
+
+    getProfileConnection (): ReturnType<BaseTabComponent['getProfileConnection']> {
+        const id = this.profile?.id
+        const state = this.session?.open ? 'online' : this.connectingProfile ? 'connecting' : 'offline'
+        return id ? { id, state } : null
+    }
+
     savedState?: any
     savedStateIsLive = false
 

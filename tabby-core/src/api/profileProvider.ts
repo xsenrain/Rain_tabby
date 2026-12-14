@@ -10,6 +10,7 @@ export interface Profile {
     type: string
     name: string
     group: string
+    notes?: string
     options: any
 
     icon: string | null
@@ -52,6 +53,15 @@ export type PartialProfileGroup<T extends ProfileGroup> = Omit<Omit<{
 }, 'id'>, 'name'> & {
     id: string
     name: string
+}
+
+/** Dialogs provided by tabby-settings to both the sidebar and settings page. */
+export abstract class ProfileEditor {
+    abstract newProfile (base?: PartialProfile<Profile>, groupId?: string): Promise<void>
+    abstract editProfile (profile: PartialProfile<Profile>): Promise<void>
+    abstract deleteProfile (profile: PartialProfile<Profile>): Promise<void>
+    abstract newProfileGroup (parentGroupId?: string): Promise<void>
+    abstract editProfileGroup (group: PartialProfileGroup<ProfileGroup>): Promise<void>
 }
 
 export interface ProfileSettingsComponent<P extends Profile, PP extends ProfileProvider<P>> {

@@ -2,77 +2,85 @@
     background-color: var(--theme-bg-more-2);
     position: relative;
     border-right: 1px solid var(--theme-secondary);
+    flex-shrink: 0;
 }
 
-input {
-    border: 1px solid var(--theme-secondary);
+.tree-heading {
+    padding: 10px 8px 6px 14px;
+    min-height: 40px;
+}
+
+.tool {
+    border: 0;
+    color: inherit;
+    background: none;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    font-size: 12px;
+    opacity: .8;
+    &:hover, &:focus-visible {
+        opacity: 1;
+        background-color: var(--theme-secondary);
+    }
+    &:disabled { opacity: .3; }
+}
+
+.search-box {
+    position: relative;
+    margin: 4px 10px 9px;
+    i {
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        font-size: 12px;
+        transform: translateY(-50%);
+    }
+    input {
+        padding-left: 30px;
+        border: 1px solid var(--theme-secondary);
+    }
 }
 
 .profile-tree {
-    max-height: 100%;
-    overflow-y: auto;
     min-height: 0;
+    overflow-y: auto;
     scrollbar-width: thin;
-
-    .fw-20 {
-        width: 20px;
-    }
-
-    .fas.fa-chevron-right,
-    .fas.fa-chevron-down {
-        font-size: .7rem;
-    }
-
-    profile-icon {
-        width: 15px;
-        height: 15px;
-    }
-
-    .tree-item {
-        text-decoration: none;
-        color: inherit;
-        padding: calc(.25rem * calc(var(--spaciness) * var(--spaciness))) 0;
-        padding-right: .25rem;
-        border-radius: .3rem;
-        cursor: pointer;
-        overflow: hidden;
-        position: relative;
-        display: flex;
-        align-items: center;
-        &:hover {
-            background-color: var(--theme-secondary);
-            .actions {
-                display: flex;
-            }
-        }
-
-        .actions {
-            display: none;
-            position: absolute;
-            right: 0;
-            flex-direction: row;
-            gap: calc(.25rem * calc(var(--spaciness) * var(--spaciness)));
-            height: 100%;
-            padding: calc(.25rem * calc(var(--spaciness) * var(--spaciness)));
-            background: var(--theme-secondary);
-            .action {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                height: 100%;
-                font-size: 0.6rem;
-                background-color: var(--theme-bg-more-2);
-                border-radius: .2rem;
-                padding: 0 calc(.34rem * calc(var(--spaciness) * var(--spaciness)));
-                &:hover {
-                    background-color: var(--theme-primary);
-                    color: var(--theme-secondary);
-                }
-            }
-        }
-    }
+    scrollbar-color: var(--theme-secondary) transparent;
+    padding: 0 6px 10px;
 }
 
+.tree-item {
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 6px;
+    width: 100%;
+    height: 29px;
+    padding: 3px 8px;
+    border: none;
+    color: inherit;
+    background: transparent;
+    border-radius: 5px;
+    cursor: pointer;
+    &:hover, &:focus-within { background: var(--theme-secondary); }
+    &.current {
+        background: rgba(63, 168, 240, .13);
+    }
+    &.selected { outline: 1px solid #40acf6; outline-offset: -1px; }
+}
+
+.group-row {
+    font-weight: 500;
+    .chevron { width: 10px; font-size: 10px; }
+}
+
+.empty { padding: 3px 6px 8px 24px; font-size: 12px; }
+
+profile-icon { width: 16px; flex: none; }
+.online profile-icon { color: #22bd86; }
+.connecting profile-icon { color: #e2a638; }
 
 :host(.mac-inset) {
     padding-top: var(--tabs-height);

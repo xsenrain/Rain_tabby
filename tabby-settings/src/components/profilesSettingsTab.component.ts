@@ -1,10 +1,8 @@
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
-import deepClone from 'clone-deep'
 import { Component, Inject } from '@angular/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
-import { ConfigService, HostAppService, Profile, SelectorService, ProfilesService, PlatformService, BaseComponent, PartialProfile, ProfileProvider, TranslateService, Platform, ProfileGroup, PartialProfileGroup, QuickConnectProfileProvider } from 'tabby-core'
+import { ConfigService, HostAppService, Profile, ProfileEditor, ProfilesService, PlatformService, BaseComponent, PartialProfile, ProfileProvider, TranslateService, Platform, ProfileGroup, PartialProfileGroup, QuickConnectProfileProvider } from 'tabby-core'
 import { EditProfileModalComponent } from './editProfileModal.component'
-import { EditProfileGroupModalComponent, EditProfileGroupModalComponentResult } from './editProfileGroupModal.component'
 
 _('Filter')
 _('Ungrouped')
@@ -36,7 +34,7 @@ export class ProfilesSettingsTabComponent extends BaseComponent {
         public hostApp: HostAppService,
         @Inject(ProfileProvider) public profileProviders: ProfileProvider<Profile>[],
         private profilesService: ProfilesService,
-        private selector: SelectorService,
+        public editor: ProfileEditor,
         private ngbModal: NgbModal,
         private platform: PlatformService,
         private translate: TranslateService,
@@ -68,160 +66,6 @@ export class ProfilesSettingsTabComponent extends BaseComponent {
 
     launchProfile (profile: PartialProfile<Profile>): void {
         this.profilesService.openNewTabForProfile(profile)
-    }
-
-    async newProfile (base?: PartialProfile<Profile>): Promise<void> {
-        if (!base) {
-            let profiles = await this.profilesService.getProfiles()
-            profiles = profiles.filter(x => !this.isProfileBlacklisted(x))
-            base = await this.selector.show(
-                this.translate.instant('Select a base profile to use as a template'),
-                profiles.map(p => ({
-                    icon: p.icon ?? undefined,
-                    description: this.profilesService.getDescription(p) ?? undefined,
-                    name: p.group ? `${this.profilesService.resolveProfileGroupName(p.group)} / ${p.name}` : p.name,
-                    group: p.isTemplate ? this.translate.instant('Template') : this.translate.instant('Duplicate an existing profile'),
-                    result: p,
-                    weight: p.isTemplate ? 0 : 1,
-                })),
-            ).catch(() => undefined)
-            if (!base) {
-                return
-            }
-        }
-        const baseProfile: PartialProfile<Profile> = deepClone(base)
-        delete baseProfile.id
-        if (base.isTemplate) {
-            baseProfile.name = ''
-        } else if (!base.isBuiltin) {
-            baseProfile.name = this.translate.instant('{name} copy', base)
-        }
-        baseProfile.isBuiltin = false
-        baseProfile.isTemplate = false
-        const result = await this.showProfileEditModal(baseProfile)
-        if (!result) {
-            return
-        }
-        if (!result.name) {
-            const cfgProxy = this.profilesService.getConfigProxyForProfile(result)
-            result.name = this.profilesService.providerForProfile(result)?.getSuggestedName(cfgProxy) ?? this.translate.instant('{name} copy', base)
-        }
-        await this.profilesService.newProfile(result)
-        await this.config.save()
-    }
-
-    async editProfile (profile: PartialProfile<Profile>): Promise<void> {
-        const result = await this.showProfileEditModal(profile)
-        if (!result) {
-            return
-        }
-        await this.profilesService.writeProfile(result)
-        await this.config.save()
-    }
-
-    async showProfileEditModal (profile: PartialProfile<Profile>): Promise<PartialProfile<Profile>|null> {
-        const modal = this.ngbModal.open(
-            EditProfileModalComponent,
-            { size: 'lg' },
-        )
-        const provider = this.profilesService.providerForProfile(profile)
-        if (!provider) {
-            throw new Error('Cannot edit a profile without a provider')
-        }
-        modal.componentInstance.partialProfile = deepClone(profile)
-        modal.componentInstance.profileProvider = provider
-
-        const result = await modal.result.catch(() => null)
-        if (!result) {
-            return null
-        }
-
-        result.type = provider.id
-        return result
-    }
-
-    async deleteProfile (profile: PartialProfile<Profile>): Promise<void> {
-        if ((await this.platform.showMessageBox(
-            {
-                type: 'warning',
-                message: this.translate.instant('Delete "{name}"?', profile),
-                buttons: [
-                    this.translate.instant('Delete'),
-                    this.translate.instant('Keep'),
-                ],
-                defaultId: 1,
-                cancelId: 1,
-            },
-        )).response === 0) {
-            await this.profilesService.deleteProfile(profile)
-            await this.config.save()
-        }
-    }
-
-    async newProfileGroup (): Promise<void> {
-        this.editProfileGroup({
-            id: 'new',
-            name: '',
-            icon: 'far fa-folder',
-        })
-    }
-
-    async editProfileGroup (group: PartialProfileGroup<CollapsableProfileGroup>): Promise<void> {
-        const result = await this.showProfileGroupEditModal(group)
-        if (!result) {
-            return
-        }
-
-        await this.profilesService.writeProfileGroup(ProfilesSettingsTabComponent.collapsableIntoPartialProfileGroup(result))
-        await this.config.save()
-    }
-
-    async showProfileGroupEditModal (group: PartialProfileGroup<CollapsableProfileGroup>): Promise<PartialProfileGroup<CollapsableProfileGroup>|null> {
-        const modal = this.ngbModal.open(
-            EditProfileGroupModalComponent,
-            { size: 'lg' },
-        )
-
-        modal.componentInstance.group = deepClone(group)
-        modal.componentInstance.providers = this.profileProviders
-
-        const result: EditProfileGroupModalComponentResult<CollapsableProfileGroup> | null = await modal.result.catch(() => null)
-        if (!result) {
-            return null
-        }
-
-        if (result.provider) {
-            return this.editProfileGroupDefaults(result.group, result.provider)
-        }
-
-        return result.group
-    }
-
-    private async editProfileGroupDefaults (group: PartialProfileGroup<CollapsableProfileGroup>, provider: ProfileProvider<Profile>): Promise<PartialProfileGroup<CollapsableProfileGroup>|null> {
-        const modal = this.ngbModal.open(
-            EditProfileModalComponent,
-            { size: 'lg' },
-        )
-        const model = group.defaults?.[provider.id] ?? {}
-        model.type = provider.id
-        modal.componentInstance.partialProfile = Object.assign({}, model)
-        modal.componentInstance.profileProvider = provider
-        modal.componentInstance.defaultsMode = 'group'
-
-        const result = await modal.result.catch(() => null)
-        if (result) {
-            // Fully replace the config
-            for (const k in model) {
-                // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-                delete model[k]
-            }
-            Object.assign(model, result)
-            if (!group.defaults) {
-                group.defaults = {}
-            }
-            group.defaults[provider.id] = model
-        }
-        return this.showProfileGroupEditModal(group)
     }
 
     async deleteProfileGroup (group: PartialProfileGroup<ProfileGroup>): Promise<void> {
@@ -371,13 +215,6 @@ export class ProfilesSettingsTabComponent extends BaseComponent {
         const profileGroupCollapsed = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
         profileGroupCollapsed[group.id] = group.collapsed
         window.localStorage.profileGroupCollapsed = JSON.stringify(profileGroupCollapsed)
-    }
-
-    private static collapsableIntoPartialProfileGroup (group: PartialProfileGroup<CollapsableProfileGroup>): PartialProfileGroup<ProfileGroup> {
-        const g: any = { ...group }
-        delete g.collapsed
-        delete g.children
-        return g
     }
 
     private static intoPartialCollapsableProfileGroup (group: PartialProfileGroup<ProfileGroup>, collapsed: boolean): PartialProfileGroup<CollapsableProfileGroup> {

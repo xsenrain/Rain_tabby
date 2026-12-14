@@ -1,20 +1,20 @@
-import { Component, HostBinding, HostListener, Input } from '@angular/core'
+import { Component, ElementRef, HostBinding, HostListener, Inject, Input, Optional } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
-import deepClone from 'clone-deep'
-import FuzzySearch from 'fuzzy-search'
-
 import { ConfigService } from '../services/config.service'
 import { ProfilesService } from '../services/profiles.service'
 import { AppService } from '../services/app.service'
 import { PlatformService } from '../api/platform'
-import { ProfileProvider } from '../api/index'
-import { PartialProfileGroup, ProfileGroup, PartialProfile, Profile } from '../index'
+import { MenuItemOptions } from '../api/menu'
+import { ProfileEditor, PartialProfileGroup, ProfileGroup, PartialProfile, Profile } from '../api/profileProvider'
 import { BaseComponent } from './base.component'
+import { SplitTabComponent } from './splitTab.component'
+import { PromptModalComponent } from './promptModal.component'
+import { addConnection, ConnectionState, moveSelection, profileAddress, searchEntries, TreeEntry } from './profileTree.util'
 
-interface CollapsableProfileGroup extends ProfileGroup {
-    collapsed: boolean
-    children: PartialProfileGroup<CollapsableProfileGroup>[]
+interface TreeGroup extends PartialProfileGroup<ProfileGroup> {
+    collapsed?: boolean
+    children?: TreeGroup[]
 }
 
 /** @hidden */
@@ -24,12 +24,17 @@ interface CollapsableProfileGroup extends ProfileGroup {
     templateUrl: './profileTree.component.pug',
 })
 export class ProfileTreeComponent extends BaseComponent {
-    profileGroups: PartialProfileGroup<ProfileGroup>[] = []
-    rootGroups: PartialProfileGroup<ProfileGroup>[] = []
-
-    filteredProfiles: PartialProfile<Profile>[] = []
     @Input() filter = ''
-
+    rootGroups: TreeGroup[] = []
+    favorites = new Set<string>()
+    details = new Map<string, string>()
+    activeId?: string
+    states = new Map<string, ConnectionState>()
+    selectedIndex = 0
+    private entries = new Map<string, TreeEntry>()
+    private groups: TreeGroup[] = []
+    private roots: TreeGroup[] = []
+    private generation = 0
 
     panelMinWidth = 200
     panelMaxWidth = 600
@@ -45,205 +50,224 @@ export class ProfileTreeComponent extends BaseComponent {
         private profilesService: ProfilesService,
         private translate: TranslateService,
         private ngbModal: NgbModal,
+        private element: ElementRef<HTMLElement>,
+        @Optional() @Inject(ProfileEditor) public editor: ProfileEditor|null,
     ) {
         super()
     }
 
     async ngOnInit (): Promise<void> {
-        await this.loadTreeItems()
         this.subscribeUntilDestroyed(this.config.changed$, () => this.loadTreeItems())
-        this.app.tabsChanged$.subscribe(() => this.tabStateChanged())
-        this.app.activeTabChange$.subscribe(() => this.tabStateChanged())
+        this.subscribeUntilDestroyed(this.profilesService.recentProfilesChanged$, () => this.refreshGroups())
+        await this.loadTreeItems()
     }
 
+    @HostListener('window:storage', ['$event'])
+    onStorage (event: StorageEvent): void {
+        if (event.key === 'favoriteProfileIds' || event.key === 'recentProfiles') {
+            this.refreshGroups()
+        }
+    }
 
     private async loadTreeItems (): Promise<void> {
-        const profileGroupCollapsed = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
-        let groups = await this.profilesService.getProfileGroups({ includeNonUserGroup: true, includeProfiles: true })
-
-        for (const group of groups) {
-            if (group.profiles?.length) {
-                // remove template profiles
-                group.profiles = group.profiles.filter(x => !x.isTemplate)
-
-                // remove blocklisted profiles
-                group.profiles = group.profiles.filter(x => x.id && !this.config.store.profileBlacklist.includes(x.id))
+        const generation = ++this.generation
+        const groups = await this.profilesService.getProfileGroups({ includeNonUserGroup: true, includeProfiles: true })
+        if (generation !== this.generation) {
+            return
+        }
+        const collapsed = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
+        this.entries.clear()
+        this.details.clear()
+        this.groups = groups.filter(g => this.config.store.terminal.showBuiltinProfiles || g.id !== 'built-in')
+        const rank = (g: TreeGroup) => g.id === 'ungrouped' ? 0 : g.editable ? 1 : 2
+        this.groups.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+        for (const group of this.groups) {
+            group.collapsed = collapsed[group.id] ?? false
+            group.profiles = (group.profiles ?? []).filter(p => p.id && !p.isTemplate && !this.config.store.profileBlacklist.includes(p.id))
+            for (const profile of group.profiles) {
+                const options = this.profilesService.getConfigProxyForProfile({ ...profile }).options
+                const address = profileAddress(profile.type, options)
+                this.details.set(profile.id!, [...new Set([profile.name, address, profile.notes].filter(Boolean))].join('\n'))
+                this.entries.set(profile.id!, { profile, address, group: group.name })
             }
         }
-
-        if (!this.config.store.terminal.showBuiltinProfiles) { groups = groups.filter(g => g.id !== 'built-in') }
-
-        groups.sort((a, b) => a.name.localeCompare(b.name))
-        groups.sort((a, b) => (a.id === 'built-in' || !a.editable ? 1 : 0) - (b.id === 'built-in' || !b.editable ? 1 : 0))
-        groups.sort((a, b) => (a.id === 'ungrouped' ? 0 : 1) - (b.id === 'ungrouped' ? 0 : 1))
-        this.profileGroups = groups.map(g => ProfileTreeComponent.intoPartialCollapsableProfileGroup(g, profileGroupCollapsed[g.id] ?? false))
-        this.rootGroups = this.profilesService.buildGroupTree(this.profileGroups)
+        this.roots = this.profilesService.buildGroupTree(this.groups)
+        this.refreshGroups()
     }
 
-    private async editProfile (profile: PartialProfile<Profile>): Promise<void> {
-        const { EditProfileModalComponent } = window['nodeRequire']('tabby-settings')
-        const modal = this.ngbModal.open(
-            EditProfileModalComponent,
-            { size: 'lg' },
-        )
-
-        const provider = this.profilesService.providerForProfile(profile)
-        if (!provider) { throw new Error('Cannot edit a profile without a provider') }
-
-        modal.componentInstance.partialProfile = deepClone({ ...profile })
-        modal.componentInstance.profileProvider = provider
-
-        const result = await modal.result.catch(() => null)
-        if (!result) { return }
-
-        result.type = provider.id
-
-        await this.profilesService.writeProfile(result)
-        await this.config.save()
-    }
-
-    private async editProfileGroup (group: PartialProfileGroup<CollapsableProfileGroup>): Promise<void> {
-        const { EditProfileGroupModalComponent } = window['nodeRequire']('tabby-settings')
-
-        const modal = this.ngbModal.open(
-            EditProfileGroupModalComponent,
-            { size: 'lg' },
-        )
-
-        modal.componentInstance.group = deepClone(group)
-        modal.componentInstance.providers = this.profilesService.getProviders()
-
-        const result: PartialProfileGroup<ProfileGroup & { group: PartialProfileGroup<CollapsableProfileGroup>, provider?: ProfileProvider<Profile> }> | null = await modal.result.catch(() => null)
-        if (!result) { return }
-        if (!result.group) { return }
-
-        if (result.provider) {
-            return this.editProfileGroupDefaults(result.group, result.provider)
+    refreshGroups (): void {
+        this.favorites = new Set(JSON.parse(window.localStorage.favoriteProfileIds ?? '[]'))
+        this.selectedIndex = 0
+        if (this.filter.trim()) {
+            this.rootGroups = [{
+                id: 'search',
+                name: this.translate.instant('Filter results'),
+                icon: 'fas fa-search',
+                profiles: searchEntries([...this.entries.values()], this.filter).map(entry => entry.profile),
+            }]
+            return
         }
-
-        delete result.group.collapsed
-        delete result.group.children
-        await this.profilesService.writeProfileGroup(result.group)
-        await this.config.save()
-    }
-
-    private async editProfileGroupDefaults (group: PartialProfileGroup<CollapsableProfileGroup>, provider: ProfileProvider<Profile>): Promise<void> {
-        const { EditProfileModalComponent } = window['nodeRequire']('tabby-settings')
-
-        const modal = this.ngbModal.open(
-            EditProfileModalComponent,
-            { size: 'lg' },
-        )
-        const model = group.defaults?.[provider.id] ?? {}
-        model.type = provider.id
-        modal.componentInstance.profile = Object.assign({}, model)
-        modal.componentInstance.profileProvider = provider
-        modal.componentInstance.defaultsMode = 'group'
-
-        const result = await modal.result.catch(() => null)
-        if (result) {
-            // Fully replace the config
-            for (const k in model) {
-                // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-                delete model[k]
-            }
-            Object.assign(model, result)
-            if (!group.defaults) {
-                group.defaults = {}
-            }
-            group.defaults[provider.id] = model
+        const collapsed = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
+        const favorites: TreeGroup = {
+            id: 'favorites',
+            name: this.translate.instant('Favorites'),
+            icon: 'fas fa-star',
+            collapsed: collapsed.favorites ?? false,
+            profiles: [...this.favorites].flatMap(id => this.entries.get(id)?.profile ?? []),
         }
-        return this.editProfileGroup(group)
+        const recent: TreeGroup = {
+            id: 'recent',
+            name: this.translate.instant('Recent'),
+            icon: 'fas fa-history',
+            collapsed: collapsed.recent ?? true,
+            profiles: this.profilesService.getRecentProfiles().flatMap(p => p.id ? this.entries.get(p.id)?.profile ?? [] : p),
+        }
+        this.rootGroups = [...[favorites, recent].filter(group => group.profiles?.length), ...this.roots]
     }
 
-    async profileContextMenu (profile: PartialProfile<Profile>, event: MouseEvent): Promise<void> {
+    toggleFavorite (id: string): void {
+        if (!this.favorites.delete(id)) {
+            this.favorites.add(id)
+        }
+        window.localStorage.favoriteProfileIds = JSON.stringify([...this.favorites])
+        this.refreshGroups()
+    }
+
+    // Only inspect open panes. No network probes or polling timers.
+    ngDoCheck (): void {
+        const active = this.app.activeTab
+        this.activeId = (active instanceof SplitTabComponent ? active.getFocusedTab() : active)?.getProfileConnection()?.id
+        this.states.clear()
+        for (const tab of this.app.tabs) {
+            for (const pane of tab instanceof SplitTabComponent ? tab.getAllTabs() : [tab]) {
+                const connection = pane.getProfileConnection()
+                if (connection) {
+                    addConnection(this.states, connection.id, connection.state)
+                }
+            }
+        }
+    }
+
+    onSearchKey (event: KeyboardEvent): void {
+        if (event.isComposing || !this.filter.trim() || !['ArrowUp', 'ArrowDown', 'Enter', 'Escape'].includes(event.key)) {
+            return
+        }
         event.preventDefault()
-
-        this.platform.popupContextMenu([
-            {
-                type: 'normal',
-                label: this.translate.instant('Run'),
-                click: () => this.launchProfile(profile),
-            },
-            {
-                type: 'normal',
-                label: this.translate.instant('Edit profile'),
-                click: () => this.editProfile(profile),
-                enabled: !(profile.isBuiltin ?? profile.isTemplate),
-            },
-        ])
+        event.stopPropagation()
+        const results = this.rootGroups[0].profiles ?? []
+        if (event.key === 'Escape') {
+            this.filter = ''
+            this.refreshGroups()
+        } else if (event.key === 'Enter') {
+            if (results[this.selectedIndex] && !event.repeat) {
+                this.launchProfile(results[this.selectedIndex])
+            }
+        } else if (results.length) {
+            this.selectedIndex = moveSelection(this.selectedIndex, event.key === 'ArrowDown' ? 1 : -1, results.length)
+            this.element.nativeElement.querySelectorAll('.profile-row')[this.selectedIndex].scrollIntoView({ block: 'nearest' })
+        }
     }
 
-    async groupContextMenu (group: PartialProfileGroup<CollapsableProfileGroup>, event: MouseEvent): Promise<void> {
-        event.preventDefault()
-        this.platform.popupContextMenu([
-            {
-                type: 'normal',
-                label: group.collapsed ? this.translate.instant('Expand group') : this.translate.instant('Collapse group'),
-                click: () => this.toggleGroupCollapse(group),
-            },
-            {
-                type: 'normal',
-                label: this.translate.instant('Open all in group'),
-                click: () => this.profilesService.launchProfiles(this.getGroupProfiles(group)),
-                enabled: this.getGroupProfiles(group).some(x => !x.isBuiltin),
-            },
-            {
-                type: 'normal',
-                label: this.translate.instant('Edit group'),
-                click: () => this.editProfileGroup(group),
-                enabled: group.editable,
-            },
-        ])
+    private async renameProfile (profile: PartialProfile<Profile>): Promise<void> {
+        const modal = this.ngbModal.open(PromptModalComponent)
+        modal.componentInstance.prompt = this.translate.instant('New profile name')
+        modal.componentInstance.value = profile.name
+        const result = await modal.result.catch(() => null)
+        const name = result?.value?.trim()
+        if (name && name !== profile.name) {
+            await this.profilesService.writeProfile({ ...profile, name })
+            await this.config.save()
+        }
     }
 
-    private getGroupProfiles (group: PartialProfileGroup<CollapsableProfileGroup>): PartialProfile<Profile>[] {
+    private creationItems (groupId = ''): MenuItemOptions[] {
+        if (!this.editor) {
+            return []
+        }
         return [
-            ...(group.profiles ?? []),
-            ...(group.children ?? []).flatMap(child => this.getGroupProfiles(child)),
+            { label: this.translate.instant('New profile'), click: () => this.editor?.newProfile(undefined, groupId) },
+            { label: this.translate.instant('New profile group'), click: () => this.editor?.newProfileGroup(groupId) },
         ]
     }
 
-    private async tabStateChanged (): Promise<void> {
-        // TODO: show active tab in the side panel with eye icon
+    showCreationMenu (event: MouseEvent): void {
+        event.preventDefault()
+        if (this.editor) {
+            this.platform.popupContextMenu(this.creationItems(), event)
+        }
     }
 
-    async launchProfile<P extends Profile> (profile: PartialProfile<P>): Promise<any> {
+    profileContextMenu (profile: PartialProfile<Profile>, event: MouseEvent): void {
+        event.preventDefault()
+        event.stopPropagation()
+        const menu: MenuItemOptions[] = [
+            { label: this.translate.instant('Run'), click: () => this.launchProfile(profile) },
+        ]
+        if (profile.id) {
+            const id = profile.id
+            menu.push({
+                label: this.translate.instant(this.favorites.has(id) ? 'Remove from favorites' : 'Add to favorites'),
+                click: () => this.toggleFavorite(id),
+            })
+        }
+        if (this.editor) {
+            menu.push({ label: this.translate.instant('Duplicate profile'), click: () => this.editor?.newProfile(profile) })
+            if (!profile.isBuiltin && profile.id) {
+                menu.push(
+                    { label: this.translate.instant('Edit profile'), click: () => this.editor?.editProfile(profile) },
+                    { label: this.translate.instant('Rename profile'), click: () => this.renameProfile(profile) },
+                    { type: 'separator' },
+                    { label: this.translate.instant('Delete'), click: () => this.editor?.deleteProfile(profile) },
+                )
+            }
+        }
+        this.platform.popupContextMenu(menu, event)
+    }
+
+    groupContextMenu (group: TreeGroup, event: MouseEvent): void {
+        event.preventDefault()
+        event.stopPropagation()
+        const menu = this.creationItems(group.editable ? group.id : '')
+        if (group.id !== 'search') {
+            menu.push({
+                label: this.translate.instant(group.collapsed ? 'Expand group' : 'Collapse group'),
+                click: () => this.toggleGroupCollapse(group),
+            })
+        }
+        if (group.id === 'recent') {
+            menu.push({ label: this.translate.instant('Clear recent profiles'), click: () => this.profilesService.clearRecentProfiles() })
+        }
+        if (group.editable && this.editor) {
+            menu.push({ label: this.translate.instant('Edit group'), click: () => this.editor?.editProfileGroup(group) })
+        }
+        const profiles = this.getGroupProfiles(group)
+        if (profiles.some(p => !p.isBuiltin)) {
+            menu.push({ label: this.translate.instant('Open all in group'), click: () => this.profilesService.launchProfiles(profiles) })
+        }
+        this.platform.popupContextMenu(menu, event)
+    }
+
+    private getGroupProfiles (group: TreeGroup): PartialProfile<Profile>[] {
+        return [...group.profiles ?? [], ...(group.children ?? []).flatMap(child => this.getGroupProfiles(child))]
+    }
+
+    launchProfile (profile: PartialProfile<Profile>): Promise<void> {
         return this.profilesService.launchProfile(profile)
     }
 
-    async onFilterChange (): Promise<void> {
-        try {
-            const q = this.filter.trim().toLowerCase()
-
-            if (q.length === 0) {
-                this.rootGroups = this.profilesService.buildGroupTree(this.profileGroups)
-                return
-            }
-
-            const profiles = await this.profilesService.getProfiles({
-                includeBuiltin: this.config.store.terminal.showBuiltinProfiles,
-                clone: true,
-            })
-
-            const matches = new FuzzySearch(
-                profiles.filter(p => !p.isTemplate && p.id && !this.config.store.profileBlacklist.includes(p.id)),
-                ['name', 'description'],
-                { sort: false },
-            ).search(q)
-
-            this.rootGroups = [
-                {
-                    id: 'search',
-                    editable: false,
-                    name: this.translate.instant('Filter results'),
-                    icon: 'fas fa-magnifying-glass',
-                    profiles: matches,
-                },
-            ]
-        } catch (error) {
-            console.error('Error occurred during search:', error)
+    toggleGroupCollapse (group: TreeGroup): void {
+        if (group.id !== 'search') {
+            this.setCollapsed(!group.collapsed, [group])
         }
+    }
+
+    setCollapsed (collapsed: boolean, groups = [...new Set([...this.groups, ...this.rootGroups])]): void {
+        const saved = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
+        for (const group of groups) {
+            group.collapsed = collapsed
+            saved[group.id] = collapsed
+        }
+        window.localStorage.profileGroupCollapsed = JSON.stringify(saved)
     }
 
     ////// RESIZING //////
@@ -277,25 +301,4 @@ export class ProfileTreeComponent extends BaseComponent {
     set panelWidth (value: number) {
         this.panelInternalWidth = value
     }
-
-    ////// GROUP COLLAPSING //////
-    toggleGroupCollapse (group: PartialProfileGroup<CollapsableProfileGroup>): void {
-        group.collapsed = !group.collapsed
-        this.saveProfileGroupCollapse(group)
-    }
-
-    private saveProfileGroupCollapse (group: PartialProfileGroup<CollapsableProfileGroup>): void {
-        const profileGroupCollapsed = JSON.parse(window.localStorage.profileGroupCollapsed ?? '{}')
-        profileGroupCollapsed[group.id] = group.collapsed
-        window.localStorage.profileGroupCollapsed = JSON.stringify(profileGroupCollapsed)
-    }
-
-    private static intoPartialCollapsableProfileGroup (group: PartialProfileGroup<ProfileGroup>, collapsed: boolean): PartialProfileGroup<CollapsableProfileGroup> {
-        const collapsableGroup = {
-            ...group,
-            collapsed,
-        }
-        return collapsableGroup
-    }
-
 }

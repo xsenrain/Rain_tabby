@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs'
 import { Injectable, Inject } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import { NewTabParameters } from './tabs.service'
@@ -16,10 +17,12 @@ import { distributeProfilesByGroup } from './profiles.util'
 
 @Injectable({ providedIn: 'root' })
 export class ProfilesService {
+    readonly recentProfilesChanged$ = new Subject<void>()
     private profileDefaults = {
         id: '',
         type: '',
         name: '',
+        notes: '',
         group: '',
         options: {},
         icon: '',
@@ -187,7 +190,9 @@ export class ProfilesService {
     async openNewTabForProfile <P extends Profile> (profile: PartialProfile<P>): Promise<BaseTabComponent|null> {
         const params = await this.newTabParametersForProfile(profile)
         if (params) {
-            return this.app.openNewTab(params)
+            const tab = this.app.openNewTab(params)
+            this.rememberProfile(profile)
+            return tab
         }
         return null
     }
@@ -213,16 +218,23 @@ export class ProfilesService {
 
     async launchProfile (profile: PartialProfile<Profile>): Promise<void> {
         await this.openNewTabForProfile(profile)
+    }
 
-        let recentProfiles: PartialProfile<Profile>[] = JSON.parse(window.localStorage['recentProfiles'] ?? '[]')
-        if (this.config.store.terminal.showRecentProfiles > 0) {
-            recentProfiles = recentProfiles.filter(x => x.group !== profile.group || x.name !== profile.name)
-            recentProfiles.unshift(profile)
-            recentProfiles = recentProfiles.slice(0, this.config.store.terminal.showRecentProfiles)
-        } else {
-            recentProfiles = []
-        }
-        window.localStorage['recentProfiles'] = JSON.stringify(recentProfiles)
+    private rememberProfile (profile: PartialProfile<Profile>): void {
+        const recent = this.getRecentProfiles().filter(item => profile.id
+            ? item.id !== profile.id
+            : !!item.id || item.type !== profile.type || item.name !== profile.name)
+        recent.unshift(profile)
+        // Resolve saved connections from config on read, without copying options to local storage.
+        const limit = this.config.store.terminal.showRecentProfiles
+        window.localStorage.recentProfiles = JSON.stringify(recent.slice(0, limit).map(p =>
+            p.id && !p.isBuiltin ? { id: p.id, type: p.type, name: p.name } : p))
+        this.recentProfilesChanged$.next()
+    }
+
+    clearRecentProfiles (): void {
+        window.localStorage.removeItem('recentProfiles')
+        this.recentProfilesChanged$.next()
     }
 
     static getProfileHotkeyName (profile: PartialProfile<Profile>): string {
@@ -328,7 +340,7 @@ export class ProfilesService {
                         icon: 'fas fa-eraser',
                         weight: -1,
                         callback: async () => {
-                            window.localStorage.removeItem('recentProfiles')
+                            this.clearRecentProfiles()
                             this.config.save()
                             resolve(null)
                         },
@@ -424,9 +436,17 @@ export class ProfilesService {
     }
 
     getRecentProfiles (): PartialProfile<Profile>[] {
-        let recentProfiles: PartialProfile<Profile>[] = JSON.parse(window.localStorage['recentProfiles'] ?? '[]')
-        recentProfiles = recentProfiles.slice(0, this.config.store.terminal.showRecentProfiles)
-        return recentProfiles
+        const recent: PartialProfile<Profile>[] = JSON.parse(window.localStorage.recentProfiles ?? '[]')
+        const result: PartialProfile<Profile>[] = []
+        for (const item of recent) {
+            const profile = item.id && !item.isBuiltin
+                ? this.config.store.profiles.find(p => p.id === item.id)
+                : item
+            if (profile && !this.config.store.profileBlacklist.includes(profile.id)) {
+                result.push(deepClone(profile))
+            }
+        }
+        return result.slice(0, this.config.store.terminal.showRecentProfiles)
     }
 
     async quickConnect (query: string): Promise<PartialProfile<Profile>|null> {

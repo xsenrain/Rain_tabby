@@ -276,7 +276,7 @@ msgstr "清除"
 
 #: tabby-core/src/services/profiles.service.ts:248
 msgid "Clear recent profiles"
-msgstr "清除最近使用的配置"
+msgstr "清空最近连接"
 
 #: tabby-terminal/src/hotkeys.ts:50
 msgid "Clear terminal"
@@ -829,7 +829,7 @@ msgid "Imported from .ssh/config"
 msgstr "从 .ssh/config 导入"
 
 msgid "Search profiles"
-msgstr "搜索会话"
+msgstr "搜索名称、地址或备注"
 
 msgid "New profile group"
 msgstr "新建会话分组"
@@ -1370,7 +1370,7 @@ msgstr "新建会话分组"
 
 #: tabby-terminal/src/tabContextMenu.ts:176
 msgid "New profile name"
-msgstr "新配置名称"
+msgstr "新会话名称"
 
 #: tabby-local/src/hotkeys.ts:10
 msgid "New tab"
@@ -1700,7 +1700,7 @@ msgstr "准备超时（毫秒）"
 #: tabby-core/src/services/profiles.service.ts:249
 #: tabby-electron/src/services/dockMenu.service.ts:28
 msgid "Recent"
-msgstr "最近"
+msgstr "最近连接"
 
 #: locale/tmp-html/tabby-serial/src/components/serialTab.component.html:5
 #: locale/tmp-html/tabby-settings/src/components/editProfileModal.component.html:52
@@ -2588,3 +2588,57 @@ msgstr "缩小"
 msgctxt "[Dynamic] port forwarding"
 msgid "id.port-forwarding.dynamic"
 msgstr "动态端口转发"
+
+msgid "Expand all"
+msgstr "全部展开"
+
+msgid "Collapse all"
+msgstr "全部折叠"
+
+msgid "Notes"
+msgstr "备注"
+
+msgid "Add to favorites"
+msgstr "加入收藏"
+
+msgid "Remove from favorites"
+msgstr "取消收藏"
+
+msgid "Favorites"
+msgstr "我的收藏"
+
+msgid "Duplicate profile"
+msgstr "复制会话"
+
+msgid "Rename profile"
+msgstr "重命名会话"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Disconnected"
+msgstr "未连接"
+
+msgid "No matching profiles"
+msgstr "没有匹配的会话"
+
+msgid "Run"
+msgstr "打开会话"
+
+msgid "Edit profile"
+msgstr "编辑会话"
+
+msgid "Edit group"
+msgstr "编辑分组"
+
+msgid "Open all in group"
+msgstr "打开组内所有会话"
+
+msgid "Filter results"
+msgstr "搜索结果"
+
+msgid "Expand group"
+msgstr "展开分组"
+
+msgid "Collapse group"
+msgstr "折叠分组"
