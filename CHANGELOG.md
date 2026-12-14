@@ -2,6 +2,13 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-15 · 恢复会话原有图标和配色
+
+- 功能提交 [1dc2cabd6](https://github.com/xsenrain/Rain_tabby/commit/1dc2cabd6adb6c5860ef48d86f8e53e57c12f4e5)，修改前基线 [ff165dba7](https://github.com/xsenrain/Rain_tabby/commit/ff165dba75fed3887e383e81700df7447c8fd15e)。
+- 会话树直接使用配置中的图标和颜色，取消连接变色、活动行蓝底和悬停状态文字。保留地址、端口、备注及搜索选中提示。移除专用于该显示的状态统计和对应单元测试。
+- 核心及终端模块编译通过，Webpack 有警告。31 项 SSH 测试、102 项单元测试和 ESLint 通过。使用 Electron 临时配置与本机 Telnet 回环验证连接前、已连接和断开后图标、颜色、背景及悬停文字一致，复核最近连接、搜索和收藏。未连接真实远程设备，未打包。
+- 回退时在干净工作区执行 `git revert --no-edit 1dc2cabd6adb6c5860ef48d86f8e53e57c12f4e5`，复测并记录后推送。
+
 ## 2026-12-14 · 按需打包
 
 基线为 [8d8822aae](https://github.com/xsenrain/Rain_tabby/commit/8d8822aaee2b38343cb507137e4031b8ab4d4245)，提交标题为“docs: 仅在用户明确要求时打包”。在 AGENTS.md 中明确日常开发跳过打包，保留测试、记录和推送流程。仅修改文档，已检查差异，未运行应用测试或打包。回退时对该文档提交执行 `git revert`。
