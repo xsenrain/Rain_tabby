@@ -35,18 +35,12 @@
                 .tree-item.profile-row(
                     *ngFor='let profile of group.profiles; let i = index',
                     [style.paddingLeft.px]='depth * 16 + 24',
-                    [class.current]='activeId && activeId === profile.id',
                     [class.selected]='group.id === "search" && selectedIndex === i',
-                    [class.online]='states.get(profile.id) === "online"',
-                    [class.connecting]='states.get(profile.id) === "connecting"',
-                    [title]='(details.get(profile.id) || profile.name) + (profile.id ? "\\n" + ((states.get(profile.id) === "online" ? "Connected" : states.get(profile.id) === "connecting" ? "Connecting" : "Disconnected") | translate) : "")',
+                    [title]='details.get(profile.id) || profile.name',
                     (dblclick)='launchProfile(profile)',
                     (contextmenu)='profileContextMenu(profile, $event)'
                 )
-                    profile-icon(
-                        [icon]='profile.icon || "fas fa-terminal"',
-                        [color]='states.get(profile.id) === "online" ? "#22bd86" : states.get(profile.id) === "connecting" ? "#e2a638" : profile.color'
-                    )
+                    profile-icon([icon]='profile.icon', [color]='profile.color')
                     span.text-truncate {{profile.name}}
                 ng-container(*ngFor='let child of group.children')
                     ng-container(*ngTemplateOutlet='recursiveGroup; context: {$implicit: child, depth: depth + 1}')

@@ -3,14 +3,12 @@ import { TranslateService } from '@ngx-translate/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { ConfigService } from '../services/config.service'
 import { ProfilesService } from '../services/profiles.service'
-import { AppService } from '../services/app.service'
 import { PlatformService } from '../api/platform'
 import { MenuItemOptions } from '../api/menu'
 import { ProfileEditor, PartialProfileGroup, ProfileGroup, PartialProfile, Profile } from '../api/profileProvider'
 import { BaseComponent } from './base.component'
-import { SplitTabComponent } from './splitTab.component'
 import { PromptModalComponent } from './promptModal.component'
-import { addConnection, ConnectionState, moveSelection, profileAddress, searchEntries, TreeEntry } from './profileTree.util'
+import { moveSelection, profileAddress, searchEntries, TreeEntry } from './profileTree.util'
 
 interface TreeGroup extends PartialProfileGroup<ProfileGroup> {
     collapsed?: boolean
@@ -28,8 +26,6 @@ export class ProfileTreeComponent extends BaseComponent {
     rootGroups: TreeGroup[] = []
     favorites = new Set<string>()
     details = new Map<string, string>()
-    activeId?: string
-    states = new Map<string, ConnectionState>()
     selectedIndex = 0
     private entries = new Map<string, TreeEntry>()
     private groups: TreeGroup[] = []
@@ -44,7 +40,6 @@ export class ProfileTreeComponent extends BaseComponent {
     panelStartX = 0
 
     constructor (
-        private app: AppService,
         private platform: PlatformService,
         private config: ConfigService,
         private profilesService: ProfilesService,
@@ -131,21 +126,6 @@ export class ProfileTreeComponent extends BaseComponent {
         }
         window.localStorage.favoriteProfileIds = JSON.stringify([...this.favorites])
         this.refreshGroups()
-    }
-
-    // Only inspect open panes. No network probes or polling timers.
-    ngDoCheck (): void {
-        const active = this.app.activeTab
-        this.activeId = (active instanceof SplitTabComponent ? active.getFocusedTab() : active)?.getProfileConnection()?.id
-        this.states.clear()
-        for (const tab of this.app.tabs) {
-            for (const pane of tab instanceof SplitTabComponent ? tab.getAllTabs() : [tab]) {
-                const connection = pane.getProfileConnection()
-                if (connection) {
-                    addConnection(this.states, connection.id, connection.state)
-                }
-            }
-        }
     }
 
     onSearchKey (event: KeyboardEvent): void {

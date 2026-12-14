@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addConnection, ConnectionState, moveSelection, profileAddress, searchEntries } from '../src/components/profileTree.util'
+import { moveSelection, profileAddress, searchEntries } from '../src/components/profileTree.util'
 
 test('Show host and effective port without credentials in the tooltip', () => {
     assert.equal(profileAddress('ssh', { host: 'example.org', user: 'demo' }), 'example.org:22')
@@ -27,17 +27,4 @@ test('Wrap selection in both directions and handle no matches', () => {
     assert.equal(moveSelection(0, -1, 3), 2)
     assert.equal(moveSelection(2, 1, 3), 0)
     assert.equal(moveSelection(0, -1, 0), 0)
-})
-
-test('A connected pane takes priority over connecting and disconnected panes', () => {
-    const states = new Map<string, ConnectionState>()
-    addConnection(states, 'one', 'offline')
-    addConnection(states, 'one', 'connecting')
-    addConnection(states, 'one', 'offline')
-    assert.equal(states.get('one'), 'connecting')
-    addConnection(states, 'one', 'online')
-    addConnection(states, 'one', 'connecting')
-    addConnection(states, 'two', 'offline')
-    assert.equal(states.get('one'), 'online')
-    assert.equal(states.get('two'), 'offline')
 })

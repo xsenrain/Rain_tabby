@@ -27,13 +27,3 @@ export function searchEntries (entries: TreeEntry[], query: string): TreeEntry[]
 export function moveSelection (index: number, delta: number, count: number): number {
     return count ? (index + delta + count) % count : 0
 }
-
-export type ConnectionState = 'online'|'connecting'|'offline'
-
-export function addConnection (states: Map<string, ConnectionState>, id: string, state: ConnectionState): void {
-    // Multiple tabs or split panes can use the same saved profile.
-    const current = states.get(id)
-    if (!current || current === 'offline' || state === 'online') {
-        states.set(id, state)
-    }
-}

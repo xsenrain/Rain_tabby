@@ -28,17 +28,8 @@ export abstract class ConnectableTerminalTabComponent<P extends ConnectableTermi
         super.ngOnInit()
     }
 
-    private async connectSession (): Promise<void> {
-        this.connectingProfile = true
-        try {
-            await this.initializeSession()
-        } finally {
-            this.connectingProfile = false
-        }
-    }
-
     protected onFrontendReady (): void {
-        this.connectSession().then(() => {
+        this.initializeSession().then(() => {
             this.clearServiceMessagesOnConnect()
         })
         super.onFrontendReady()
@@ -112,7 +103,7 @@ export abstract class ConnectableTerminalTabComponent<P extends ConnectableTermi
         this.session?.destroy()
         this.frontend?.resetTerminalModes()
         this.profile = this.injector.get(ProfilesService).refreshConfigProxyForProfile(this.profile)
-        await this.connectSession()
+        await this.initializeSession()
         this.clearServiceMessagesOnConnect()
         this.session?.releaseInitialDataBuffer()
     }

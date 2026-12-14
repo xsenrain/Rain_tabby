@@ -71,11 +71,6 @@ export abstract class BaseTabComponent extends BaseComponent {
     set icon (value: string|null) { this._icon = value }
     private _icon: string|null = null
 
-    /** Non-terminal tabs have no profile connection. */
-    getProfileConnection (): { id: string, state: 'online'|'connecting'|'offline' }|null {
-        return null
-    }
-
     get pinned (): boolean { return this._pinned }
 
     set pinned (value: boolean) {

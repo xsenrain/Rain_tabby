@@ -65,9 +65,6 @@
     border-radius: 5px;
     cursor: pointer;
     &:hover, &:focus-within { background: var(--theme-secondary); }
-    &.current {
-        background: rgba(63, 168, 240, .13);
-    }
     &.selected { outline: 1px solid #40acf6; outline-offset: -1px; }
 }
 
@@ -79,8 +76,6 @@
 .empty { padding: 3px 6px 8px 24px; font-size: 12px; }
 
 profile-icon { width: 16px; flex: none; }
-.online profile-icon { color: #22bd86; }
-.connecting profile-icon { color: #e2a638; }
 
 :host(.mac-inset) {
     padding-top: var(--tabs-height);
