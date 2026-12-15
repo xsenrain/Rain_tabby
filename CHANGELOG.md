@@ -2,6 +2,17 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-15 · Apple Design 前两阶段 Windows x64 测试包
+
+构建基线 [e07dc22dc](https://github.com/xsenrain/Rain_tabby/commit/e07dc22dc900ed5d3a94b763346ef4952bd02df2)，包含 [bdef17366](https://github.com/xsenrain/Rain_tabby/commit/bdef17366e7b273ed2c4f675d837e7d0fcecfbe5) 和 [7a31360a4](https://github.com/xsenrain/Rain_tabby/commit/7a31360a48c136d7d72f24256182b66d1872fc62)。记录提交标题为“docs: 记录 Apple Design 测试包与概念图对照结果”。沿用 0.4.0，在“设置 → 窗口 → 主题”选择 Apple Design。仅本地打包，未签名，未发布或创建标签。
+
+- 核对安装包 SHA-512 和便携 ZIP 结构。解出两包，逐项比对主程序、app.asar 和 12 个内置插件的入口文件，摘要一致。用 NSIS 解出的程序及临时配置验证中文启动、主题切换、本机 SSH 登录及 SFTP 目录读取。未执行安装向导、覆盖安装或卸载，未连接外部设备。
+- 对照 7 组 1280 × 800 画面。SSH 标签与工具栏保留原有命令布局，起始页缺波纹与快捷键提示。深浅窗口设置保留会话树与设置双导航，配色方案为单列，主机密钥确认仍用纵排按钮。SFTP 面板自底部覆盖终端区域 80% 高度，尚未实现右侧并排布局。本次未修改界面代码。
+- 安装包 RainTabby-Setup-0.4.0-x64.exe 的 SHA-256 为 `D2F766DEBFD717475D57B37DAC80819845BE81F7A102C939D4535DAC3D86AF65`。
+- 便携包 RainTabby-Portable-0.4.0-x64.zip 的 SHA-256 为 `9E63D0F2A27699EDD5FE727F70FCF88DAF23DC0976BA9CB4A3508AB8AB6BD462`。
+
+如需恢复原版外观，选择“依照配色方案”。如需回退测试包，先备份配置，再使用本机 `dist/archive/0.4.0-20261215-897d12a76/` 中的旧包，按下方汉化测试包记录核对校验值。
+
 ## 2026-12-15 · Apple Design 第一、二阶段
 
 | 提交 | 范围 |
