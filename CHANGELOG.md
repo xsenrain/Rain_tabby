@@ -2,6 +2,26 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-15 · 简体中文补全
+
+| 提交 | 范围 |
+| --- | --- |
+| [ec4309a33](https://github.com/xsenrain/Rain_tabby/commit/ec4309a339fe9ac3916d1bfe381002e8a9763caa) | SSH、Telnet 和串口的客户端连接与认证提示，保留协议名及远端返回的文本 |
+| [b4270880e](https://github.com/xsenrain/Rain_tabby/commit/b4270880e8fb3bf2a9fce87c5867c05268826d48) | 会话树、模板、分组、编辑与重命名弹窗、设置、文件传输、提示文字和语言包回归测试 |
+| [d7d548afc](https://github.com/xsenrain/Rain_tabby/commit/d7d548afcff691c5b186b5cb6199e12ffdfafa2b) | 本轮修改前基线 |
+
+简体中文默认词典新增或恢复可用词条 175 条，调整 23 条译文。统一使用“会话”指代连接条目，保留原有布局、单行图标和配色。未修改连接流程和配置格式。
+
+### 验证与限制
+
+- 全量编译通过，后续有修改的模块另行编译通过。Webpack 有警告。31 项 SSH 测试、104 项单元测试和 ESLint 通过。
+- 核对 61 个内置 Pug 模板中标记翻译的静态文本、语言包与命名参数。使用临时配置在 Electron 验证父分组、会话模板、SSH 连接方式、重命名、搜索及收藏。本机 Telnet 回环显示中文提示，连接前后及断开后会话图标、配色、29 像素行高保持一致。
+- 未逐项验证真实远程设备、物理串口及第三方插件。程序名称、技术标识、命令输出及底层错误原文可能包含英文。未打包。
+
+### 回退方式
+
+工作区干净时，执行 `git revert --no-edit ec4309a339fe9ac3916d1bfe381002e8a9763caa` 可仅撤销连接提示汉化。需要回到本轮修改前，再执行 `git revert --no-edit b4270880e8fb3bf2a9fce87c5867c05268826d48`。复测并补记回退原因后推送。
+
 ## 2026-12-15 · 恢复会话原有图标和配色
 
 - 功能提交 [1dc2cabd6](https://github.com/xsenrain/Rain_tabby/commit/1dc2cabd6adb6c5860ef48d86f8e53e57c12f4e5)，修改前基线 [ff165dba7](https://github.com/xsenrain/Rain_tabby/commit/ff165dba75fed3887e383e81700df7447c8fd15e)。
