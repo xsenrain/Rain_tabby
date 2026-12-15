@@ -2,6 +2,26 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-15 · Apple Design 第一、二阶段
+
+| 提交 | 范围 |
+| --- | --- |
+| [7a31360a4](https://github.com/xsenrain/Rain_tabby/commit/7a31360a48c136d7d72f24256182b66d1872fc62) | 第二阶段，主窗口、起始页、单行会话树、标签栏、终端工具栏 |
+| [bdef17366](https://github.com/xsenrain/Rain_tabby/commit/bdef17366e7b273ed2c4f675d837e7d0fcecfbe5) | 第一阶段，新增可选主题、界面模式、基础控件、中文说明及窗口按钮颜色适配 |
+| [31a9d07d3](https://github.com/xsenrain/Rain_tabby/commit/31a9d07d38d45e17ee5191a7286b3f761c9278e1) | 本轮修改前基线 |
+
+原版主题保持默认。在“设置 → 窗口 → 主题”中选择 Apple Design，界面可跟随系统或固定为深色、浅色。终端继续使用自己的配色方案。会话树保留 29 像素行高，连接状态不改变会话条目的图标和颜色。
+
+### 验证与限制
+
+- 编译 tabby-core、tabby-settings、tabby-electron 通过，Webpack 有 Sass 弃用和未使用文件等警告。105 项单元测试、31 项 SSH 测试和 ESLint 通过。
+- Windows x64 的 Electron 使用独立临时配置，验证主题往返切换、三种界面模式、配置写入、终端底色、组合搜索、展开折叠及本机 Telnet 回环连接与断开。检查了四个标签栏位置及 1280 × 800 和 940 × 610 窗口。截图使用示例会话和本机测试数据。
+- 设置中心、各协议编辑页及 SFTP 等专属布局留待后续阶段。未验证 macOS、Linux、真实远端、物理串口和第三方主题。未修改版本号，未打包。
+
+### 回退方式
+
+仅切换外观时选择“依照配色方案”。回退代码时先执行 `git revert --no-edit 7a31360a48c136d7d72f24256182b66d1872fc62`，保留第一阶段。需要完整撤销时再执行 `git revert --no-edit bdef17366e7b273ed2c4f675d837e7d0fcecfbe5`。复测并记录回退原因后推送。
+
 ## 2026-12-15 · Windows x64 汉化测试包
 
 构建基线 [897d12a76](https://github.com/xsenrain/Rain_tabby/commit/897d12a76a1bff979e48ad65e3ae4d589411cd68)，记录提交标题为“docs: 记录 0.4.0 汉化测试包及校验结果”。沿用 0.4.0 版本号，包含单行会话样式及简体中文更新。仅本地打包，未发布安装包或标签。
