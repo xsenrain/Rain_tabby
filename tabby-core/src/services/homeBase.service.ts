@@ -20,6 +20,10 @@ export class HomeBaseService {
         this.platform.openExternal('https://github.com/xsenrain/Rain_tabby')
     }
 
+    openChangelog (): void {
+        this.platform.openExternal('https://github.com/xsenrain/Rain_tabby/blob/master/CHANGELOG.md')
+    }
+
     reportBug (): void {
         let body = `Version: ${this.appVersion}\n`
         body += `Platform: ${this.hostApp.platform} ${process.arch} ${this.platform.getOSRelease()}\n`
