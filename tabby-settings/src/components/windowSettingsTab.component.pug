@@ -9,6 +9,18 @@ h3.mb-3(translate) Window
     )
         option(*ngFor='let theme of themes', [ngValue]='theme.name') {{theme.name|translate}}
 
+.form-line(*ngIf='config.store.appearance.theme === "Apple Design"')
+    .header
+        .title(translate) Interface mode
+        .description(translate) Terminal colors are configured separately
+    .btn-group(role='group')
+        button.btn.btn-secondary(
+            *ngFor='let mode of interfaceModes',
+            [class.active]='config.store.appearance.interfaceMode === mode.value',
+            [attr.aria-pressed]='config.store.appearance.interfaceMode === mode.value',
+            (click)='config.store.appearance.interfaceMode = mode.value; config.save()'
+        ) {{mode.label | translate}}
+
 .form-line
     .header
         .title(translate) Spaciness

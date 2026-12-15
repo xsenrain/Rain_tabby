@@ -1,0 +1,116 @@
+// Appended only while Apple Design is selected. The terminal keeps its own palette.
+body {
+    color-scheme: dark;
+    --bs-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    --bs-body-font-family: var(--bs-font-sans-serif);
+    --apple-panel: #26282f;
+    --apple-field: #191b20;
+    --apple-raised: #383b44;
+    --apple-line: #ffffff1c;
+    --apple-hover: #ffffff10;
+    --apple-muted: #aab1bf;
+    --apple-blue: #6ab6ff;
+    --apple-highlight: #298bf533;
+    --apple-side: linear-gradient(155deg, #303642, #23262d 48%, #202329);
+    --theme-primary-fg: white;
+    --theme-secondary-fg: var(--theme-fg);
+    --theme-secondary: var(--apple-raised);
+    --theme-secondary-less: color-mix(in srgb, var(--apple-raised), var(--theme-fg) 7%);
+    --bs-border-color: var(--apple-line);
+    --bs-secondary-color: var(--apple-muted);
+    font-family: var(--bs-font-sans-serif);
+
+    &.light-theme {
+        color-scheme: light;
+        --apple-panel: #fff;
+        --apple-field: #f0f2f6;
+        --apple-raised: #e5e8ef;
+        --apple-line: #192e501c;
+        --apple-hover: #16294d0d;
+        --apple-muted: #626c7f;
+        --apple-blue: #0064cf;
+        --apple-highlight: #0674e41c;
+        --apple-side: linear-gradient(155deg, #eaf0fa, #e8ebf2 48%, #e1e6ef);
+    }
+}
+
+// Avoid inheriting the terminal background on top of the independent UI palette.
+settings-tab, welcome-page, tab-body terminal-toolbar,
+app-root .main.content .tab-bar > .tabs tab-header.active {
+    background: var(--theme-bg);
+}
+
+input[type=range] {
+    &::-webkit-slider-runnable-track {
+        background: var(--apple-raised);
+        border-radius: 3px;
+    }
+    &::-webkit-slider-thumb {
+        background: var(--apple-blue);
+        box-shadow: 0 1px 3px #0003;
+    }
+}
+
+.form-line .header .description {
+    color: var(--apple-muted);
+    opacity: 1;
+}
+
+.text-muted {
+    color: var(--apple-muted) !important;
+    opacity: 1;
+}
+
+.btn {
+    --bs-btn-border-radius: 8px;
+    --bs-btn-focus-shadow-rgb: 0, 122, 255;
+}
+
+.btn-primary, .btn-secondary {
+    --bs-btn-active-bg: #0666cd;
+    --bs-btn-active-color: white;
+    --bs-btn-active-border-color: transparent;
+}
+
+.btn-primary {
+    --bs-btn-hover-bg: #0064cf;
+    --bs-btn-hover-border-color: transparent;
+}
+
+.form-control {
+    border: 1px solid var(--apple-line);
+    border-radius: 8px;
+    background-color: var(--apple-field);
+    color: var(--theme-fg);
+
+    &::placeholder { color: var(--apple-muted); }
+
+    &:focus {
+        border-color: var(--apple-blue);
+        background-color: var(--apple-field);
+        box-shadow: 0 0 0 3px var(--apple-highlight);
+    }
+}
+
+.form-switch .form-check-input {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='white'/%3E%3C/svg%3E");
+    background-color: var(--apple-raised);
+    border-color: var(--apple-line);
+    &:checked {
+        background-color: var(--theme-primary);
+        border-color: transparent;
+    }
+}
+
+.modal-content, .dropdown-menu, .popover {
+    background-color: var(--apple-panel);
+    border: 1px solid var(--apple-line);
+    box-shadow: 0 14px 48px #0003, 0 2px 6px #0001;
+    border-radius: 13px;
+}
+
+.dropdown-menu {
+    padding: 5px;
+    --bs-dropdown-link-hover-bg: var(--apple-highlight);
+    .dropdown-item { border-radius: 7px; }
+}

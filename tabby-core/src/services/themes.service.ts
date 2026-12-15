@@ -4,7 +4,8 @@ import Color from 'color'
 import { ConfigService } from '../services/config.service'
 import { TerminalColorScheme, Theme } from '../api/theme'
 import { PlatformService, PlatformTheme } from '../api/platform'
-import { NewTheme } from '../theme'
+import { AppleDesignTheme, NewTheme } from '../theme'
+import { applePalette } from '../applePalette'
 
 @Injectable({ providedIn: 'root' })
 export class ThemesService {
@@ -44,11 +45,15 @@ export class ThemesService {
     }
 
     private applyThemeVariables () {
-        if (!this.findCurrentTheme().followsColorScheme) {
+        const currentTheme = this.findCurrentTheme()
+        if (!currentTheme.followsColorScheme) {
             document.documentElement.style.cssText = this.rootElementStyleBackup
         }
 
-        const theme = this._getActiveColorScheme()
+        const terminal = this._getActiveColorScheme()
+        const theme = currentTheme instanceof AppleDesignTheme
+            ? applePalette(this.getConfigStoreOrDefaults().appearance.interfaceMode, this.platform.getTheme())
+            : terminal
         const isDark = Color(theme.background).luminosity() < Color(theme.foreground).luminosity()
 
         document.body.classList.toggle('light-theme', !isDark)
@@ -67,19 +72,16 @@ export class ThemesService {
             return Color(some).lighten(factor)
         }
 
-        let background = Color(theme.background)
-        if (this.getConfigStoreOrDefaults().appearance.vibrancy) {
-            background = background.fade(0.6)
-        }
-        // const background = theme.background
+        const fade = this.getConfigStoreOrDefaults().appearance.vibrancy ? 0.6 : 0
+        const background = Color(theme.background).fade(fade)
         const backgroundMore = more(background.string(), 0.25).string()
-        // const backgroundMore =more(theme.background, 0.25).string()
         const accentIndex = 4
         const vars: Record<string, string> = {}
         const contrastPairs: string[][] = []
 
-        vars['--body-bg'] = background.string()
-        if (this.findCurrentTheme().followsColorScheme) {
+        // The transparent terminal surface must retain its own scheme, even with a light UI.
+        vars['--body-bg'] = Color(terminal.background).fade(fade).string()
+        if (currentTheme.followsColorScheme) {
             vars['--bs-body-bg'] = theme.background
             vars['--bs-body-color'] = theme.foreground
             vars['--bs-black'] = theme.colors[0]

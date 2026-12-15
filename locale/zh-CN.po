@@ -905,6 +905,12 @@ msgstr "聚焦右方的窗格"
 msgid "Follow the color scheme"
 msgstr "依照配色方案"
 
+msgid "Interface mode"
+msgstr "界面模式"
+
+msgid "Terminal colors are configured separately"
+msgstr "终端颜色由配色方案单独控制"
+
 #: locale/tmp-html/tabby-terminal/src/components/appearanceSettingsTab.component.html:5
 msgid "Font"
 msgstr "字体"

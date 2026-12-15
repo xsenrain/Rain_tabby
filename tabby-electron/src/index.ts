@@ -106,6 +106,9 @@ export default class ElectronModule {
             })
             this.registerGlobalHotkey()
             this.updateVibrancy()
+            if (config.store.appearance.theme === 'Apple Design') {
+                this.updateDarkMode()
+            }
             this.updateWindowControlsColor()
         })
 
@@ -114,6 +117,10 @@ export default class ElectronModule {
         })
 
         themeService.themeChanged$.subscribe(theme => {
+            if (hostApp.platform === Platform.Windows && theme.name === 'Apple Design') {
+                // The theme service sets its CSS variables immediately after this event.
+                queueMicrotask(() => this.updateWindowControlsColor())
+            }
             if (hostApp.platform === Platform.macOS) {
                 hostWindow.setTrafficLightPosition(
                     theme.macOSWindowButtonsInsetX ?? 14,
@@ -182,8 +189,10 @@ export default class ElectronModule {
     }
 
     private updateDarkMode () {
-        const colorSchemeMode = this.config.store.appearance.colorSchemeMode
-        this.electron.ipcRenderer.send('window-set-dark-mode', colorSchemeMode)
+        const { theme, interfaceMode, colorSchemeMode } = this.config.store.appearance
+        // macOS must report the system mode when either palette follows the system.
+        const mode = theme === 'Apple Design' && colorSchemeMode !== 'auto' ? interfaceMode : colorSchemeMode
+        this.electron.ipcRenderer.send('window-set-dark-mode', mode)
     }
 
     private updateWindowControlsColor () {
@@ -192,7 +201,12 @@ export default class ElectronModule {
             return
         }
 
-        this.electron.ipcRenderer.send('window-set-window-controls-color', this.config.store.terminal.colorScheme)
+        const foreground = this.config.store.appearance.theme === 'Apple Design'
+            ? document.documentElement.style.getPropertyValue('--theme-fg')
+            : this.config.store.terminal.colorScheme.foreground
+        if (foreground) {
+            this.electron.ipcRenderer.send('window-set-window-controls-color', { foreground })
+        }
     }
 }
 

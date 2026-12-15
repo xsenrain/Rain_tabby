@@ -24,6 +24,11 @@ export class WindowSettingsTabComponent extends BaseComponent {
     screens: Screen[]
     Platform = Platform
     isFluentVibrancySupported = false
+    readonly interfaceModes = [
+        { value: 'auto', label: 'From system' },
+        { value: 'light', label: 'Always light' },
+        { value: 'dark', label: 'Always dark' },
+    ]
 
     @HostBinding('class.content-box') true
 
