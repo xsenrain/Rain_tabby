@@ -469,7 +469,7 @@ export class SSHSession {
         this.authUsername ??= this.profile.options.user
         if (!this.authUsername) {
             const modal = this.ngbModal.open(PromptModalComponent)
-            modal.componentInstance.prompt = `Username for ${this.profile.options.host}`
+            modal.componentInstance.prompt = this.translate.instant('Username for {host}', { host: this.profile.options.host })
             try {
                 const result = await modal.result.catch(() => null)
                 this.authUsername = result?.value ?? null
@@ -711,7 +711,7 @@ export class SSHSession {
             }
             if (method.type === 'prompt-password') {
                 const modal = this.ngbModal.open(PromptModalComponent)
-                modal.componentInstance.prompt = `Password for ${this.authUsername}@${this.profile.options.host}`
+                modal.componentInstance.prompt = this.translate.instant('Password for {account}', { account: `${this.authUsername}@${this.profile.options.host}` })
                 modal.componentInstance.password = true
                 modal.componentInstance.showRememberCheckbox = true
                 const prefilledPassword = await this.passwordStorage.loadPassword(this.profile, this.authUsername)
@@ -967,7 +967,7 @@ export class SSHSession {
                     await this.passwordStorage.deletePrivateKeyPassword(keyHash)
 
                     const modal = this.ngbModal.open(PromptModalComponent)
-                    modal.componentInstance.prompt = 'Private key passphrase'
+                    modal.componentInstance.prompt = this.translate.instant('Private key passphrase')
                     modal.componentInstance.password = true
                     modal.componentInstance.showRememberCheckbox = true
 
@@ -980,7 +980,7 @@ export class SSHSession {
                         this.passwordStorage.savePrivateKeyPassword(keyHash, passphrase)
                     }
                 } else {
-                    this.notifications.error('Could not read the private key', e.toString())
+                    this.notifications.error(this.translate.instant('Could not read the private key'), e.toString())
                     throw e
                 }
             }

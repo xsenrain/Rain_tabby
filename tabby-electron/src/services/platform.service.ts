@@ -178,7 +178,7 @@ export class ElectronPlatformService extends PlatformService {
             this.hostWindow.getWindow(),
             {
                 type: 'warning',
-                message: this.translate.instant(`Open this app-specific "${scheme}" URI?`),
+                message: this.translate.instant('Open this app-specific "{scheme}" URI?', { scheme }),
                 detail: url,
                 buttons: [
                     this.translate.instant('Open'),

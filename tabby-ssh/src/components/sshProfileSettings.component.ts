@@ -74,7 +74,7 @@ export class SSHProfileSettingsComponent implements ProfileSettingsComponent<SSH
 
     async setPassword () {
         const modal = this.ngbModal.open(PromptModalComponent)
-        modal.componentInstance.prompt = `Password for ${this.profile.options.user}@${this.profile.options.host}`
+        modal.componentInstance.prompt = this.translate.instant('Password for {account}', { account: `${this.profile.options.user}@${this.profile.options.host}` })
         modal.componentInstance.password = true
         try {
             const result = await modal.result.catch(() => null)

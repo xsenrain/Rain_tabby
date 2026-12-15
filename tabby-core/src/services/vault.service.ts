@@ -1,6 +1,7 @@
 import * as crypto from 'crypto'
 import { promisify } from 'util'
 import { Injectable, NgZone } from '@angular/core'
+import { TranslateService } from '@ngx-translate/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { AsyncSubject, Subject, Observable } from 'rxjs'
 import { wrapPromise, serializeFunction } from '../utils'
@@ -116,6 +117,7 @@ export class VaultService {
     /** @hidden */
     private constructor (
         private zone: NgZone,
+        private translate: TranslateService,
         private notifications: NotificationsService,
         private ngbModal: NgbModal,
     ) {
@@ -150,7 +152,7 @@ export class VaultService {
         } catch (e) {
             this.forgetPassphrase()
             if (e.toString().includes('BAD_DECRYPT')) {
-                this.notifications.error('Incorrect passphrase')
+                this.notifications.error(this.translate.instant('Incorrect passphrase'))
             }
             throw e
         }
@@ -273,6 +275,7 @@ export class VaultFileProvider extends FileProvider {
         private platform: PlatformService,
         private selector: SelectorService,
         private zone: NgZone,
+        private translate: TranslateService,
     ) {
         super()
     }
@@ -288,9 +291,9 @@ export class VaultFileProvider extends FileProvider {
         }
         const files = vault.secrets.filter(x => x.type === VAULT_SECRET_TYPE_FILE) as VaultFileSecret[]
         if (files.length) {
-            const result = await this.selector.show<VaultFileSecret|null>('Select file', [
+            const result = await this.selector.show<VaultFileSecret|null>(this.translate.instant('Select file'), [
                 {
-                    name: 'Add a new file',
+                    name: this.translate.instant('Add a new file'),
                     icon: 'fas fa-plus',
                     result: null,
                 },

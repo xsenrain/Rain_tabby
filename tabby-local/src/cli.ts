@@ -81,6 +81,7 @@ export class OpenPathCLIHandler extends CLIHandler {
         private profiles: ProfilesService,
         private hostWindow: HostWindowService,
         private notifications: NotificationsService,
+        private translate: TranslateService,
     ) {
         super()
     }
@@ -123,7 +124,7 @@ export class OpenPathCLIHandler extends CLIHandler {
                     return true
                 }
             } else {
-                this.notifications.error('Cannot handle scripts of this type')
+                this.notifications.error(this.translate.instant('Cannot handle scripts of this type'))
             }
         }
 

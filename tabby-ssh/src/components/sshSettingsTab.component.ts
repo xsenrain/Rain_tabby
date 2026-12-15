@@ -9,6 +9,7 @@ import { ConfigService, HostAppService, Platform } from 'tabby-core'
 export class SSHSettingsTabComponent {
     Platform = Platform
     defaultX11Display: string
+    readonly defaultAgentPipe = '\\\\.\\pipe\\openssh-ssh-agent'
 
     @HostBinding('class.content-box') true
 

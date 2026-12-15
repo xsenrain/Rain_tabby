@@ -181,7 +181,7 @@ export class ProfileTreeComponent extends BaseComponent {
         event.preventDefault()
         event.stopPropagation()
         const menu: MenuItemOptions[] = [
-            { label: this.translate.instant('Run'), click: () => this.launchProfile(profile) },
+            { label: this.translate.instant('Open profile'), click: () => this.launchProfile(profile) },
         ]
         if (profile.id) {
             const id = profile.id

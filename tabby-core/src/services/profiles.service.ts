@@ -458,7 +458,7 @@ export class ProfilesService {
                 }
             }
         }
-        this.notifications.error(`Could not parse "${query}"`)
+        this.notifications.error(this.translate.instant('Could not parse "{query}"', { query }))
         return null
     }
 

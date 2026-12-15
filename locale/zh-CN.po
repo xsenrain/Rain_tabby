@@ -534,7 +534,7 @@ msgstr "快速连接功能使用的默认连接类型（例如 SSH、Telnet）"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:8
 msgid "Default profile for new tabs"
-msgstr "新标签页的默认配置"
+msgstr "新标签页的默认会话"
 
 #: locale/tmp-html/tabby-settings/src/components/editProfileGroupModal.component.html:16
 msgid "Default profile group settings"
@@ -542,7 +542,7 @@ msgstr "会话分组默认设置"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:101
 msgid "Default profile settings"
-msgstr "默认配置设置"
+msgstr "会话默认设置"
 
 #: locale/tmp-html/tabby-settings/src/components/settingsTab.component.html:124
 msgid "Defaults"
@@ -598,7 +598,7 @@ msgstr "是否删除远程配置？"
 
 #: tabby-settings/src/components/profilesSettingsTab.component.ts:226
 msgid "Delete the group's profiles?"
-msgstr "删除此分组所有配置？"
+msgstr "删除此分组中的所有会话？"
 
 #: tabby-terminal/src/components/loginScriptsSettings.component.ts:29
 msgid "Delete this script?"
@@ -1093,7 +1093,7 @@ msgstr "动态"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:76
 msgid "If disabled, only custom profiles will show up in the profile selector"
-msgstr "如果禁用，则只在配置选择器中显示自定义配置"
+msgstr "如果禁用，则只在会话选择器中显示自定义会话"
 
 #: tabby-terminal/src/components/streamProcessingSettings.component.ts:23
 msgid "Immediately echoes your input locally"
@@ -1279,7 +1279,7 @@ msgstr "长按打开右键菜单"
 
 #: tabby-core/src/services/profiles.service.ts:279
 msgid "Manage profiles"
-msgstr "管理配置"
+msgstr "管理会话"
 
 #: locale/tmp-html/tabby-ssh/src/components/sshProfileSettings.component.html:160
 msgid "Max Keep Alive Count"
@@ -1395,7 +1395,7 @@ msgstr "新建窗口"
 
 #: tabby-local/src/tabContextMenu.ts:37
 msgid "New with profile"
-msgstr "依据配置新建"
+msgstr "从会话新建"
 
 #: tabby-core/src/hotkeys.ts:40
 msgid "Next tab"
@@ -1649,7 +1649,7 @@ msgstr "处理完成"
 
 #: tabby-core/src/tabContextMenu.ts:151
 msgid "Profile name"
-msgstr "配置名称"
+msgstr "会话名称"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:2
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:4
@@ -1844,11 +1844,11 @@ msgstr "保存并应用"
 
 #: tabby-terminal/src/tabContextMenu.ts:173
 msgid "Save as profile"
-msgstr "另存为配置"
+msgstr "另存为会话"
 
 #: tabby-core/src/tabContextMenu.ts:148
 msgid "Save layout as profile"
-msgstr "将布局保存为配置"
+msgstr "将布局保存为会话"
 
 #: tabby-terminal/src/tabContextMenu.ts:210
 msgid "Saved"
@@ -1914,7 +1914,7 @@ msgstr "选择"
 
 #: tabby-settings/src/components/profilesSettingsTab.component.ts:61
 msgid "Select a base profile to use as a template"
-msgstr "选择一个基本配置作为模板"
+msgstr "选择会话模板"
 
 #: tabby-terminal/src/hotkeys.ts:18
 msgid "Select all"
@@ -1926,11 +1926,11 @@ msgstr "选择文件存储"
 
 #: tabby-core/src/index.ts:232
 msgid "Select profile"
-msgstr "选择配置"
+msgstr "选择会话"
 
 #: tabby-core/src/services/profiles.service.ts:308
 msgid "Select profile or enter an address"
-msgstr "选择配置或输入地址"
+msgstr "选择会话或输入地址"
 
 #: tabby-terminal/src/components/streamProcessingSettings.component.ts:33
 msgid "Send bytes by typing in hex values"
@@ -1973,7 +1973,7 @@ msgstr "将 Tabby 设置为 %COMSPEC%"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:69
 msgid "Set to 0 to disable recent profiles"
-msgstr "设置为 0 以禁用最近的配置"
+msgstr "设置为 0 以禁用最近连接"
 
 #: locale/tmp-html/tabby-ssh/src/components/sshSettingsTab.component.html:36
 msgid "Sets the SSH agent's named pipe path."
@@ -2003,7 +2003,7 @@ msgstr "显示"
 
 #: tabby-core/src/hotkeys.ts:275
 msgid "Show {type} profile selector"
-msgstr "显示 {type} 配置选择器"
+msgstr "显示 {type} 会话选择器"
 
 #: locale/tmp-html/tabby-terminal/src/components/terminalSettingsTab.component.html:117
 msgid "Show a confirmation box when pasting multiple lines"
@@ -2011,7 +2011,7 @@ msgstr "当粘贴多行时，显示确认对话框"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:75
 msgid "Show built-in profiles in selector"
-msgstr "在选择器中显示内置配置"
+msgstr "在选择器中显示内置会话"
 
 #: tabby-core/src/hotkeys.ts:12
 msgid "Show command selector"
@@ -2035,7 +2035,7 @@ msgstr "显示窗格标签（用于重新排列）"
 
 #: locale/tmp-html/tabby-settings/src/components/windowSettingsTab.component.html:164
 msgid "Show profile icon on tab"
-msgstr "在标签页上显示配置图标"
+msgstr "在标签页上显示会话图标"
 
 #: tabby-core/src/hotkeys.ts:16
 msgid "Show profile selector"
@@ -2043,7 +2043,7 @@ msgstr "显示会话选择器"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:68
 msgid "Show recent profiles in selector"
-msgstr "在选择器中显示最近的配置"
+msgstr "在选择器中显示最近连接"
 
 #: locale/tmp-html/tabby-settings/src/components/settingsTab.component.html:36
 msgid "Show release notes"
@@ -2144,7 +2144,7 @@ msgstr "SSH 连接"
 
 #: locale/tmp-html/tabby-ssh/src/components/sshSettingsTab.component.html:47
 msgid "SSH connection management is now done through the \"Profiles & connections\" tab"
-msgstr "SSH 连接现在通过“配置和连接”标签页管理"
+msgstr "SSH 连接现在通过“会话与连接”标签页管理"
 
 #: tabby-settings/src/components/vaultSettingsTab.component.ts:89
 msgid "SSH password for {user}@{host}:{port}"
@@ -2181,11 +2181,11 @@ msgstr "界面外观"
 
 #: tabby-core/src/tabContextMenu.ts:290
 msgid "Switch profile"
-msgstr "切换配置"
+msgstr "切换会话"
 
 #: tabby-core/src/hotkeys.ts:236
 msgid "Switch profile in the active pane"
-msgstr "在活动窗格中切换配置"
+msgstr "在活动窗格中切换会话"
 
 #: locale/tmp-html/tabby-terminal/src/components/terminalSettingsTab.component.html:7
 msgid "Switches terminal frontend implementation (experimental)"
@@ -2301,11 +2301,11 @@ msgstr "此连接已保存密码"
 
 #: locale/tmp-html/tabby-settings/src/components/profilesSettingsTab.component.html:102
 msgid "These apply to all profiles of a given type"
-msgstr "这些设置会应用到指定类型的所有配置"
+msgstr "这些设置会应用到指定类型的所有会话"
 
 #: locale/tmp-html/tabby-settings/src/components/editProfileGroupModal.component.html:17
 msgid "These apply to all profiles of a given type in this group"
-msgstr "这些设置会应用到此分组中指定类型的所有配置"
+msgstr "这些设置会应用到此分组中指定类型的所有会话"
 
 #: locale/tmp-html/tabby-settings/src/components/windowSettingsTab.component.html:59
 msgid "Thin"
@@ -2585,7 +2585,6 @@ msgstr "缩小"
 
 #: locale/tmp-html/tabby-ssh/src/components/sshPortForwardingConfig.component.html:43
 #: locale/tmp-html/tabby-ssh/src/components/sshPortForwardingConfig.component.html:5
-msgctxt "[Dynamic] port forwarding"
 msgid "id.port-forwarding.dynamic"
 msgstr "动态端口转发"
 
@@ -2623,7 +2622,7 @@ msgid "No matching profiles"
 msgstr "没有匹配的会话"
 
 msgid "Run"
-msgstr "打开会话"
+msgstr "运行"
 
 msgid "Edit profile"
 msgstr "编辑会话"
@@ -2642,3 +2641,438 @@ msgstr "展开分组"
 
 msgid "Collapse group"
 msgstr "折叠分组"
+
+msgid "Pin tab"
+msgstr "固定标签页"
+
+msgid "Next tab (MRU order)"
+msgstr "下一个标签页（按最近使用顺序）"
+
+msgid "Previous tab (MRU order)"
+msgstr "上一个标签页（按最近使用顺序）"
+
+msgid "Set tab color to {color}"
+msgstr "将标签页颜色设为{color}"
+
+msgid "Rename pane"
+msgstr "重命名窗格"
+
+msgid "Show pane label"
+msgstr "显示窗格标签"
+
+msgid "Pin or unpin tab"
+msgstr "固定或取消固定标签页"
+
+msgid "Show profile selector for group {name}"
+msgstr "选择“{name}”分组中的会话"
+
+msgid "Update available - Click to install"
+msgstr "有可用更新，点击安装"
+
+msgid "Remember for {time} while Tabby is open"
+msgstr "在 RainTabby 运行期间记住 {time}"
+
+msgid "The master passphrase is kept in memory only. Closing Tabby requires unlocking the vault again."
+msgstr "主密码仅保存在内存中。关闭 RainTabby 后，下次使用时需重新解锁保险库。"
+
+msgid "The vault must be unlocked to load your configuration."
+msgstr "请先解锁保险库，再加载配置。"
+
+msgid "Open {count} profiles?"
+msgstr "打开 {count} 个会话？"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "{count} profiles"
+msgstr "{count} 个会话"
+
+msgid "Export to file"
+msgstr "导出到文件"
+
+msgid "Saved to {path}"
+msgstr "已保存到 {path}"
+
+msgid "Select destination folder for {name}"
+msgstr "选择 {name} 的保存目录"
+
+msgid "Download here"
+msgstr "下载到此处"
+
+msgid "New terminal with profile: {profile}"
+msgstr "新建终端：{profile}"
+
+msgid "New admin tab with profile: {profile}"
+msgstr "新建管理员标签页：{profile}"
+
+msgid "Use bundled ConPTY"
+msgstr "使用内置 ConPTY"
+
+msgid "Uses the newer ConPTY from Windows Terminal"
+msgstr "使用 Windows Terminal 提供的新版 ConPTY"
+
+msgid "Windows 10 2004 (build 19041) or above is required for the bundled ConPTY"
+msgstr "内置 ConPTY 需要 Windows 10 版本 2004（内部版本 19041）或更高版本"
+
+msgid "No serial ports found"
+msgstr "未找到串口"
+
+msgid "Select a serial port"
+msgstr "选择串口"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Config sync requires an instance of the Tabby Web service."
+msgstr "配置同步需要运行 Tabby Web 服务。"
+
+msgid "Learn more"
+msgstr "了解详情"
+
+msgid "Parent Group"
+msgstr "父分组"
+
+msgid "Browse icons"
+msgstr "浏览图标"
+
+msgid "Custom Profiles"
+msgstr "自定义会话"
+
+msgid "Built-in Profiles"
+msgstr "内置会话"
+
+msgid "Show profile sidebar"
+msgstr "显示会话侧栏"
+
+msgid "Displays a full tree of profiles in the sidebar."
+msgstr "在侧栏显示完整的会话树。"
+
+msgid "Disable Touch Bar"
+msgstr "禁用触控栏"
+
+msgid "Stops showing tabs on the Touch Bar. Turn this on if your Mac has no Touch Bar"
+msgstr "不在触控栏上显示标签页。若 Mac 没有触控栏，可开启此选项。"
+
+msgid "Template"
+msgstr "会话模板"
+
+msgid "Duplicate an existing profile"
+msgstr "复制已有会话"
+
+msgid "Download directory"
+msgstr "下载目录"
+
+msgid "Save password"
+msgstr "保存密码"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Upload files"
+msgstr "上传文件"
+
+msgid "Upload folder"
+msgstr "上传文件夹"
+
+msgid "No files match the filter \"{filter}\""
+msgstr "没有匹配“{filter}”的文件"
+
+msgid "Description"
+msgstr "说明"
+
+msgid "Forwarded {fw}"
+msgstr "已启用转发 {fw}"
+
+msgid "Failed to forward port {fw}"
+msgstr "端口转发失败：{fw}"
+
+msgid "Stopped forwarding {fw}"
+msgstr "已停止转发 {fw}"
+
+msgid "Failed to stop forwarding {fw}"
+msgstr "停止转发失败：{fw}"
+
+msgid "Remember current directory"
+msgstr "记住当前目录"
+
+msgid "Duplicated and restored tabs will start in the last working directory, if the remote shell is set up to report it (see the \"Shell working directory reporting\" wiki page)"
+msgstr "如果远程 Shell 已启用工作目录报告，复制或恢复的标签页将从上次的工作目录启动。详见 Wiki 的“Shell working directory reporting”页面。"
+
+msgid "Terminal type"
+msgstr "终端类型"
+
+msgid "Value of $TERM reported to the remote host (e.g. xterm-256color, vt100)"
+msgstr "发送给远程主机的 $TERM 值，例如 xterm-256color 或 vt100"
+
+msgid "Save an empty password?"
+msgstr "保存空密码？"
+
+msgid "This only works if the server permits empty passwords. Tabby will offer it on every connection."
+msgstr "仅当服务器允许空密码时才有效。RainTabby 每次连接都会尝试使用空密码。"
+
+msgid "Could not set up port forward on {host}"
+msgstr "无法在 {host} 上设置端口转发"
+
+msgid "Using saved password"
+msgstr "正在使用已保存的密码"
+
+msgid "Toggle the Option key between Meta and normal (macOS)"
+msgstr "切换 Option 键的 Meta 和普通模式（macOS）"
+
+msgid "Scroll terminal one line up"
+msgstr "终端向上滚动一行"
+
+msgid "Scroll terminal one line down"
+msgstr "终端向下滚动一行"
+
+msgid "Save terminal state (debug)"
+msgstr "保存终端状态（调试）"
+
+msgid "Load terminal state (debug)"
+msgstr "加载终端状态（调试）"
+
+msgid "Copy terminal state (debug)"
+msgstr "复制终端状态（调试）"
+
+msgid "Paste terminal state (debug)"
+msgstr "粘贴终端状态（调试）"
+
+msgid "Save session output (debug)"
+msgstr "保存会话输出（调试）"
+
+msgid "Load session output (debug)"
+msgstr "加载会话输出（调试）"
+
+msgid "Copy session output (debug)"
+msgstr "复制会话输出（调试）"
+
+msgid "Paste session output (debug)"
+msgstr "粘贴会话输出（调试）"
+
+msgid "Insert new line"
+msgstr "插入换行符"
+
+msgid "Generate 256-color palette"
+msgstr "生成 256 色调色板"
+
+msgid "Generate extended 256-color palette from your base 16 colors"
+msgstr "根据 16 种基础色生成 256 色扩展调色板"
+
+msgid "Harmonious palette"
+msgstr "协调配色"
+
+msgid "Whether to invert generated light theme colors. This helps give the 256-color palette more semantic meaning."
+msgstr "反转生成的浅色主题颜色，让 256 色调色板中的颜色更符合其用途。"
+
+msgid "Search up"
+msgstr "向上查找"
+
+msgid "Search down"
+msgstr "向下查找"
+
+msgid "Case sensitivity"
+msgstr "区分大小写"
+
+msgid "Regular expression"
+msgstr "正则表达式"
+
+msgid "Whole word"
+msgstr "全字匹配"
+
+msgid "Implicit CR in every LF"
+msgstr "每个换行符（LF）自动附带回车符（CR）"
+
+msgid "Implicit LF in every CR"
+msgstr "每个回车符（CR）自动附带换行符（LF）"
+
+msgid "Select word on right click"
+msgstr "右键选中单词"
+
+msgid "Replace line breaks with spaces"
+msgstr "将换行符替换为空格"
+
+msgid "Flatten pasted text into a single line for terminals that do not support multiline paste"
+msgstr "在不支持多行粘贴的终端中，将粘贴内容合并为一行"
+
+msgid "Flash taskbar"
+msgstr "闪烁任务栏图标"
+
+msgid "Flash the taskbar or dock icon when the terminal bell rings and the window is not focused"
+msgstr "窗口未聚焦时，终端响铃会让任务栏或程序坞图标闪烁"
+
+msgid "Desktop notifications"
+msgstr "桌面通知"
+
+msgid "Show notifications sent by programs (OSC 9, 777 and 99) when their terminal is not focused"
+msgstr "终端未聚焦时，显示程序发送的通知（OSC 9、777 和 99）"
+
+msgid "Refresh environment variables from registry"
+msgstr "从注册表刷新环境变量"
+
+msgid "Reload PATH and other variables from the Windows registry for each new session"
+msgstr "每次新建会话时，从 Windows 注册表重新加载 PATH 等环境变量"
+
+msgid "Accept a ZMODEM session?"
+msgstr "接受 ZMODEM 会话？"
+
+msgid "If you have not requested it, it could be a sign of malicious activity."
+msgstr "如果你没有发起此请求，可能存在恶意活动。"
+
+msgid "Accept"
+msgstr "接受"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Remember"
+msgstr "记住"
+
+msgid "Master passphrase"
+msgstr "主密码"
+
+msgid "Search icons"
+msgstr "搜索图标"
+
+msgid "Ask every time"
+msgstr "每次询问"
+
+msgid "Response"
+msgstr "输入回应"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Finish"
+msgstr "完成"
+
+msgid "Previous"
+msgstr "上一步"
+
+msgid "Filter..."
+msgstr "筛选…"
+
+msgid "Auto-detect"
+msgstr "自动检测"
+
+msgid "Named pipe"
+msgstr "命名管道"
+
+msgid "Multiplex multiple shells through the same connection"
+msgstr "多个 Shell 共用同一条连接"
+
+msgid "Compression"
+msgstr "压缩"
+
+msgid "Even"
+msgstr "偶校验"
+
+msgid "Odd"
+msgstr "奇校验"
+
+msgid "Mark"
+msgstr "标记校验"
+
+msgid "Space"
+msgstr "空格校验"
+
+msgid "Variable name"
+msgstr "变量名"
+
+msgid "Value"
+msgstr "值"
+
+msgid "extend PATH"
+msgstr "扩展 PATH"
+
+msgid "Home directory"
+msgstr "主目录"
+
+msgid "Split into unescaped arguments"
+msgstr "拆分为未转义的参数"
+
+msgid "Combine into a single escaped command"
+msgstr "合并为一条已转义的命令"
+
+msgid "Expect"
+msgstr "等待匹配"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Username for {host}"
+msgstr "{host} 的用户名"
+
+msgid "Password for {account}"
+msgstr "{account} 的密码"
+
+msgid "Private key passphrase"
+msgstr "私钥口令"
+
+msgid "{count} day"
+msgstr "{count} 天"
+
+msgid "{count} hour"
+msgstr "{count} 小时"
+
+msgid "{count} min"
+msgstr "{count} 分钟"
+
+msgid "Default: {path}"
+msgstr "默认值：{path}"
+
+msgid "Paste \"{text}\"?"
+msgstr "粘贴“{text}”？"
+
+msgid "Run \"{command}\"?"
+msgstr "运行“{command}”？"
+
+msgid "BACKSPACE"
+msgstr "退格"
+
+msgid "ENTER"
+msgstr "回车"
+
+msgid "Incorrect passphrase"
+msgstr "主密码错误"
+
+msgid "Select file"
+msgstr "选择文件"
+
+msgid "Add a new file"
+msgstr "添加新文件"
+
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+msgid "Cannot handle scripts of this type"
+msgstr "不支持此类型的脚本"
+
+msgid "The directory was created successfully"
+msgstr "目录已创建"
+
+msgid "The directory could not be created"
+msgstr "无法创建目录"
+
+msgid "Failed to download folder: {error}"
+msgstr "下载文件夹失败：{error}"
+
+msgid "Could not read the private key"
+msgstr "无法读取私钥"
+
+msgid "Could not parse \"{query}\""
+msgstr "无法解析“{query}”"
+
+msgid "Open this app-specific \"{scheme}\" URI?"
+msgstr "使用关联应用打开“{scheme}”链接？"
+
+msgid "Open profile"
+msgstr "打开会话"
+
+msgid "Option key now sends Meta"
+msgstr "Option 键现发送 Meta"
+
+msgid "Option key now sends its normal character"
+msgstr "Option 键已恢复正常输入"

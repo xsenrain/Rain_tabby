@@ -27,7 +27,7 @@
                 input.form-control(
                     type='text',
                     alwaysVisibleTypeahead,
-                    placeholder='Ungrouped',
+                    [placeholder]='"Ungrouped"|translate',
                     [(ngModel)]='profileGroup',
                     [ngbTypeahead]='groupTypeahead',
                     [inputFormatter]="groupFormatter",
@@ -60,7 +60,7 @@
                 .icon-browser(*ngIf='iconBrowserOpen')
                     input.form-control.form-control-sm.icon-browser-search(
                         type='text',
-                        placeholder='Search icons',
+                        [placeholder]='"Search icons"|translate',
                         [(ngModel)]='iconBrowserSearch',
                         (ngModelChange)='filterIcons()'
                     )

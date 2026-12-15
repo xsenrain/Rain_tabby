@@ -1,4 +1,5 @@
 import { Component, ViewChild, ElementRef } from '@angular/core'
+import { TranslateService } from '@ngx-translate/core'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 
 /** @hidden */
@@ -13,6 +14,7 @@ export class UnlockVaultModalComponent {
 
     constructor (
         private modalInstance: NgbActiveModal,
+        private translate: TranslateService,
     ) { }
 
     ngOnInit (): void {
@@ -42,11 +44,11 @@ export class UnlockVaultModalComponent {
 
     getRememberForDisplay (rememberOption: number): string {
         if (rememberOption >= 1440) {
-            return `${Math.round(rememberOption/1440*10)/10} day`
+            return this.translate.instant('{count} day', { count: Math.round(rememberOption/1440*10)/10 })
         } else if (rememberOption >= 60) {
-            return `${Math.round(rememberOption/60*10)/10} hour`
+            return this.translate.instant('{count} hour', { count: Math.round(rememberOption/60*10)/10 })
         } else {
-            return `${rememberOption} min`
+            return this.translate.instant('{count} min', { count: rememberOption })
         }
     }
 }
