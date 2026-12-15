@@ -70,7 +70,7 @@ export class SerialTabComponent extends ConnectableTerminalTabComponent<SerialPr
 
     protected attachSessionHandlers () {
         this.attachSessionHandler(this.session!.serviceMessage$, msg => {
-            this.write(`\r\n${colors.black.bgWhite(' Serial ')} ${msg}\r\n`)
+            this.write(`\r\n${colors.black.bgWhite(' ' + this.translate.instant('Serial') + ' ')} ${msg}\r\n`)
             this.session?.resize(this.size.columns, this.size.rows)
         })
         super.attachSessionHandlers()
@@ -79,7 +79,7 @@ export class SerialTabComponent extends ConnectableTerminalTabComponent<SerialPr
     protected onSessionDestroyed (): void {
         if (this.frontend) {
             // Session was closed abruptly
-            this.write('\r\n' + colors.black.bgWhite(' SERIAL ') + ` session closed\r\n`)
+            this.write('\r\n' + colors.black.bgWhite(' ' + this.translate.instant('Serial') + ' ') + ' ' + this.translate.instant('Session closed') + '\r\n')
 
             super.onSessionDestroyed()
         }

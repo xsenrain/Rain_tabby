@@ -195,12 +195,11 @@ export class SSHSession {
                                 ...spec,
                                 publicKey,
                             } as AuthMethod)
-                            this.emitServiceMessage(`Loaded public key for agent auth: ${pubKeyPath}`)
+                            this.emitServiceMessage(this.translate.instant('Loaded public key for agent auth: {path}', { path: pubKeyPath }))
                         } catch (error) {
                             // Not a public key file or doesn't exist, skip
                             this.emitServiceMessage(
-                                `Could not load public key for agent auth from ${pubKeyPath}: ${error}. ` +
-                                `Agent-identity authentication will not be attempted for this key.`,
+                                this.translate.instant('Could not load public key {path}: {error}. Skipping agent authentication for this key.', { path: pubKeyPath, error: String(error) }),
                             )
                         }
                     }
@@ -224,7 +223,7 @@ export class SSHSession {
                     try {
                         contents = await this.fileProviders.retrieveFile(pk)
                     } catch (error) {
-                        this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Could not load private key ${pk}: ${error}`)
+                        this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Could not load private key {key}: {error}', { key: pk, error: String(error) }))
                         continue
                     }
 
@@ -236,7 +235,7 @@ export class SSHSession {
                         russh.parsePublicKey(contents.toString('utf-8'))
                         this.emitServiceMessage(
                             colors.bgYellow.yellow.black(' ! ') +
-                            ` Expected a private key, but ${pk} appears to be a public key. Skipping it for private key authentication.`,
+                            ' ' + this.translate.instant('Skipping {key} for private key authentication because it appears to be a public key.', { key: pk }),
                         )
                         continue
                     } catch {
@@ -325,7 +324,7 @@ export class SSHSession {
                         kind: 'pageant',
                     }
                 } else {
-                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Agent auth selected, but no running Agent process is found`)
+                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Agent auth selected, but no running Agent process is found'))
                 }
             } else if (this.config.store.ssh.agentType === 'pageant') {
                 return {
@@ -343,7 +342,7 @@ export class SSHSession {
             const agentSocketPath = configuredPath || envPath
 
             if (!agentSocketPath) {
-                this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' Agent auth selected, but SSH_AUTH_SOCK is not set')
+                this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Agent auth selected, but SSH_AUTH_SOCK is not set'))
                 return null
             }
 
@@ -352,12 +351,12 @@ export class SSHSession {
                 try {
                     const stat = await fs.stat(agentSocketPath)
                     if (!stat.isSocket()) {
-                        this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Agent socket path is not a Unix socket: ${agentSocketPath}`)
+                        this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Agent socket path is not a Unix socket: {path}', { path: agentSocketPath }))
                         return null
                     }
                 } catch (e) {
                     // eslint-disable-next-line @typescript-eslint/no-base-to-string
-                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Could not access agent socket ${agentSocketPath}: ${e}`)
+                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Could not access agent socket {path}: {error}', { path: agentSocketPath, error: String(e) }))
                     return null
                 }
             }
@@ -391,7 +390,7 @@ export class SSHSession {
         // eslint-disable-next-line @typescript-eslint/init-declarations
         let transport: russh.SshTransport
         if (this.profile.options.proxyCommand) {
-            this.emitServiceMessage(colors.bgBlue.black(' Proxy command ') + ` Using ${this.profile.options.proxyCommand}`)
+            this.emitServiceMessage(colors.bgBlue.black(' ' + this.translate.instant('Proxy command') + ' ') + ' ' + this.translate.instant('Using {proxy}', { proxy: this.profile.options.proxyCommand }))
 
             // parse() yields operator objects for things like && or |, which newCommand
             // can't run - it spawns a single process, not a shell. Dropping them silently
@@ -405,7 +404,7 @@ export class SSHSession {
             transport = await russh.SshTransport.newSshChannel(this.jumpChannel.take())
             this.jumpChannel = null
         } else if (this.profile.options.socksProxyHost) {
-            this.emitServiceMessage(colors.bgBlue.black(' Proxy ') + ` Using ${this.profile.options.socksProxyHost}:${this.profile.options.socksProxyPort}`)
+            this.emitServiceMessage(colors.bgBlue.black(' ' + this.translate.instant('Proxy') + ' ') + ' ' + this.translate.instant('Using {proxy}', { proxy: `${this.profile.options.socksProxyHost}:${this.profile.options.socksProxyPort}` }))
             transport = await russh.SshTransport.newSocksProxy(
                 this.profile.options.socksProxyHost,
                 this.profile.options.socksProxyPort ?? 1080,
@@ -413,7 +412,7 @@ export class SSHSession {
                 this.profile.options.port ?? 22,
             )
         } else if (this.profile.options.httpProxyHost) {
-            this.emitServiceMessage(colors.bgBlue.black(' Proxy ') + ` Using ${this.profile.options.httpProxyHost}:${this.profile.options.httpProxyPort}`)
+            this.emitServiceMessage(colors.bgBlue.black(' ' + this.translate.instant('Proxy') + ' ') + ' ' + this.translate.instant('Using {proxy}', { proxy: `${this.profile.options.httpProxyHost}:${this.profile.options.httpProxyPort}` }))
             transport = await russh.SshTransport.newHttpProxy(
                 this.profile.options.httpProxyHost,
                 this.profile.options.httpProxyPort ?? 8080,
@@ -528,7 +527,7 @@ export class SSHSession {
 
             const forward = this.forwardedPorts.find(x => x.port === event.targetPort && x.host === event.targetAddress)
             if (!forward) {
-                this.emitServiceMessage(colors.bgRed.black(' X ') + ` Rejected incoming forwarded connection for unrecognized port ${event.targetAddress}:${event.targetPort}`)
+                this.emitServiceMessage(colors.bgRed.black(' X ') + ' ' + this.translate.instant('Rejected incoming forwarded connection for unrecognized port {address}:{port}', { address: event.targetAddress, port: event.targetPort }))
                 channel.close()
                 return
             }
@@ -566,10 +565,10 @@ export class SSHSession {
                 this.setupSocketChannelEvents(channel, x11Stream, 'X11 forward')
             } catch (e) {
                 // eslint-disable-next-line @typescript-eslint/no-base-to-string
-                this.emitServiceMessage(colors.bgRed.black(' X ') + ` Could not connect to the X server: ${e}`)
-                this.emitServiceMessage(`    Tabby tried to connect to ${JSON.stringify(X11Socket.resolveDisplaySpec(displaySpec))} based on the DISPLAY environment var (${displaySpec})`)
+                this.emitServiceMessage(colors.bgRed.black(' X ') + ' ' + this.translate.instant('Could not connect to the X server: {error}', { error: String(e) }))
+                this.emitServiceMessage('    ' + this.translate.instant('Tabby tried to connect to {address} based on the DISPLAY environment variable ({display}).', { address: JSON.stringify(X11Socket.resolveDisplaySpec(displaySpec)), display: displaySpec }))
                 if (process.platform === 'win32') {
-                    this.emitServiceMessage('    To use X forwarding, you need a local X server, e.g.:')
+                    this.emitServiceMessage('    ' + this.translate.instant('To use X forwarding, you need a local X server, e.g.:'))
                     this.emitServiceMessage('    * VcXsrv: https://sourceforge.net/projects/vcxsrv/')
                     this.emitServiceMessage('    * Xming: https://sourceforge.net/projects/xming/')
                 }
@@ -604,7 +603,7 @@ export class SSHSession {
     }
 
     private async verifyHostKey (key: russh.SshPublicKey): Promise<boolean> {
-        this.emitServiceMessage('Host key fingerprint:')
+        this.emitServiceMessage(this.translate.instant('Host key fingerprint:'))
         this.emitServiceMessage(colors.white.bgBlack(` ${key.algorithm()} `) + colors.bgBlackBright(' ' + key.fingerprint() + ' '))
         if (!this.config.store.ssh.verifyHostKeys) {
             return true
@@ -634,7 +633,7 @@ export class SSHSession {
 
     emitKeyboardInteractivePrompt (prompt: KeyboardInteractivePrompt): void {
         this.logger.info('Keyboard-interactive auth:', prompt.name, prompt.instruction)
-        this.emitServiceMessage(colors.bgBlackBright(' ') + ` Keyboard-interactive auth requested: ${prompt.name}`)
+        this.emitServiceMessage(colors.bgBlackBright(' ') + ' ' + this.translate.instant('Keyboard-interactive auth requested: {name}', { name: prompt.name }))
         if (prompt.instruction) {
             for (const line of prompt.instruction.split('\n')) {
                 this.emitServiceMessage(line)
@@ -647,9 +646,9 @@ export class SSHSession {
         const subscription = this.ssh.disconnect$.subscribe(() => {
             // Auto auth and >=3 keys found
             if (!this.profile.options.auth && this.allAuthMethods.filter(x => x.type === 'publickey').length >= 3) {
-                this.emitServiceMessage('The server has disconnected during authentication.')
-                this.emitServiceMessage('This may happen if too many private key authentication attemps are made.')
-                this.emitServiceMessage('You can set the specific private key for authentication in the profile settings.')
+                this.emitServiceMessage(this.translate.instant('The server has disconnected during authentication.'))
+                this.emitServiceMessage(this.translate.instant('This may happen if too many private key authentication attempts are made.'))
+                this.emitServiceMessage(this.translate.instant('You can set the specific private key for authentication in the profile settings.'))
             }
         })
         try {
@@ -740,14 +739,14 @@ export class SSHSession {
             if (method.type === 'publickey') {
                 try {
                     const key = await this.loadPrivateKey(method.name, method.contents)
-                    this.emitServiceMessage(`Trying private key: ${method.name}`)
+                    this.emitServiceMessage(this.translate.instant('Trying private key: {name}', { name: method.name }))
                     const result = await this.ssh.authenticateWithKeyPair(this.authUsername, key, null)
                     if (result instanceof russh.AuthenticatedSSHClient) {
                         return result
                     }
                     updateAuthPlan(result)
                 } catch (e) {
-                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Failed to load private key ${method.name}: ${e}`)
+                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + this.translate.instant('Could not load private key {key}: {error}', { key: method.name, error: String(e) }))
                     continue
                 }
             }
@@ -807,8 +806,10 @@ export class SSHSession {
                     }
                     updateAuthPlan(result)
                 } catch (e) {
-                    const identitySuffix = method.publicKey ? ` with identity ${method.publicKey.fingerprint()}` : ''
-                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ` Failed to authenticate using agent${identitySuffix}: ${e}`)
+                    const message = method.publicKey
+                        ? this.translate.instant('Agent authentication failed for {identity}: {error}', { identity: method.publicKey.fingerprint(), error: String(e) })
+                        : this.translate.instant('Agent authentication failed: {error}', { error: String(e) })
+                    this.emitServiceMessage(colors.bgYellow.yellow.black(' ! ') + ' ' + message)
                     continue
                 }
             }

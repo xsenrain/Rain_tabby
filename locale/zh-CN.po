@@ -3076,3 +3076,90 @@ msgstr "Option 键现发送 Meta"
 
 msgid "Option key now sends its normal character"
 msgstr "Option 键已恢复正常输入"
+
+msgid "Port closed"
+msgstr "串口已关闭"
+
+msgid "Session closed"
+msgstr "会话已关闭"
+
+msgid "Connecting to {host}"
+msgstr "正在连接到 {host}"
+
+msgid "{host}: session closed"
+msgstr "{host}：会话已关闭"
+
+msgid "Make sure `xauth` is installed on the remote side"
+msgstr "请确认远程主机已安装 xauth"
+
+msgid "Loaded public key for agent auth: {path}"
+msgstr "已加载代理认证公钥：{path}"
+
+msgid "Could not load public key {path}: {error}. Skipping agent authentication for this key."
+msgstr "无法加载公钥 {path}：{error}。已跳过该密钥的代理认证。"
+
+msgid "Could not load private key {key}: {error}"
+msgstr "无法加载私钥 {key}：{error}"
+
+msgid "Skipping {key} for private key authentication because it appears to be a public key."
+msgstr "{key} 可能是公钥，已跳过此密钥的私钥认证。"
+
+msgid "Agent auth selected, but no running Agent process is found"
+msgstr "已选择代理认证，但未检测到运行中的 SSH 代理。"
+
+msgid "Agent auth selected, but SSH_AUTH_SOCK is not set"
+msgstr "已选择代理认证，但未设置 SSH_AUTH_SOCK。"
+
+msgid "Agent socket path is not a Unix socket: {path}"
+msgstr "代理路径并非 Unix 套接字：{path}"
+
+msgid "Could not access agent socket {path}: {error}"
+msgstr "无法访问代理套接字 {path}：{error}"
+
+msgid "Using {proxy}"
+msgstr "正在使用 {proxy}"
+
+msgid "Proxy"
+msgstr "代理"
+
+msgid "Rejected incoming forwarded connection for unrecognized port {address}:{port}"
+msgstr "无法识别转发端口 {address}:{port}，已拒绝传入连接。"
+
+msgid "Could not connect to the X server: {error}"
+msgstr "无法连接到 X 服务器：{error}"
+
+msgid "Tabby tried to connect to {address} based on the DISPLAY environment variable ({display})."
+msgstr "RainTabby 根据 DISPLAY 环境变量（{display}）尝试连接到 {address}。"
+
+msgid "To use X forwarding, you need a local X server, e.g.:"
+msgstr "使用 X 转发需要本地 X 服务器，例如："
+
+msgid "Host key fingerprint:"
+msgstr "主机密钥指纹："
+
+msgid "Keyboard-interactive auth requested: {name}"
+msgstr "请求键盘交互认证：{name}"
+
+msgid "The server has disconnected during authentication."
+msgstr "服务器在认证期间断开了连接。"
+
+msgid "This may happen if too many private key authentication attempts are made."
+msgstr "可能是私钥认证尝试次数过多。"
+
+msgid "You can set the specific private key for authentication in the profile settings."
+msgstr "可在会话设置中指定用于认证的私钥。"
+
+msgid "Trying private key: {name}"
+msgstr "正在尝试私钥：{name}"
+
+msgid "Agent authentication failed for {identity}: {error}"
+msgstr "密钥 {identity} 的代理认证失败：{error}"
+
+msgid "Agent authentication failed: {error}"
+msgstr "代理认证失败：{error}"
+
+msgid "Socket error: {error}"
+msgstr "套接字错误：{error}"
+
+msgid "Connection closed"
+msgstr "连接已关闭"

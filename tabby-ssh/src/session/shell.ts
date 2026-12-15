@@ -1,7 +1,7 @@
 import { Observable, Subject } from 'rxjs'
 import stripAnsi from 'strip-ansi'
 import { Injector } from '@angular/core'
-import { LogService } from 'tabby-core'
+import { TranslateService, LogService } from 'tabby-core'
 import { BaseSession, UTF8SplitterMiddleware, InputProcessor } from 'tabby-terminal'
 import { SSHSession } from './ssh'
 import { openShellChannelForProfile } from './shellChannel'
@@ -13,6 +13,7 @@ export class SSHShellSession extends BaseSession {
     shell?: russh.Channel
     get serviceMessage$ (): Observable<string> { return this.serviceMessage }
     private serviceMessage = new Subject<string>()
+    private translate: TranslateService
     /** `null` once the shell is being torn down */
     private ssh: SSHSession|null
     private writing: Promise<void> = Promise.resolve()
@@ -23,6 +24,7 @@ export class SSHShellSession extends BaseSession {
         private profile: SSHProfile,
     ) {
         super(injector.get(LogService).create(`ssh-shell-${profile.options.host}-${profile.options.port}`))
+        this.translate = injector.get(TranslateService)
         this.ssh = ssh
         this.setLoginScriptsOptions(this.profile.options)
         this.ssh.serviceMessage$.subscribe(m => this.serviceMessage.next(m))
@@ -46,7 +48,7 @@ export class SSHShellSession extends BaseSession {
             this.shell = await openShellChannelForProfile(this.ssh, this.profile)
         } catch (err) {
             if (err.toString().includes('Unable to request X11')) {
-                this.emitServiceMessage('    Make sure `xauth` is installed on the remote side')
+                this.emitServiceMessage('    ' + this.translate.instant('Make sure `xauth` is installed on the remote side'))
             }
             throw new Error(`Remote rejected opening a shell channel: ${err}`)
         }

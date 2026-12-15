@@ -130,7 +130,7 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
         })
 
         if (!session.open) {
-            this.write('\r\n' + colors.black.bgWhite(' SSH ') + ` Connecting to ${session.profile.name}\r\n`)
+            this.write('\r\n' + colors.black.bgWhite(' SSH ') + ' ' + this.translate.instant('Connecting to {host}', { host: session.profile.name }) + '\r\n')
 
             this.startSpinner(this.translate.instant(_('Connecting')))
 
@@ -149,7 +149,7 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
     protected onSessionDestroyed (): void {
         if (this.frontend) {
             // Session was closed abruptly
-            this.write('\r\n' + colors.black.bgWhite(' SSH ') + ` ${this.sshSession?.profile.options.host}: session closed\r\n`)
+            this.write('\r\n' + colors.black.bgWhite(' SSH ') + ' ' + this.translate.instant('{host}: session closed', { host: this.profile.options.host }) + '\r\n')
 
             super.onSessionDestroyed()
         }

@@ -1,6 +1,6 @@
 import stripAnsi from 'strip-ansi'
 import { SerialPortStream } from '@serialport/stream'
-import { LogService, NotificationsService } from 'tabby-core'
+import { TranslateService, LogService, NotificationsService } from 'tabby-core'
 import { Subject, Observable } from 'rxjs'
 import { Injector, NgZone } from '@angular/core'
 import { BaseSession, ConnectableTerminalProfile, InputProcessingOptions, InputProcessor, LoginScriptsOptions, SessionMiddleware, StreamProcessingOptions, TerminalStreamProcessor, UTF8SplitterMiddleware } from 'tabby-terminal'
@@ -46,6 +46,7 @@ export class SerialSession extends BaseSession {
 
     get serviceMessage$ (): Observable<string> { return this.serviceMessage }
     private serviceMessage = new Subject<string>()
+    private translate: TranslateService
     private streamProcessor: TerminalStreamProcessor
     private zone: NgZone
     private notifications: NotificationsService
@@ -53,6 +54,7 @@ export class SerialSession extends BaseSession {
 
     constructor (injector: Injector, public profile: SerialProfile) {
         super(injector.get(LogService).create(`serial-${profile.options.port}`))
+        this.translate = injector.get(TranslateService)
         this.serialService = injector.get(SerialService)
 
         this.zone = injector.get(NgZone)
@@ -106,7 +108,7 @@ export class SerialSession extends BaseSession {
                 })
             })
             serial.on('close', () => {
-                this.emitServiceMessage('Port closed')
+                this.emitServiceMessage(this.translate.instant('Port closed'))
                 this.destroy()
             })
 

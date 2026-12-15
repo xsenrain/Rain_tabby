@@ -16,7 +16,8 @@ test('Simplified Chinese covers the source catalog and session management labels
         'Parent Group', 'Template', 'Duplicate an existing profile', 'OK', 'Direct',
         'Search icons', 'Ask every time', 'Custom Profiles', 'Built-in Profiles',
         'Password for {account}', 'No files match the filter "{filter}"',
-        'id.port-forwarding.dynamic',
+        'id.port-forwarding.dynamic', 'Connecting to {host}', '{host}: session closed',
+        'Host key fingerprint:', 'Port closed', 'Connection closed',
     ]
     for (const key of messages) {
         assert.ok(zh[key]?.msgstr[0]?.trim(), key)

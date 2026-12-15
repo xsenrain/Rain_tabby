@@ -3,7 +3,7 @@ import { Socket } from 'net'
 import colors from 'ansi-colors'
 import stripAnsi from 'strip-ansi'
 import { Injector } from '@angular/core'
-import { LogService } from 'tabby-core'
+import { TranslateService, LogService } from 'tabby-core'
 import { BaseSession, ConnectableTerminalProfile, InputProcessingOptions, InputProcessor, LoginScriptsOptions, SessionMiddleware, StreamProcessingOptions, TerminalStreamProcessor } from 'tabby-terminal'
 import { Subject, Observable } from 'rxjs'
 
@@ -62,6 +62,7 @@ export class TelnetSession extends BaseSession {
     get serviceMessage$ (): Observable<string> { return this.serviceMessage }
 
     private serviceMessage = new Subject<string>()
+    private translate: TranslateService
     private socket: Socket
     private streamProcessor: TerminalStreamProcessor
     private telnetProtocol = false
@@ -75,6 +76,7 @@ export class TelnetSession extends BaseSession {
         public profile: TelnetProfile,
     ) {
         super(injector.get(LogService).create(`telnet-${profile.options.host}-${profile.options.port}`))
+        this.translate = injector.get(TranslateService)
         this.streamProcessor = new TerminalStreamProcessor(profile.options)
         this.middleware.push(this.streamProcessor)
         this.middleware.push(new InputProcessor(profile.options.input))
@@ -83,21 +85,21 @@ export class TelnetSession extends BaseSession {
 
     async start (): Promise<void> {
         this.socket = new Socket()
-        this.emitServiceMessage(`Connecting to ${this.profile.options.host}`)
+        this.emitServiceMessage(this.translate.instant('Connecting to {host}', { host: this.profile.options.host }))
 
         return new Promise((resolve, reject) => {
             this.socket.on('error', err => {
-                this.emitServiceMessage(colors.bgRed.black(' X ') + ` Socket error: ${err as any}`)
+                this.emitServiceMessage(colors.bgRed.black(' X ') + ' ' + this.translate.instant('Socket error: {error}', { error: String(err) }))
                 reject(err)
                 this.destroy()
             })
             this.socket.on('close', () => {
-                this.emitServiceMessage('Connection closed')
+                this.emitServiceMessage(this.translate.instant('Connection closed'))
                 this.destroy()
             })
             this.socket.on('data', data => this.onData(data))
             this.socket.connect(this.profile.options.port ?? 23, this.profile.options.host, () => {
-                this.emitServiceMessage('Connected')
+                this.emitServiceMessage(this.translate.instant('Connected'))
                 this.open = true
                 setTimeout(() => this.streamProcessor.start())
                 this.loginScriptProcessor?.executeUnconditionalScripts()
