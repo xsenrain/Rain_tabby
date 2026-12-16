@@ -2,6 +2,16 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-16 · Apple Design 纯样式复核
+
+改动提交 [`a3c0899a7`](https://github.com/xsenrain/Rain_tabby/commit/a3c0899a7db3373115a3723e3b18ce6f279e209e)；基线 [`288421a1`](https://github.com/xsenrain/Rain_tabby/commit/288421a1b6d0bfde46a9ee69a14ad84843ce7c07)。
+
+- 生产改动仅 17 个 SCSS 文件：收紧命令面板和会话模板，调整高级连接选项、设置分组、配色与快捷键样式，改善弹窗关闭按钮与键盘焦点对比度。其余源码与基线一致，不改变任何配置绑定、入口、数据写入或默认值。
+- Windows 受影响模块编译通过；31 项 SSH、129 项单测及 ESLint 通过。隔离 Electron 深浅设置各 127 项，另测命令面板 22 个真实项目的键盘滚动、窄窗按钮可达性、弹窗取消和本机回环协议。未访问真实远端，未安装或打包。
+- 早期版本与现版的配色绑定及 SFTP 确认方式有历史差异，本次未回退现版行为；SFTP 右侧布局仍延期。原生系统界面与真实业务数据不按概念截图替换。
+
+回退本轮样式可在干净分支执行 `git revert a3c0899a7db3373115a3723e3b18ce6f279e209e`，保留此记录并复测后推送。
+
 ## 2026-12-16 · Apple Design 概念图集第二轮对齐
 
 改动提交 [`272002297`](https://github.com/xsenrain/Rain_tabby/commit/272002297582a6c90f96024d5542875ad941a18f)。改前基线 [`56dc79187`](https://github.com/xsenrain/Rain_tabby/commit/56dc791875631c735a54cb5c229a1861cb24de92)。
