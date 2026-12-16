@@ -1,80 +1,143 @@
-.list-group.mb-3
-    .list-group-item.d-flex.align-items-center(*ngFor='let fw of model')
-        div
-            .d-flex.align-items-center
-                strong(*ngIf='fw.type === PortForwardType.Local', translate) Local
-                strong(*ngIf='fw.type === PortForwardType.Remote', translate) Remote
-                strong(*ngIf='fw.type === PortForwardType.Dynamic', translate, translateContext='[Dynamic] port forwarding') id.port-forwarding.dynamic
-                .ms-3 {{fw.host}}:{{fw.port}}
-                .ms-2 &rarr;
-                .ms-2(*ngIf='fw.type !== PortForwardType.Dynamic') {{fw.targetAddress}}:{{fw.targetPort}}
-                .ms-2(*ngIf='fw.type === PortForwardType.Dynamic', translate) SOCKS proxy
-            div {{fw.description}}
-        button.btn.btn-link.hover-reveal.ms-auto((click)='remove(fw)')
-            i.fas.fa-trash-alt
+ng-container(*ngIf='appleDesign; else classicForwards')
+    .apple-forwards(*ngIf='!showAppleForm')
+        .forward-empty(*ngIf='!model.length', translate) No forwarded ports
 
-h5(translate) Add a port forward
+        ng-container(*ngFor='let type of forwardTypes')
+            ng-container(*ngIf='forwardsOfType(type) as forwards')
+                .forward-group(*ngIf='forwards.length')
+                    h6
+                        span(*ngIf='type === PortForwardType.Local', translate) Local forwarding
+                        span(*ngIf='type === PortForwardType.Remote', translate) Remote forwarding
+                        span(*ngIf='type === PortForwardType.Dynamic', translate, translateContext='[Dynamic] port forwarding') id.port-forwarding.dynamic
 
-.input-group.mb-2(*ngIf='newForward.type === PortForwardType.Dynamic')
-    input.form-control(type='text', [(ngModel)]='newForward.host')
-    .input-group-text :
-    input.form-control(type='number', [(ngModel)]='newForward.port')
-    .input-group-text &rarr;
-    .input-group-text(style='flex: 3 1 0', translate) SOCKS proxy
+                    .forward-list
+                        .forward-row(*ngFor='let fw of forwards')
+                            i.fas.fa-angle-right(aria-hidden='true')
+                            .forward-details
+                                strong {{fw.host}}:{{fw.port}}
+                                small(*ngIf='fw.type !== PortForwardType.Dynamic') {{fw.targetAddress}}:{{fw.targetPort}}
+                                small(*ngIf='fw.type === PortForwardType.Dynamic', translate) SOCKS proxy
+                                small(*ngIf='fw.description') {{fw.description}}
+                            button.btn.btn-link.ms-auto(
+                                (click)='remove(fw)',
+                                [attr.aria-label]='"Remove"|translate',
+                                [ngbTooltip]='"Remove"|translate',
+                            )
+                                i.fas.fa-trash-alt(aria-hidden='true')
 
-.input-group.mb-2(*ngIf='newForward.type !== PortForwardType.Dynamic')
-    input.form-control(type='text', [(ngModel)]='newForward.host')
-    .input-group-text :
-    input.form-control(type='number', [(ngModel)]='newForward.port')
-    .input-group-text &rarr;
-    input.form-control(type='text', [(ngModel)]='newForward.targetAddress')
-    .input-group-text :
-    input.form-control(type='number', [(ngModel)]='newForward.targetPort')
+        button.btn.btn-secondary.forward-add((click)='openAppleForm()')
+            i.fas.fa-plus.me-2(aria-hidden='true')
+            span(translate) Add a port forward
 
-.input-group.mb-2
-    input.form-control(
-        type='text',
-        [placeholder]='"Description"|translate',
-        [(ngModel)]='newForward.description'
-    )
+    .apple-forward-form(*ngIf='showAppleForm')
+        h6(translate) Add a port forward
+        .forward-modes
+            button.btn(type='button', (click)='newForward.type = PortForwardType.Local', [attr.aria-pressed]='newForward.type === PortForwardType.Local', translate) Local forwarding
+            button.btn(type='button', (click)='newForward.type = PortForwardType.Remote', [attr.aria-pressed]='newForward.type === PortForwardType.Remote', translate) Remote forwarding
+            button.btn(type='button', (click)='newForward.type = PortForwardType.Dynamic', [attr.aria-pressed]='newForward.type === PortForwardType.Dynamic', translate, translateContext='[Dynamic] port forwarding') id.port-forwarding.dynamic
 
-.d-flex
-    .btn-group.me-auto
-        input.btn-check(
-            type='radio',
-            [(ngModel)]='newForward.type',
-            id='newForwardTypeLocal',
-            name='newForwardType',
-            [value]='PortForwardType.Local'
+        label
+            span(translate) Description
+            input.form-control(type='text', [(ngModel)]='newForward.description')
+
+        .forward-address
+            label
+                span(translate) Listening address
+                input.form-control(type='text', [(ngModel)]='newForward.host')
+            label
+                span(translate) Port
+                input.form-control(type='number', [(ngModel)]='newForward.port')
+        .forward-address(*ngIf='newForward.type !== PortForwardType.Dynamic')
+            label
+                span(translate) Target address
+                input.form-control(type='text', [(ngModel)]='newForward.targetAddress')
+            label
+                span(translate) Port
+                input.form-control(type='number', [(ngModel)]='newForward.targetPort')
+        small(*ngIf='newForward.type === PortForwardType.Dynamic', translate) SOCKS proxy
+
+        .d-flex.justify-content-end.gap-2
+            button.btn.btn-secondary((click)='showAppleForm = false', translate) Cancel
+            button.btn.btn-primary((click)='addForward(); showAppleForm = false', translate) Forward port
+
+ng-template(#classicForwards)
+    .list-group.mb-3
+        .list-group-item.d-flex.align-items-center(*ngFor='let fw of model')
+            div
+                .d-flex.align-items-center
+                    strong(*ngIf='fw.type === PortForwardType.Local', translate) Local
+                    strong(*ngIf='fw.type === PortForwardType.Remote', translate) Remote
+                    strong(*ngIf='fw.type === PortForwardType.Dynamic', translate, translateContext='[Dynamic] port forwarding') id.port-forwarding.dynamic
+                    .ms-3 {{fw.host}}:{{fw.port}}
+                    .ms-2 &rarr;
+                    .ms-2(*ngIf='fw.type !== PortForwardType.Dynamic') {{fw.targetAddress}}:{{fw.targetPort}}
+                    .ms-2(*ngIf='fw.type === PortForwardType.Dynamic', translate) SOCKS proxy
+                div {{fw.description}}
+            button.btn.btn-link.hover-reveal.ms-auto((click)='remove(fw)')
+                i.fas.fa-trash-alt
+
+    h5(translate) Add a port forward
+
+    .input-group.mb-2(*ngIf='newForward.type === PortForwardType.Dynamic')
+        input.form-control(type='text', [(ngModel)]='newForward.host')
+        .input-group-text :
+        input.form-control(type='number', [(ngModel)]='newForward.port')
+        .input-group-text &rarr;
+        .input-group-text(style='flex: 3 1 0', translate) SOCKS proxy
+
+    .input-group.mb-2(*ngIf='newForward.type !== PortForwardType.Dynamic')
+        input.form-control(type='text', [(ngModel)]='newForward.host')
+        .input-group-text :
+        input.form-control(type='number', [(ngModel)]='newForward.port')
+        .input-group-text &rarr;
+        input.form-control(type='text', [(ngModel)]='newForward.targetAddress')
+        .input-group-text :
+        input.form-control(type='number', [(ngModel)]='newForward.targetPort')
+
+    .input-group.mb-2
+        input.form-control(
+            type='text',
+            [placeholder]='"Description"|translate',
+            [(ngModel)]='newForward.description'
         )
-        label.btn.btn-secondary.m-0(
-            for='newForwardTypeLocal',
-            translate
-        ) Local
-        input.btn-check(
-            type='radio',
-            [(ngModel)]='newForward.type',
-            id='newForwardTypeRemote',
-            name='newForwardType',
-            [value]='PortForwardType.Remote'
-        )
-        label.btn.btn-secondary.m-0(
-            for='newForwardTypeRemote',
-            translate
-        ) Remote
-        input.btn-check(
-            type='radio',
-            [(ngModel)]='newForward.type',
-            id='newForwardTypeDynamic',
-            name='newForwardType',
-            [value]='PortForwardType.Dynamic'
-        )
-        label.btn.btn-secondary.m-0(
-            for='newForwardTypeDynamic',
-            translate,
-            translateContext='[Dynamic] port forwarding'
-        ) id.port-forwarding.dynamic
 
-    button.btn.btn-primary((click)='addForward()')
-        i.fas.fa-check.me-2
-        span(translate) Forward port
+    .d-flex
+        .btn-group.me-auto
+            input.btn-check(
+                type='radio',
+                [(ngModel)]='newForward.type',
+                id='newForwardTypeLocal',
+                name='newForwardType',
+                [value]='PortForwardType.Local'
+            )
+            label.btn.btn-secondary.m-0(
+                for='newForwardTypeLocal',
+                translate
+            ) Local
+            input.btn-check(
+                type='radio',
+                [(ngModel)]='newForward.type',
+                id='newForwardTypeRemote',
+                name='newForwardType',
+                [value]='PortForwardType.Remote'
+            )
+            label.btn.btn-secondary.m-0(
+                for='newForwardTypeRemote',
+                translate
+            ) Remote
+            input.btn-check(
+                type='radio',
+                [(ngModel)]='newForward.type',
+                id='newForwardTypeDynamic',
+                name='newForwardType',
+                [value]='PortForwardType.Dynamic'
+            )
+            label.btn.btn-secondary.m-0(
+                for='newForwardTypeDynamic',
+                translate,
+                translateContext='[Dynamic] port forwarding'
+            ) id.port-forwarding.dynamic
+
+        button.btn.btn-primary((click)='addForward()')
+            i.fas.fa-check.me-2
+            span(translate) Forward port

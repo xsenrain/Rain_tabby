@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy, OnInit, ChangeDetectorRef } from '@angular/core'
-import { PlatformService } from 'tabby-core'
+import { Component, HostBinding, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy, OnInit, ChangeDetectorRef } from '@angular/core'
+import { ConfigService, PlatformService } from 'tabby-core'
 import { KeyboardInteractivePrompt } from '../session/ssh'
 import { SSHProfile } from '../api'
 import { PasswordStorageService } from '../services/passwordStorage.service'
@@ -30,7 +30,12 @@ export class KeyboardInteractiveAuthComponent implements OnInit {
         private passwordStorage: PasswordStorageService,
         private platform: PlatformService,
         private cdr: ChangeDetectorRef,
+        private config: ConfigService,
     ) {}
+
+    @HostBinding('class.apple-ssh-interactive') get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
 
     async ngOnInit (): Promise<void> {
         const savedPassword = await this.passwordStorage.loadPassword(this.profile)

@@ -1,0 +1,36 @@
+.ssh-auth-header,
+.ssh-auth-footer {
+    padding: 16px 22px;
+    border-color: var(--apple-line);
+}
+
+.ssh-auth-body {
+    padding: 20px 22px;
+}
+
+.ssh-auth-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+
+    i {
+        flex: 0 0 34px;
+        display: grid;
+        place-items: center;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--apple-highlight);
+        color: var(--apple-blue);
+    }
+}
+
+.ssh-auth-label {
+    display: block;
+    color: var(--apple-muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.ssh-auth-options:empty { display: none; }

@@ -16,3 +16,11 @@ button.btn.btn-sm.btn-link.toolbar-pin-button(
     (mouseleave)='hideToolbar()'
 )
     i.fas.fa-wrench
+
+.terminal-disconnect-notice(
+    *ngIf='showReconnectNotice()',
+    (click)='$event.stopPropagation()'
+)
+    i.fas.fa-redo(aria-hidden='true')
+    span(translate) Session disconnected
+    button.btn.btn-primary.btn-sm((click)='reconnectFromNotice()', translate) Reconnect

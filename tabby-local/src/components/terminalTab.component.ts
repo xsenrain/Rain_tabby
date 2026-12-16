@@ -1,5 +1,5 @@
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
-import { Component, Input, Injector, Inject, Optional } from '@angular/core'
+import { Component, HostBinding, Input, Injector, Inject, Optional } from '@angular/core'
 import { BaseTabProcess, WIN_BUILD_CONPTY_SUPPORTED, isWindowsBuild, GetRecoveryTokenOptions } from 'tabby-core'
 import { BaseTerminalTabComponent } from 'tabby-terminal'
 import { LocalProfile, SessionOptions, UACService } from '../api'
@@ -8,13 +8,17 @@ import { Session } from '../session'
 /** @hidden */
 @Component({
     selector: 'terminalTab',
-    template: BaseTerminalTabComponent.template,
+    template: `${BaseTerminalTabComponent.template} ${require('./terminalToolbar.component.pug')}`,
     styles: BaseTerminalTabComponent.styles,
     animations: BaseTerminalTabComponent.animations,
 })
 export class TerminalTabComponent extends BaseTerminalTabComponent<LocalProfile> {
     @Input() sessionOptions: SessionOptions // Deprecated
     session: Session|null = null
+
+    @HostBinding('class.apple-local-terminal') get appleDesignToolbar (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-useless-constructor
     constructor (

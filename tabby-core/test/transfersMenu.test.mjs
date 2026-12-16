@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FileTransfer } from '../src/api/platform.ts'
+import { DirectoryDownload, FileDownload, FileTransfer } from '../src/api/platform.ts'
 import { TransfersMenuComponent } from '../src/components/transfersMenu.component.ts'
 
 class Transfer extends FileTransfer {
@@ -58,4 +58,17 @@ test('zero-byte progress stays numeric for both completed and cancelled transfer
     assert.equal(menu.getProgress(empty), 100)
     empty.cancel()
     assert.equal(menu.getProgress(empty), 0)
+})
+
+test('Apple direction treats both downloaded files and folders as downloads', () => {
+    const settings = { store: { appearance: { theme: 'Apple Design' } } }
+    const menu = new TransfersMenuComponent(settings, {}, {})
+    const file = Object.create(FileDownload.prototype)
+    const folder = Object.create(DirectoryDownload.prototype)
+    assert.equal(menu.isDownload(file), true)
+    assert.equal(menu.isDownload(folder), true)
+    assert.equal(menu.isDownload(new Transfer()), false)
+    settings.store.appearance.theme = 'Follow the color scheme'
+    assert.equal(menu.isDownload(file), true)
+    assert.equal(menu.isDownload(folder), false)
 })

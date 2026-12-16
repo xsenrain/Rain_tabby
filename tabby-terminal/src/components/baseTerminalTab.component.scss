@@ -52,9 +52,45 @@
         background: #00000047;
     }
 
-    &.toolbar-pinned > .terminal-toolbar-spacer {
+    &.toolbar-pinned > .terminal-toolbar-spacer,
+    &.apple-local-terminal > .terminal-toolbar-spacer {
         width: 100%;
         height: $toolbarHeight;
+    }
+
+    &.apple-local-terminal > terminal-toolbar {
+        opacity: 1;
+        transform: none;
+    }
+
+    > search-panel.apple-terminal-search {
+        top: 10px;
+    }
+
+    &.toolbar-pinned > search-panel.apple-terminal-search,
+    &.apple-local-terminal > search-panel.apple-terminal-search {
+        top: calc($toolbarHeight + 10px);
+    }
+
+    > .terminal-disconnect-notice {
+        position: absolute;
+        inset-inline-end: 12px;
+        bottom: 12px;
+        z-index: 4;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100% - 24px);
+        padding: 8px;
+        padding-inline-start: 12px;
+        border-radius: 12px;
+        background: var(--apple-panel);
+        color: var(--theme-fg);
+        border: 1px solid var(--apple-line);
+        box-shadow: 0 6px 18px #0003;
+
+        i { color: var(--apple-blue); }
     }
 }
 

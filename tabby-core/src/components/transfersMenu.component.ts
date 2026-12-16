@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, HostBinding } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import { ConfigService } from '../services/config.service'
-import { FileDownload, FileTransfer, PlatformService } from '../api/platform'
+import { DirectoryDownload, FileDownload, FileTransfer, PlatformService } from '../api/platform'
 
 /** @hidden */
 @Component({
@@ -16,6 +16,10 @@ export class TransfersMenuComponent {
         return this.config.store.appearance.vibrancy
     }
 
+    @HostBinding('class.apple-transfer-menu') get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     constructor (
         private config: ConfigService,
         private platform: PlatformService,
@@ -23,7 +27,7 @@ export class TransfersMenuComponent {
     ) { }
 
     isDownload (transfer: FileTransfer): boolean {
-        return transfer instanceof FileDownload
+        return transfer instanceof FileDownload || (transfer instanceof DirectoryDownload && this.appleDesign)
     }
 
     getProgress (transfer: FileTransfer): number {

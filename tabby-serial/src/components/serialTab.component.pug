@@ -1,18 +1,28 @@
-terminal-toolbar([tab]='this')
+terminal-toolbar([tab]='this', #tools)
     i.fas.fa-xs.fa-circle.text-success.me-2(*ngIf='session && session.open')
     i.fas.fa-xs.fa-circle.text-danger.me-2(*ngIf='!session || !session.open')
-    strong {{profile.options.port}} ({{profile.options.baudrate}})
+    .terminal-peer.me-auto(*ngIf='tools.appleDesign')
+        strong {{customTitle || profile.name || profile.options.port}}
+        span {{profile.options.port}} · {{profile.options.baudrate}} · {{profile.options.databits}}{{profile.options.parity?.charAt(0)?.toUpperCase()}}{{profile.options.stopbits}}
+    strong(*ngIf='!tools.appleDesign') {{profile.options.port}} ({{profile.options.baudrate}})
 
-    .me-auto
+    .me-auto(*ngIf='!tools.appleDesign')
 
-    button.btn.btn-sm.btn-link.me-3((click)='changeBaudRate()', *ngIf='session && session.open && hostApp.platform !== Platform.Web')
+    button.btn.btn-sm.btn-link.me-3(
+        *ngIf='session && session.open && hostApp.platform !== Platform.Web',
+        (click)='changeBaudRate()',
+        [class.terminal-action]='tools.appleDesign',
+        [attr.aria-label]='"Change baud rate"|translate',
+        [ngbTooltip]='tools.appleDesign ? ("Change baud rate"|translate) : null'
+    )
+        i.fas.fa-tachometer-alt(*ngIf='tools.appleDesign', aria-hidden='true')
         span(translate) Change baud rate
 
-    button.btn.btn-sm.btn-link.me-2((click)='disconnect()', *ngIf='session && session.open')
+    button.btn.btn-sm.btn-link.me-2((click)='disconnect()', *ngIf='session && session.open && !tools.appleDesign')
         i.fas.fa-times
         span(translate) Disconnect
 
-    button.btn.btn-sm.btn-link((click)='reconnect()', *ngIf='session && session.open')
+    button.btn.btn-sm.btn-link((click)='reconnect()', *ngIf='session && session.open && !tools.appleDesign')
         i.fas.fa-redo
         span(translate) Reconnect
 

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
 import { Component, HostBinding, HostListener, Input } from '@angular/core'
 import { AppService, CommandLocation, CommandService, PlatformService, SplitTabComponent, TranslateService } from 'tabby-core'
 import { BaseTerminalTabComponent } from '../api/baseTerminalTab.component'
@@ -13,6 +14,7 @@ export class TerminalToolbarComponent {
     @Input() tab: BaseTerminalTabComponent<any>
 
     splitting = false
+    closingPane = false
 
     constructor (
         private app: AppService,
@@ -55,6 +57,39 @@ export class TerminalToolbarComponent {
             }, { type: 'separator' })
         }
         this.platform.popupContextMenu(menu, event)
+    }
+
+    get maximizePaneLabel (): string {
+        return this.translate.instant(this.splitParent?.getMaximizedTab() === this.tab ? _('Restore pane') : _('Maximize the active pane'))
+    }
+
+    togglePaneMaximize (event: MouseEvent): void {
+        event.stopPropagation()
+        const parent = this.splitParent
+        if (parent && this.shouldShowDragHandle) {
+            parent.focus(this.tab)
+            parent.maximize(parent.getMaximizedTab() === this.tab ? null : this.tab)
+        }
+    }
+
+    private isPaneClosable (): boolean {
+        return !this.tab.effectivelyPinned && this.shouldShowDragHandle
+    }
+
+    async closePane (event: MouseEvent): Promise<void> {
+        event.stopPropagation()
+        if (this.closingPane || !this.isPaneClosable()) {
+            return
+        }
+
+        this.closingPane = true
+        try {
+            if (await this.tab.canClose() && this.isPaneClosable()) {
+                this.tab.destroy()
+            }
+        } finally {
+            this.closingPane = false
+        }
     }
 
     onTabDragStart (): void {

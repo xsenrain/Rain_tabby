@@ -7,3 +7,37 @@
 .prompt-text {
     white-space: pre-wrap;
 }
+
+:host(.apple-ssh-interactive) {
+    gap: 10px;
+    margin: 10px 12px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--apple-line);
+    background: var(--apple-panel) !important;
+    color: var(--theme-fg);
+
+    .auth-panel-head {
+        align-items: center;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+
+        i {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            margin-right: 8px;
+            border-radius: 8px;
+            color: var(--apple-blue);
+            background: var(--apple-highlight);
+        }
+    }
+
+    .prompt-text {
+        overflow-wrap: anywhere;
+        max-height: 35vh;
+        overflow: auto;
+        color: var(--apple-muted);
+    }
+}

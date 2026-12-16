@@ -1,0 +1,48 @@
+.apple-host-key-header,
+.apple-host-key-footer {
+    padding: 16px 22px;
+    border-color: var(--apple-line);
+}
+
+.apple-host-key-body {
+    padding: 20px 22px;
+}
+
+.host-key-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+
+    i {
+        display: grid;
+        place-items: center;
+        flex: 0 0 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: color-mix(in srgb, #ecac55 22%, var(--apple-field));
+        color: var(--theme-fg);
+    }
+
+    small { color: var(--apple-muted); }
+}
+
+.host-key-fingerprints {
+    margin: 0;
+    background: var(--apple-field);
+    border: 1px solid var(--apple-line);
+    border-radius: 10px;
+}
+
+.host-key-entry {
+    padding: 10px 12px;
+    & + & { border-top: 1px solid var(--apple-line); }
+    dt { font-size: 12px; margin-bottom: 4px; }
+    dd { margin: 0; }
+    code {
+        color: inherit;
+        overflow-wrap: anywhere;
+        user-select: text;
+    }
+}

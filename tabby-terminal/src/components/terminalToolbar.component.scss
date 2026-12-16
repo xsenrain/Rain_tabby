@@ -37,6 +37,14 @@
         scrollbar-width: none;
     }
 
+    .pane-actions {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        margin-inline-start: 1px;
+        border-inline-start: 1px solid var(--apple-line);
+    }
+
     ::ng-deep {
         .content > strong, .terminal-peer, .terminal-peer > * {
             min-width: 0;

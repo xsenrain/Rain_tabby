@@ -26,3 +26,80 @@
 :host ::ng-deep svg {
     height: 16px;
 }
+
+:host(.apple-terminal-search) {
+    position: absolute;
+    inset-inline-end: 14px;
+    width: min(405px, calc(100% - 28px));
+    max-width: none;
+    height: auto;
+    min-height: 42px;
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--apple-line);
+    background: var(--apple-panel);
+    color: var(--theme-fg);
+    box-shadow: 0 6px 18px #0003;
+
+    .classic-gap { display: none; }
+    .search-nav { order: 1; }
+    .close-search { order: 2; }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 28px;
+        margin: 0;
+        padding: 2px;
+        &.btn-link { color: var(--theme-fg); }
+        &[aria-pressed='true'] {
+            background: var(--apple-highlight);
+            color: var(--theme-fg);
+        }
+    }
+
+    .search-field {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        min-width: 0;
+        gap: 2px;
+        padding: 0 3px;
+        border: 1px solid var(--apple-line);
+        border-radius: 7px;
+        background: var(--apple-field);
+        &:focus-within { border-color: var(--apple-blue); }
+        .search-input {
+            display: block;
+            min-width: 0;
+            padding: 4px;
+            border: 0;
+            box-shadow: none;
+            font-size: 12px;
+            background: transparent;
+        }
+    }
+
+    .search-symbol {
+        display: grid;
+        place-items: center;
+        padding-left: 3px;
+        color: var(--apple-muted);
+
+        svg {
+            width: 13px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+        }
+    }
+
+    .apple-count {
+        white-space: nowrap;
+        padding: 0 4px;
+    }
+}

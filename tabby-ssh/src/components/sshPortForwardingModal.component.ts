@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
 import { Component, Input } from '@angular/core'
-import { NotificationsService, TranslateService } from 'tabby-core'
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
+import { ConfigService, NotificationsService, TranslateService } from 'tabby-core'
 import { ForwardedPort } from '../session/forwards'
 import { SSHSession } from '../session/ssh'
 import { ForwardedPortConfig } from '../api'
@@ -16,7 +17,13 @@ export class SSHPortForwardingModalComponent {
     constructor (
         private notifications: NotificationsService,
         private translate: TranslateService,
+        private config: ConfigService,
+        public modal: NgbActiveModal,
     ) { }
+
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
 
     async onForwardAdded (fw: ForwardedPortConfig) {
         const newForward = new ForwardedPort()

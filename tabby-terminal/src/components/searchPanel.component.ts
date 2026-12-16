@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, NgZone, OnDestroy } from '@angular/core'
+import { Component, HostBinding, Input, Output, EventEmitter, NgZone, OnDestroy } from '@angular/core'
 import { Subject, debounceTime } from 'rxjs'
 import { Frontend, SearchOptions, SearchState } from '../frontends/frontend'
 import { ConfigService, NotificationsService, TranslateService } from 'tabby-core'
@@ -44,6 +44,18 @@ export class SearchPanelComponent implements OnDestroy {
         this.queryChanged.pipe(debounceTime(250)).subscribe(() => {
             this.findPrevious(true)
         })
+    }
+
+    @HostBinding('class.apple-terminal-search') get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    clearQuery (input: HTMLInputElement): void {
+        this.query = ''
+        this.state = { resultCount: 0 }
+        this.queryChanged.next('')
+        this.frontend.cancelSearch()
+        input.focus()
     }
 
     onQueryChange (): void {

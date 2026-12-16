@@ -1,9 +1,14 @@
-.modal-header(*ngIf='session.forwardedPorts.length')
-    h5.m-0(translate) Forwarded ports
+.modal-header(*ngIf='appleDesign || session.forwardedPorts.length')
+    h5.m-0(*ngIf='appleDesign', translate) Port forwarding
+    h5.m-0(*ngIf='!appleDesign', translate) Forwarded ports
+    button.btn-close(*ngIf='appleDesign', [attr.aria-label]='"Close"|translate', (click)='modal.close()')
 
-.modal-body.pt-0
+.modal-body([class.pt-0]='!appleDesign')
     ssh-port-forwarding-config(
         [model]='session.forwardedPorts',
         (forwardAdded)='onForwardAdded($event)',
         (forwardRemoved)='onForwardRemoved($event)'
     )
+
+.modal-footer(*ngIf='appleDesign')
+    button.btn.btn-secondary((click)='modal.close()', translate) Close

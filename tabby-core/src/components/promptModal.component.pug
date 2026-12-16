@@ -1,20 +1,35 @@
-.modal-body
+.modal-header.ssh-auth-header(*ngIf='presentation as details')
+    h5.m-0 {{details.title}}
+    button.btn-close([attr.aria-label]='"Close"|translate', (click)='cancel()')
+
+.modal-body([class.ssh-auth-body]='!!presentation')
+    .ssh-auth-account(*ngIf='presentation as details')
+        i.fas.fa-lock(aria-hidden='true')
+        strong {{details.account}}
+    label.ssh-auth-label(*ngIf='presentation as details') {{details.fieldLabel}}
+
     input.form-control(
         [type]='password ? "password" : "text"',
         autofocus,
         [(ngModel)]='value',
         #input,
-        [placeholder]='prompt',
+        [placeholder]='presentation ? "" : prompt',
+        [attr.aria-label]='presentation?.fieldLabel ?? null',
         (keyup.enter)='ok()',
         (keyup.esc)='cancel()',
     )
-    .d-flex.align-items-start.mt-2
+    .d-flex.align-items-start.mt-2([class.ssh-auth-options]='!!presentation')
         checkbox(
             *ngIf='showRememberCheckbox',
             [(ngModel)]='remember',
             [text]='"Remember"|translate'
         )
         button.btn.btn-primary.ms-auto(
+            *ngIf='!presentation',
             (click)='ok()',
             translate
         ) OK
+
+.modal-footer.ssh-auth-footer(*ngIf='presentation as details')
+    button.btn.btn-secondary((click)='cancel()', translate) Cancel
+    button.btn.btn-primary((click)='ok()') {{details.submitLabel}}

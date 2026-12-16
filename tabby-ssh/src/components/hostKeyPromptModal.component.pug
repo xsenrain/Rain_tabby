@@ -1,37 +1,80 @@
-.modal-header
-    h3.m-0(translate) Host key verification
+ng-container(*ngIf='appleDesign; else classicHostKey')
+    .modal-header.apple-host-key-header
+        h5.m-0(translate) Host key verification
+        button.btn-close([attr.aria-label]='"Close"|translate', (click)='cancel()')
 
-.modal-body.pt-0
-    .alert.alert-danger(*ngIf='isMismatched')
-        strong(translate) Warning: remote host's key has suddenly changed!
-        div(translate) You could be under a man-in-the-middle attack right now, or the host key could have just been changed.
+    .modal-body.apple-host-key-body
+        .alert.alert-danger(*ngIf='isMismatched')
+            strong(translate) Warning: remote host's key has suddenly changed!
+            div(translate) You could be under a man-in-the-middle attack right now, or the host key could have just been changed.
 
-    .mb-3(*ngIf='isMismatched')
-        .d-flex.align-items-center
-            label(translate) Last known host key fingerprint
-            .badge.text-bg-danger.ms-auto {{ selector.type }}
-        code {{knownHost?.digest}}
+        .host-key-summary
+            i.fas.fa-shield-alt(aria-hidden='true')
+            div
+                strong {{endpoint}}
+                small.d-block(translate) Verify the full fingerprint with your administrator before continuing.
 
-    .mb-3
-        .d-flex.align-items-center
-            label(translate) Current host key fingerprint
-            .badge.text-bg-success.ms-auto {{ selector.type }}
-        code {{digest}}
+        dl.host-key-fingerprints
+            .host-key-entry
+                dt(translate) Host key
+                dd {{selector.type}}
+            .host-key-entry(*ngIf='isMismatched')
+                dt(translate) Last known host key fingerprint
+                dd
+                    code {{knownHost?.digest}}
+            .host-key-entry
+                dt(translate) Current host key fingerprint
+                dd
+                    code {{digest}}
 
-.modal-footer
-    .w-100
-        button.d-block.w-100.mb-3.btn.btn-primary(
-            (click)='acceptAndSave()',
-            [class.btn-danger]='isMismatched',
-            translate
-        ) Accept and remember key
-        button.d-block.w-100.mb-3.btn.btn-secondary(
-            (click)='accept()',
+    .modal-footer.apple-host-key-footer
+        button.btn.btn-secondary.me-auto(ngbAutofocus, (click)='cancel()', translate) Disconnect
+        button.btn.btn-secondary(
             [class.btn-warning]='isMismatched',
+            (click)='accept()',
             translate
         ) Accept just this once
-        button.d-block.w-100.btn.btn-secondary(
-            [class.btn-danger]='!isMismatched',
-            (click)='cancel()',
+        button.btn.btn-primary(
+            [class.btn-danger]='isMismatched',
+            (click)='acceptAndSave()',
             translate
-        ) Disconnect
+        ) Accept and remember key
+
+ng-template(#classicHostKey)
+    .modal-header
+        h3.m-0(translate) Host key verification
+
+    .modal-body.pt-0
+        .alert.alert-danger(*ngIf='isMismatched')
+            strong(translate) Warning: remote host's key has suddenly changed!
+            div(translate) You could be under a man-in-the-middle attack right now, or the host key could have just been changed.
+
+        .mb-3(*ngIf='isMismatched')
+            .d-flex.align-items-center
+                label(translate) Last known host key fingerprint
+                .badge.text-bg-danger.ms-auto {{ selector.type }}
+            code {{knownHost?.digest}}
+
+        .mb-3
+            .d-flex.align-items-center
+                label(translate) Current host key fingerprint
+                .badge.text-bg-success.ms-auto {{ selector.type }}
+            code {{digest}}
+
+    .modal-footer
+        .w-100
+            button.d-block.w-100.mb-3.btn.btn-primary(
+                (click)='acceptAndSave()',
+                [class.btn-danger]='isMismatched',
+                translate
+            ) Accept and remember key
+            button.d-block.w-100.mb-3.btn.btn-secondary(
+                (click)='accept()',
+                [class.btn-warning]='isMismatched',
+                translate
+            ) Accept just this once
+            button.d-block.w-100.btn.btn-secondary(
+                [class.btn-danger]='!isMismatched',
+                (click)='cancel()',
+                translate
+            ) Disconnect

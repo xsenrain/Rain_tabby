@@ -60,3 +60,89 @@ button {
 svg {
     height: 14px;
 }
+
+:host(.apple-transfer-menu) {
+    width: min(378px, calc(100vw - 24px));
+    min-width: 0;
+    padding: 0 8px 6px;
+    background: var(--apple-panel);
+    scrollbar-color: var(--apple-line) transparent;
+
+    .transfer-heading {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        gap: 8px;
+        padding: 6px 6px 6px 8px;
+        background: var(--apple-panel);
+        border-bottom: 1px solid var(--apple-line);
+
+        .dropdown-header {
+            white-space: normal;
+            font-weight: 600;
+            color: var(--theme-fg);
+            padding: 4px 0;
+        }
+
+        button {
+            color: var(--apple-muted);
+            font-size: 12px;
+            padding: 4px 6px;
+            text-decoration: none;
+        }
+    }
+
+    button:hover { color: var(--theme-fg); background: var(--apple-hover); }
+    button:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+
+    .transfer {
+        gap: 9px;
+        padding: 9px 4px 9px 7px;
+        & + .transfer { border-top: 1px solid var(--apple-line); }
+
+        .icon {
+            flex: 0 0 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            margin: 0;
+            background: var(--apple-field);
+            border-radius: 8px;
+            color: var(--apple-muted);
+            svg { width: 14px; fill: currentColor; }
+        }
+
+        &.transfer-download .icon { color: var(--apple-blue); }
+
+        .main {
+            gap: 5px;
+            margin: 0;
+            label {
+                font-size: 13px;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+        }
+
+        ngb-progressbar {
+            --bs-progress-height: 4px;
+            --bs-progress-bg: var(--apple-field);
+            --bs-info-rgb: 56, 143, 235;
+        }
+
+        .metadata {
+            gap: 5px;
+            flex-wrap: wrap;
+            color: var(--apple-muted);
+            font-variant-numeric: tabular-nums;
+            opacity: 1;
+            font-size: 11px;
+        }
+
+        .transfer-direction { margin-inline-end: 6px; }
+        > button { padding: 4px; align-self: flex-start; }
+        > button svg { width: 13px; height: 13px; }
+    }
+}

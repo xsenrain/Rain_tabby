@@ -752,6 +752,14 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
         this.sessionChanged.next(session)
     }
 
+    showReconnectNotice (): boolean {
+        return false
+    }
+
+    reconnectFromNotice (): void {
+        // Connectable terminals supply the action.
+    }
+
     showToolbar (): void {
         this.revealToolbar = true
         this.toolbarRevealTimeout.clear()

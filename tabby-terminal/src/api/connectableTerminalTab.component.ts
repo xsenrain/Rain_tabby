@@ -99,6 +99,16 @@ export abstract class ConnectableTerminalTabComponent<P extends ConnectableTermi
         await this.session?.destroy()
     }
 
+    override showReconnectNotice (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design' && this.reconnectOffered && !this.session?.open
+    }
+
+    override async reconnectFromNotice (): Promise<void> {
+        if (this.showReconnectNotice()) {
+            await this.reconnect()
+        }
+    }
+
     async reconnect (): Promise<void> {
         this.session?.destroy()
         this.frontend?.resetTerminalModes()

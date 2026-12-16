@@ -618,7 +618,7 @@ export class SSHSession {
 
         const knownHost = this.profile.options.host ? this.knownHosts.getFor(selector) : null
         if (!knownHost || knownHost.digest !== keyDigest) {
-            const modal = this.ngbModal.open(HostKeyPromptModalComponent)
+            const modal = this.ngbModal.open(HostKeyPromptModalComponent, this.config.store.appearance.theme === 'Apple Design' ? { centered: true, scrollable: true } : undefined)
             modal.componentInstance.selector = selector
             modal.componentInstance.digest = keyDigest
             return modal.result.catch(() => false)
@@ -709,8 +709,18 @@ export class SSHSession {
                 updateAuthPlan(result)
             }
             if (method.type === 'prompt-password') {
-                const modal = this.ngbModal.open(PromptModalComponent)
-                modal.componentInstance.prompt = this.translate.instant('Password for {account}', { account: `${this.authUsername}@${this.profile.options.host}` })
+                const appleDesign = this.config.store.appearance.theme === 'Apple Design'
+                const modal = this.ngbModal.open(PromptModalComponent, appleDesign ? { centered: true } : undefined)
+                const account = `${this.authUsername}@${this.profile.options.host}`
+                modal.componentInstance.prompt = this.translate.instant('Password for {account}', { account })
+                if (appleDesign) {
+                    modal.componentInstance.appearance = {
+                        title: this.translate.instant(_('SSH authentication')),
+                        account,
+                        fieldLabel: this.translate.instant(_('Password')),
+                        submitLabel: this.translate.instant(_('Connect')),
+                    }
+                }
                 modal.componentInstance.password = true
                 modal.componentInstance.showRememberCheckbox = true
                 const prefilledPassword = await this.passwordStorage.loadPassword(this.profile, this.authUsername)

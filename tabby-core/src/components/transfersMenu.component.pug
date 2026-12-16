@@ -1,23 +1,36 @@
-.d-flex.align-items-center
+.d-flex.align-items-center.transfer-heading
     .dropdown-header(translate) File transfers
     button.btn.btn-link.ms-auto(
         *ngIf='transfers.length',
         [attr.aria-label]='"Clear transfer list"|translate',
         [ngbTooltip]='"Clear transfer list"|translate',
         (click)='removeAll(); $event.stopPropagation()'
-    ) !{require('../icons/times.svg')}
+    )
+        span(*ngIf='appleDesign; else clearIcon', translate) Clear transfer list
+        ng-template(#clearIcon) !{require('../icons/times.svg')}
 .px-4.py-3.text-muted.text-center(*ngIf='!transfers.length', role='status', translate) No file transfers
-.transfer(*ngFor='let transfer of transfers', (click)='showTransfer(transfer)')
+.transfer(*ngFor='let transfer of transfers', [class.transfer-download]='isDownload(transfer)', (click)='showTransfer(transfer)')
     .icon(*ngIf='isDownload(transfer)') !{require('../icons/download.svg')}
     .icon(*ngIf='!isDownload(transfer)') !{require('../icons/upload.svg')}
     .main
         label.no-wrap([ngbTooltip]='transfer.getName()')
             | {{transfer.getName()}}
             span.ms-2.text-muted(*ngIf='transfer.getStatus()') ({{transfer.getStatus()}})
-        ngb-progressbar([type]='transfer.isComplete() ? "success" : transfer.isCancelled() ? "danger" : "info"', [value]='getProgress(transfer)')
+        ngb-progressbar(
+            [type]='transfer.isComplete() ? "success" : transfer.isCancelled() ? "danger" : "info"',
+            [value]='getProgress(transfer)',
+            [ariaLabel]='transfer.getName()'
+        )
         .metadata
-            .size {{transfer.getSize()|filesize}}
-            .speed(*ngIf='transfer.getSpeed()') {{transfer.getSpeed()|filesize}}/s
+            .size
+                ng-container(*ngIf='appleDesign; else legacySize')
+                    span.transfer-direction {{ (isDownload(transfer) ? "Download" : "Upload")|translate }}
+                    span(*ngIf='transfer.getSize() > 0; else bytesOnly')
+                        span(*ngIf='!transfer.isComplete()') {{transfer.getCompletedBytes()|filesize}} /
+                        |  {{transfer.getSize()|filesize}}
+                    ng-template(#bytesOnly) {{transfer.getCompletedBytes()|filesize}}
+                ng-template(#legacySize) {{transfer.getSize()|filesize}}
+            .speed(*ngIf='transfer.getSpeed() && (!appleDesign || isActive(transfer))') {{transfer.getSpeed()|filesize}}/s
 
     button.btn.btn-link(
         *ngIf='!transfer.isComplete()',

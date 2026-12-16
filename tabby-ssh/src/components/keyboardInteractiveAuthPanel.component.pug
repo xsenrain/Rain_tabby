@@ -1,4 +1,5 @@
-.d-flex
+.d-flex.auth-panel-head
+    i.fas.fa-lock(*ngIf='appleDesign', aria-hidden='true')
     strong(translate) Keyboard-interactive auth
     .ms-2 {{prompt.name}}
 
@@ -17,6 +18,7 @@ input.form-control.mt-2(
     autofocus,
     [type]='shouldEcho() ? "text" : "password"',
     [placeholder]='"Response"|translate',
+    [attr.aria-label]='"Response"|translate',
     (keyup.enter)='next()',
     [(ngModel)]='prompt.responses[step]'
 )
