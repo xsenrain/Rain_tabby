@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { Component, HostListener, Input } from '@angular/core'
-import { AppService, SplitTabComponent } from 'tabby-core'
+import { Component, HostBinding, HostListener, Input } from '@angular/core'
+import { AppService, CommandLocation, CommandService, PlatformService, SplitTabComponent, TranslateService } from 'tabby-core'
 import { BaseTerminalTabComponent } from '../api/baseTerminalTab.component'
 
 /** @hidden */
@@ -12,10 +12,50 @@ import { BaseTerminalTabComponent } from '../api/baseTerminalTab.component'
 export class TerminalToolbarComponent {
     @Input() tab: BaseTerminalTabComponent<any>
 
-    // eslint-disable-next-line @typescript-eslint/no-useless-constructor
+    splitting = false
+
     constructor (
         private app: AppService,
+        private commands: CommandService,
+        private platform: PlatformService,
+        private translate: TranslateService,
     ) { }
+
+    @HostBinding('class.apple-terminal') get appleDesign (): boolean {
+        return this.tab.config.store.appearance.theme === 'Apple Design'
+    }
+
+    get splitParent (): SplitTabComponent|null {
+        return this.tab.parent instanceof SplitTabComponent ? this.tab.parent : null
+    }
+
+    async splitRight (): Promise<void> {
+        const parent = this.splitParent
+        if (!parent || this.splitting) {
+            return
+        }
+
+        this.splitting = true
+        try {
+            await parent.splitTab(this.tab, 'r')
+        } finally {
+            this.splitting = false
+        }
+    }
+
+    async showMore (event: MouseEvent): Promise<void> {
+        // Use the same commands as the tab header, scoped to the pane that was clicked.
+        const parent = this.tab.topmostParent
+        const contexts = parent ? [{ tab: parent }, { tab: this.tab }] : [{ tab: this.tab }]
+        const menu = await this.commands.buildContextMenu(contexts, CommandLocation.TabHeaderMenu)
+        if (this.tab.enableToolbar) {
+            menu.unshift({
+                label: this.tab.pinToolbar ? this.translate.instant('Unpin toolbar') : this.translate.instant('Pin toolbar'),
+                click: () => this.tab.togglePinToolbar(),
+            }, { type: 'separator' })
+        }
+        this.platform.popupContextMenu(menu, event)
+    }
 
     onTabDragStart (): void {
         this.app.emitTabDragStarted(this.tab)

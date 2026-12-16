@@ -908,6 +908,42 @@ msgstr "依照配色方案"
 msgid "Interface mode"
 msgstr "界面模式"
 
+msgid "Start page"
+msgstr "起始页"
+
+msgid "Toggle profile sidebar"
+msgstr "显示或隐藏会话栏"
+
+msgid "No file transfers"
+msgstr "暂无文件传输"
+
+msgid "Clear transfer list"
+msgstr "清空传输列表"
+
+msgid "Cancel transfer"
+msgstr "取消传输"
+
+msgid "Remove from transfer list"
+msgstr "从传输列表移除"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Split pane"
+msgstr "分屏"
+
+msgid "More actions"
+msgstr "更多操作"
+
+msgid "Port forwarding"
+msgstr "端口转发"
+
+msgid "Pin toolbar"
+msgstr "固定工具栏"
+
+msgid "Unpin toolbar"
+msgstr "取消固定工具栏"
+
 msgid "Terminal colors are configured separately"
 msgstr "终端颜色由配色方案单独控制"
 

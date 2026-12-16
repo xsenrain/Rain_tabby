@@ -78,11 +78,16 @@ export class TabHeaderComponent extends BaseComponent {
         return this.config.store.appearance.flexTabs
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     @HostBinding('style.background-color') get tintedActiveTabBackground (): string|null {
         if (!this.active || !this.tab.color) {
             return null
         }
-        return `color-mix(in srgb, ${this.tab.color} 20%, var(--body-bg))`
+        const base = this.appleDesign ? 'var(--apple-tab)' : 'var(--body-bg)'
+        return `color-mix(in srgb, ${this.tab.color} 20%, ${base})`
     }
 
     @HostListener('dblclick', ['$event']) onDoubleClick ($event: MouseEvent): void {

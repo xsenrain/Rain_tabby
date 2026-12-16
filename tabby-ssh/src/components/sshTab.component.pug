@@ -1,7 +1,15 @@
-terminal-toolbar([tab]='this')
+terminal-toolbar([tab]='this', #tools)
     i.fas.fa-xs.fa-circle.text-success.me-2(*ngIf='session && session.open')
     i.fas.fa-xs.fa-circle.text-danger.me-2(*ngIf='!session || !session.open')
+    .terminal-peer.me-auto(
+        *ngIf='tools.appleDesign',
+        title='{{profile.options.user}}@{{profile.options.host}}:{{profile.options.port}}',
+        onclick='event.stopPropagation()'
+    )
+        strong {{profile.name || profile.options.host}}
+        span {{profile.options.user}}@{{profile.options.host}}:{{profile.options.port}}
     strong.me-auto(
+        *ngIf='!tools.appleDesign',
         style='user-select: text; cursor: text;'
         onclick='event.stopPropagation()'
     ) {{profile.options.user}}@{{profile.options.host}}:{{profile.options.port}}
@@ -12,7 +20,7 @@ terminal-toolbar([tab]='this')
         *ngIf='session && !session.supportsWorkingDirectory()',
         placement='bottom-right bottom-left bottom'
     )
-        button.btn.btn-sm.btn-link(ngbDropdownToggle)
+        button.btn.btn-sm.btn-link(ngbDropdownToggle, [attr.aria-label]='"Working directory detection"|translate')
             i.far.fa-lightbulb.text-primary
         .bg-dark(ngbDropdownMenu)
             a.d-flex.align-items-center(ngbDropdownItem, (click)='platform.openExternal("https://tabby.sh/go/cwd-detection")')
@@ -21,20 +29,35 @@ terminal-toolbar([tab]='this')
                     div(translate) Learn how to allow Tabby to detect remote shell's working directory.
                 i.fas.fa-arrow-right.ms-4
 
-    button.btn.btn-sm.btn-link.me-2((click)='reconnect()')
+    button.btn.btn-sm.btn-link.me-2(*ngIf='!tools.appleDesign || !session?.open', (click)='reconnect()')
         i.fas.fa-redo
         span(translate) Reconnect
 
-    button.btn.btn-sm.btn-link.me-2((click)='openSFTP()', *ngIf='session && session.open')
-        i.far.fa-folder-open
+    button.btn.btn-sm.btn-link(
+        *ngIf='session && session.open',
+        [class.me-2]='!tools.appleDesign',
+        [class.terminal-action]='tools.appleDesign',
+        aria-label='SFTP',
+        [ngbTooltip]='tools.appleDesign ? "SFTP" : null',
+        (click)='openSFTP()'
+    )
+        svg(*ngIf='tools.appleDesign', viewBox='0 0 24 24', aria-hidden='true')
+            path(d='M2 8h20v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l3 4')
+        i.far.fa-folder-open(*ngIf='!tools.appleDesign')
         span SFTP
 
     button.btn.btn-sm.btn-link(
         *ngIf='session && session.open && hostApp.platform !== Platform.Web',
+        [class.terminal-action]='tools.appleDesign',
+        [attr.aria-label]='(tools.appleDesign ? "Port forwarding" : "Ports")|translate',
+        [ngbTooltip]='tools.appleDesign ? ("Port forwarding"|translate) : null',
         (click)='showPortForwarding()'
     )
-        i.fas.fa-plug
-        span(translate) Ports
+        svg(*ngIf='tools.appleDesign', viewBox='0 0 24 24', aria-hidden='true')
+            path(d='M3 8h18l-4-4 M21 16H3l4 4')
+        i.fas.fa-plug(*ngIf='!tools.appleDesign')
+        span(*ngIf='tools.appleDesign', translate) Port forwarding
+        span(*ngIf='!tools.appleDesign', translate) Ports
 
 
 sftp-panel.bg-dark(

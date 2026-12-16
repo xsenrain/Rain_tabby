@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { Component, Input, HostListener, HostBinding, ViewChildren, ViewChild } from '@angular/core'
+import { Component, ElementRef, Input, HostListener, HostBinding, ViewChildren, ViewChild } from '@angular/core'
 import { trigger, style, animate, transition, state } from '@angular/animations'
 import { NgbDropdown, NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { CdkDragDrop } from '@angular/cdk/drag-drop'
@@ -38,6 +38,7 @@ function makeTabAnimation (dimension: string, size: number) {
         ]),
         transition(':leave', [
             style({
+                'min-width': '0',
                 'flex-basis': 'auto',
                 'padding-left': '*',
                 'padding-right': '*',
@@ -71,7 +72,8 @@ export class AppRootComponent {
     @HostBinding('class.platform-linux') platformClassLinux = process.platform === 'linux'
     @HostBinding('class.no-tabs') noTabs = true
     @ViewChildren(TabBodyComponent) tabBodies: TabBodyComponent[]
-    @ViewChild('activeTransfersDropdown') activeTransfersDropdown: NgbDropdown
+    @ViewChild('activeTransfersDropdown') activeTransfersDropdown?: NgbDropdown
+    @ViewChild('tabStrip') tabStrip?: ElementRef<HTMLElement>
     unsortedTabs: BaseTabComponent[] = []
     updatesAvailable = false
     activeTransfers: FileTransfer[] = []
@@ -141,9 +143,11 @@ export class AppRootComponent {
             this.app.emitTabDragEnded()
         })
 
+        this.app.activeTabChange$.subscribe(() => this.scheduleActiveTabReveal())
+
         platform.fileTransferStarted$.subscribe(transfer => {
             this.activeTransfers.push(transfer)
-            this.activeTransfersDropdown.open()
+            this.activeTransfersDropdown?.open()
         })
 
         config.ready$.toPromise().then(async () => {
@@ -178,6 +182,7 @@ export class AppRootComponent {
             }
             resizeEndTimeout = setTimeout(() => {
                 document.body.classList.remove('resizing')
+                this.revealActiveTab()
             }, 200)
         })
     }
@@ -196,11 +201,47 @@ export class AppRootComponent {
         return this.config.store.appearance.tabsLocation === 'left' || this.config.store.appearance.tabsLocation === 'right'
     }
 
+    get appleDesign (): boolean {
+        return this.ready && this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    toggleSidebar (): void {
+        this.config.store.showProfileTree = !this.config.store.showProfileTree
+        this.config.save()
+        this.scheduleActiveTabReveal()
+    }
+
+    // The animation completion event can precede Angular's final tab styles.
+    scheduleActiveTabReveal (): void {
+        if (this.appleDesign) {
+            requestAnimationFrame(() => this.revealActiveTab())
+        }
+    }
+
+    // Keyboard selection can move outside the scrollable strip. Only scroll the
+    // strip when needed, never the terminal or a background tab's document.
+    private revealActiveTab (): void {
+        const strip = this.tabStrip?.nativeElement
+        if (!strip || !this.appleDesign || this.hasVerticalTabs() || strip.scrollWidth <= strip.clientWidth) {
+            return
+        }
+        const tab = strip.querySelector<HTMLElement>('tab-header.active')
+        if (tab) {
+            const bounds = strip.getBoundingClientRect()
+            const active = tab.getBoundingClientRect()
+            if (active.left < bounds.left) {
+                strip.scrollLeft += active.left - bounds.left
+            } else if (active.right > bounds.right) {
+                strip.scrollLeft += active.right - bounds.right
+            }
+        }
+    }
+
     get targetTabSize (): any {
         if (this.hasVerticalTabs()) {
             return '*'
         }
-        return this.config.store.appearance.flexTabs ? '*' : '200px'
+        return this.config.store.appearance.flexTabs ? '*' : this.appleDesign ? '164px' : '200px'
     }
 
     onTabsReordered (event: CdkDragDrop<BaseTabComponent[]>) {
@@ -216,7 +257,7 @@ export class AppRootComponent {
 
     onTransfersChange () {
         if (this.activeTransfers.length === 0) {
-            this.activeTransfersDropdown.close()
+            this.activeTransfersDropdown?.close()
         }
     }
 

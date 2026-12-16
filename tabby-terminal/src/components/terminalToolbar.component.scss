@@ -26,3 +26,67 @@
     cursor: move;
     opacity: .3;
 }
+
+:host(.apple-terminal) {
+    container: terminal-tools / inline-size;
+
+    .content {
+        min-width: 0;
+        gap: 3px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    ::ng-deep {
+        .content > strong, .terminal-peer, .terminal-peer > * {
+            min-width: 0;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .terminal-peer {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            user-select: text;
+            cursor: text;
+            span {
+                font: 12px var(--bs-font-monospace);
+                color: var(--apple-muted);
+            }
+        }
+
+        .content > button {
+            flex-shrink: 0;
+        }
+
+        .terminal-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 7px;
+            svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.6;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+        }
+    }
+}
+
+@container terminal-tools (max-width: 540px) {
+    :host(.apple-terminal) ::ng-deep .terminal-action > span {
+        display: none;
+    }
+}
+
+@container terminal-tools (max-width: 380px) {
+    :host(.apple-terminal) ::ng-deep .terminal-peer > span {
+        display: none;
+    }
+}

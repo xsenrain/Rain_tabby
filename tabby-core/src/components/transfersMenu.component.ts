@@ -27,7 +27,15 @@ export class TransfersMenuComponent {
     }
 
     getProgress (transfer: FileTransfer): number {
-        return Math.round(100 * transfer.getCompletedBytes() / transfer.getSize())
+        const size = transfer.getSize()
+        if (size <= 0) {
+            return transfer.isComplete() ? 100 : 0
+        }
+        return Math.round(100 * transfer.getCompletedBytes() / size)
+    }
+
+    isActive (transfer: FileTransfer): boolean {
+        return !transfer.isCancelled() && !transfer.isComplete()
     }
 
     showTransfer (transfer: FileTransfer): void {
@@ -38,7 +46,7 @@ export class TransfersMenuComponent {
     }
 
     removeTransfer (transfer: FileTransfer): void {
-        if (!transfer.isComplete()) {
+        if (this.isActive(transfer)) {
             transfer.cancel()
         }
         this.transfers = this.transfers.filter(x => x !== transfer)
@@ -46,7 +54,9 @@ export class TransfersMenuComponent {
     }
 
     async removeAll (): Promise<void> {
-        if (this.transfers.some(x => !x.isComplete())) {
+        // A new transfer may start while the confirmation dialog is open.
+        const transfers = [...this.transfers]
+        if (transfers.some(x => this.isActive(x))) {
             if ((await this.platform.showMessageBox({
                 type: 'warning',
                 message: this.translate.instant('There are active file transfers'),
@@ -56,11 +66,11 @@ export class TransfersMenuComponent {
                 ],
                 defaultId: 1,
                 cancelId: 1,
-            })).response === 1) {
+            })).response !== 0) {
                 return
             }
         }
-        for (const t of this.transfers) {
+        for (const t of transfers) {
             this.removeTransfer(t)
         }
     }

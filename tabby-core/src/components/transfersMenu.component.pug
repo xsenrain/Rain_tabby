@@ -1,6 +1,12 @@
 .d-flex.align-items-center
     .dropdown-header(translate) File transfers
-    button.btn.btn-link.ms-auto((click)='removeAll(); $event.stopPropagation()') !{require('../icons/times.svg')}
+    button.btn.btn-link.ms-auto(
+        *ngIf='transfers.length',
+        [attr.aria-label]='"Clear transfer list"|translate',
+        [ngbTooltip]='"Clear transfer list"|translate',
+        (click)='removeAll(); $event.stopPropagation()'
+    ) !{require('../icons/times.svg')}
+.px-4.py-3.text-muted.text-center(*ngIf='!transfers.length', role='status', translate) No file transfers
 .transfer(*ngFor='let transfer of transfers', (click)='showTransfer(transfer)')
     .icon(*ngIf='isDownload(transfer)') !{require('../icons/download.svg')}
     .icon(*ngIf='!isDownload(transfer)') !{require('../icons/upload.svg')}
@@ -15,9 +21,13 @@
 
     button.btn.btn-link(
         *ngIf='!transfer.isComplete()',
+        [attr.aria-label]='(isActive(transfer) ? "Cancel transfer" : "Remove from transfer list")|translate',
+        [ngbTooltip]='(isActive(transfer) ? "Cancel transfer" : "Remove from transfer list")|translate',
         (click)='removeTransfer(transfer); $event.stopPropagation()'
     ) !{require('../icons/times.svg')}
     button.btn.btn-link(
         *ngIf='transfer.isComplete()',
+        [attr.aria-label]='"Remove from transfer list"|translate',
+        [ngbTooltip]='"Remove from transfer list"|translate',
         (click)='removeTransfer(transfer); $event.stopPropagation()'
     ) !{require('../icons/check.svg')}

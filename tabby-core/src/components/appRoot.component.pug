@@ -31,48 +31,66 @@ title-bar(
             && (config.store.appearance.tabsLocation == "top" || config.store.appearance.tabsLocation == "left") \
             && !config.store.showProfileTree')
             .tabs(
+                #tabStrip,
                 cdkDropList,
                 [cdkDropListOrientation]='(config.store.appearance.tabsLocation == "top" || config.store.appearance.tabsLocation == "bottom") ? "horizontal" : "vertical"',
                 (cdkDropListDropped)='onTabsReordered($event)',
                 cdkAutoDropGroup='app-tabs'
             )
+                .home-tab(*ngIf='appleDesign && noTabs', translate) Start page
                 tab-header(
                     *ngFor='let tab of app.tabs; let idx = index',
                     [index]='idx',
                     [tab]='tab',
                     [active]='tab == app.activeTab',
                     [@animateTab]='{value: "in", params: {size: targetTabSize}}',
+                    (@animateTab.done)='tab === app.activeTab && scheduleActiveTabReveal()',
                     [@.disabled]='hasVerticalTabs() || !config.store.accessibility.animations',
                     (click)='app.selectTab(tab)',
                     [class.fully-draggable]='hostApp.platform !== Platform.macOS',
                     [ngbTooltip]='tab.customTitle || tab.title'
                 )
 
-            .btn-group.background
+            .btn-group.background.toolbar-left((dblclick)='$event.stopPropagation()')
                 .d-flex(
                     *ngFor='let button of leftToolbarButtons'
                 )
                     button.btn.btn-secondary.btn-tab-bar(
+                        [attr.aria-label]='button.label',
+                        [attr.data-command]='button.id',
                         [ngbTooltip]='button.label',
                         (click)='button.run && button.run()',
                         [fastHtmlBind]='button.icon'
                     )
 
-                .d-flex(
-                    ngbDropdown,
-                    container='body',
-                    #activeTransfersDropdown='ngbDropdown'
+            button.btn.btn-tab-bar.sidebar-toggle(
+                *ngIf='appleDesign',
+                [attr.aria-pressed]='config.store.showProfileTree',
+                [attr.aria-label]='"Toggle profile sidebar"|translate',
+                [ngbTooltip]='"Toggle profile sidebar"|translate',
+                (mousedown)='$event.button === 0 && $event.preventDefault()',
+                (click)='toggleSidebar()',
+                (dblclick)='$event.stopPropagation()'
+            )
+
+            .d-flex.transfer-tools(
+                ngbDropdown,
+                container='body',
+                #activeTransfersDropdown='ngbDropdown',
+                (dblclick)='$event.stopPropagation()'
+            )
+                button.btn.btn-secondary.btn-tab-bar(
+                    [hidden]='!appleDesign && activeTransfers.length == 0',
+                    [attr.aria-label]='"File transfers"|translate',
+                    [ngbTooltip]='"File transfers"|translate',
+                    [class.has-transfers]='activeTransfers.length > 0',
+                    ngbDropdownToggle
+                ) !{require('../icons/transfers.svg')}
+                transfers-menu(
+                    ngbDropdownMenu,
+                    [(transfers)]='activeTransfers',
+                    (transfersChange)='onTransfersChange()'
                 )
-                    button.btn.btn-secondary.btn-tab-bar(
-                        [hidden]='activeTransfers.length == 0',
-                        [ngbTooltip]='"File transfers"|translate',
-                        ngbDropdownToggle
-                    ) !{require('../icons/transfers.svg')}
-                    transfers-menu(
-                        ngbDropdownMenu,
-                        [(transfers)]='activeTransfers',
-                        (transfersChange)='onTransfersChange()'
-                    )
 
             .btn-space.background(
                 [class.persistent]='config.store.appearance.frame == "thin"',
@@ -80,11 +98,13 @@ title-bar(
                 && ((config.store.appearance.tabsLocation !== "left" && config.store.appearance.tabsLocation !== "right") || hostApp.platform !== Platform.macOS)'
             )
 
-            .btn-group.background
+            .btn-group.background((dblclick)='$event.stopPropagation()')
                 .d-flex(
                     *ngFor='let button of rightToolbarButtons'
                 )
                     button.btn.btn-secondary.btn-tab-bar(
+                        [attr.aria-label]='button.label',
+                        [attr.data-command]='button.id',
                         [ngbTooltip]='button.label',
                         (click)='button.run && button.run()',
                         [fastHtmlBind]='button.icon'

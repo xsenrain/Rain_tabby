@@ -28,9 +28,17 @@ profile-icon(
     (cdkDragEnded)='onTabDragEnd()',
 ) {{tab.customTitle || tab.title}}
 
-.buttons
-    button(*ngIf='!config.store.terminal.hideTabOptionsButton',(click)='onContextMenu($event)') !{require('../icons/tab-options.svg')}
+.buttons((click)='$event.stopPropagation()', (dblclick)='$event.stopPropagation()')
+    button.tab-options(
+        *ngIf='!config.store.terminal.hideTabOptionsButton',
+        [attr.aria-label]='"Options"|translate',
+        (click)='onContextMenu($event)'
+    ) !{require('../icons/tab-options.svg')}
 
-    button(*ngIf='!config.store.terminal.hideCloseButton && !tab.effectivelyPinned',(click)='app.closeTab(tab, true)') &times;
+    button.tab-close(
+        *ngIf='!config.store.terminal.hideCloseButton && !tab.effectivelyPinned',
+        [attr.aria-label]='"Close tab"|translate',
+        (click)='app.closeTab(tab, true)'
+    ) &times;
 
 ng-content

@@ -223,20 +223,28 @@ body app-root > .window {
     --tabs-height: max(38px, calc(52px * var(--spaciness)));
     --side-tab-width: max(150px, calc(200px * var(--spaciness)));
 
+    // Leave the controls and at least one tab usable when the tree is wide.
+    &:has(> .main:not(.tabs-on-left, .tabs-on-right) > .tab-bar) > profile-tree {
+        max-width: max(200px, 100vw - 480px);
+    }
+
     .main.content .tab-bar {
         background: var(--apple-bar);
         box-shadow: inset 0 -1px var(--apple-line);
 
         > .tabs {
             padding-inline: 8px;
-            tab-header {
-                margin: max(3px, calc((var(--tabs-height) - 34px) / 2)) 3px;
+            .home-tab, tab-header {
+                margin: 0 3px;
+                padding: 0 8px;
+                height: 34px;
+                min-width: 0;
                 border: 1px solid transparent;
                 border-radius: 10px;
                 font-size: 13px;
                 color: var(--apple-muted);
                 &:hover { background: var(--apple-hover); color: var(--theme-fg); }
-                &.active {
+                &.active, &.home-tab {
                     background: var(--apple-tab);
                     color: var(--theme-fg);
                     font-weight: 600;
@@ -244,39 +252,131 @@ body app-root > .window {
                     box-shadow: 0 1px 3px #0000000d;
                 }
                 .current-tab-indicator { display: none; }
-                .index { font-size: 11px; opacity: .65; }
+                .index {
+                    width: auto;
+                    margin: 0 8px 0 2px;
+                    font-size: 11px;
+                    opacity: .65;
+                    font-variant-numeric: tabular-nums;
+                    & + .name { margin-left: 0; }
+                }
+                profile-icon {
+                    flex: none;
+                    margin-right: 7px;
+                    .fa-desktop::before { @include line-icon($monitor, 15px); }
+                    .fa-terminal::before { @include line-icon($terminal, 15px); }
+                }
+                &:hover .name:not(.no-hover) { -webkit-mask-image: none; }
                 .buttons {
-                    top: 0;
+                    position: static;
+                    flex: none;
+                    opacity: 1;
+                    margin-left: 3px;
+                    .tab-options {
+                        width: 0;
+                        overflow: hidden;
+                        transition: none;
+                    }
+                    .tab-close {
+                        font-size: 0;
+                        &::before { @include line-icon('M5 5l14 14M5 19L19 5', 12px); }
+                    }
                     button {
                         border-radius: 6px;
-                        height: 23px;
-                        width: 23px;
+                        padding: 0;
+                        height: 22px;
+                        width: 22px;
+                        &:focus-visible { outline: 2px solid var(--apple-blue); }
+                        svg { width: 15px; }
                         &:hover { background: var(--apple-hover) !important; }
                     }
                 }
+                &:is(:hover, :focus-within) .buttons .tab-options { width: 22px; }
+            }
+            .home-tab {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding-inline: 13px;
+                white-space: nowrap;
+                overflow: hidden;
+                width: 164px;
+                &::before { @include line-icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 15px); }
             }
         }
+
+        > .sidebar-toggle, > .transfer-tools, > .btn-space ~ * { order: 1; }
         .btn-tab-bar {
             align-self: center;
             justify-content: center;
             border-radius: 9px;
-            padding: 0 8px;
+            padding: 0 7px;
+            min-width: 34px;
             height: 34px;
+            color: var(--theme-fg);
             line-height: 1;
             &:hover { background: var(--apple-hover) !important; }
+            &:focus-visible { outline: 2px solid var(--apple-blue); }
+            &[data-command="local:new-tab"], &[data-command="core:profile-selector"],
+            &[data-command="settings:open"], &.dropdown-toggle {
+                svg { display: none; }
+            }
+            &[data-command="local:new-tab"]::before { @include line-icon('M4 12h16M12 4v16', 18px); }
+            &[data-command="core:profile-selector"]::before { @include line-icon($monitor, 18px); }
+            &[data-command="settings:open"]::before {
+                @include line-icon('M9 4l1-2h4l1 2 2 1 3 0 2 4-2 2v2l2 2-2 4h-3l-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-2L2 9l2-4h3zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0', 18px);
+            }
+            &.sidebar-toggle::before { @include line-icon('M3 4h18v16H3zM10 4v16M5.5 8H7m-1.5 4H7m-1.5 4H7', 18px); }
+            &.sidebar-toggle[aria-pressed="false"] { color: var(--apple-muted); }
+            &.dropdown-toggle::before { @include line-icon('M12 2v13m-5-5 5 5 5-5M3 14v7h18v-7', 18px); }
+            &.has-transfers { color: var(--apple-blue); }
         }
     }
+
+    .main.content:not(.tabs-on-left, .tabs-on-right) .tab-bar {
+        > .btn-space.persistent { min-width: 20px; }
+        > .tabs {
+            align-items: center;
+            overflow: auto hidden;
+            &::-webkit-scrollbar { height: 4px; }
+            &::-webkit-scrollbar-thumb { background: var(--apple-line); border-radius: 4px; }
+            tab-header {
+                min-width: 118px;
+                &:not(.flex-width) { width: 164px; flex-basis: 164px; }
+            }
+        }
+    }
+
+    // At the minimum window width the horizontal bar spans both columns.
+    @media (max-width: 680px) {
+        &:has(> profile-tree):has(> .main:not(.tabs-on-left, .tabs-on-right) > .tab-bar) {
+            position: relative;
+            &:has(> .tabs-on-top) { padding-top: var(--tabs-height); }
+            &:not(:has(> .tabs-on-top)) { padding-bottom: var(--tabs-height); }
+            > .main {
+                position: static;
+                > .tab-bar { position: absolute; left: 0; bottom: 0; }
+                &.tabs-on-top > .tab-bar { top: 0; bottom: auto; }
+            }
+        }
+        .main.content .tab-bar {
+            .btn-tab-bar { min-width: 26px; padding: 0 4px; }
+            > .tabs { padding-inline: 2px; }
+            > .btn-space.persistent { min-width: 10px; }
+        }
+    }
+
     .main.content:is(.tabs-on-left, .tabs-on-right) .tab-bar {
         background: var(--apple-bar);
         > .tabs {
             padding-inline: 0;
-            tab-header {
+            .home-tab, tab-header {
                 --tabs-height: 34px;
                 margin: 3px 8px;
                 width: calc(100% - 16px) !important;
             }
         }
-        .btn-group { justify-content: center; flex-wrap: wrap; }
+        .btn-group, .transfer-tools { justify-content: center; flex-wrap: wrap; }
     }
 }
 
