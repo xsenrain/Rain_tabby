@@ -20,8 +20,17 @@
         }
     }
 
+    .apple-capture-header {
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+        padding-top: 18px;
+        > h5 { margin: 0; font-weight: 650; }
+        > i { color: var(--apple-blue); }
+    }
+
     > .modal-body.apple-key-capture {
-        padding: 16px 22px !important;
+        padding: 12px 20px !important;
     }
 
     .keycap-preview {

@@ -126,6 +126,22 @@ svg {
             }
         }
 
+        .transfer-name-row {
+            display: flex;
+            gap: 6px;
+            align-items: baseline;
+            justify-content: space-between;
+            label { min-width: 0; }
+        }
+
+        .transfer-percent {
+            color: var(--apple-blue);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            &.cancelled { color: var(--apple-muted); }
+        }
+
         ngb-progressbar {
             --bs-progress-height: 4px;
             --bs-progress-bg: var(--apple-field);

@@ -52,12 +52,32 @@
 }
 
 .apple-edit-header, .apple-edit-body, .apple-edit-footer {
-    padding: 16px 22px;
+    padding: 14px 22px;
 }
 
 .apple-edit-body {
+    padding-block: 20px;
+    .apple-provider-grid {
+        --bs-gutter-x: 0;
+        display: grid;
+        grid-template-columns: minmax(166px, 226px) minmax(0, 1fr);
+        margin-inline: 0;
+
+        > * { min-width: 0; width: auto; }
+        > .edit-profile-meta { padding-inline-end: 22px; }
+        > .edit-profile-provider { padding-inline-start: 22px; }
+    }
+
     .edit-profile-meta {
         label { margin-bottom: 5px; color: var(--apple-muted); }
+        > .mb-3 { margin-bottom: 12px !important; }
+        > .form-line {
+            min-height: 0;
+            padding-block: 6px;
+            gap: 6px;
+            .description { font-size: 12px; line-height: 1.35; }
+        }
+        > .mb-4:last-child:empty { display: none; }
     }
 
     .edit-profile-provider {
@@ -65,12 +85,41 @@
     }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 720px) {
+    .apple-edit-body .apple-provider-grid { grid-template-columns: minmax(0, 1fr); }
+    .apple-edit-body .apple-provider-grid > .edit-profile-meta { padding-inline-end: 0; }
+    .apple-edit-body .apple-provider-grid > .edit-profile-provider { padding-inline-start: 0; }
     .apple-edit-body .edit-profile-provider {
         border-inline-start: none;
         border-block-start: 1px solid var(--apple-line);
         padding-top: 14px;
     }
+}
+
+.apple-edit-header {
+    border-bottom: 1px solid var(--apple-line);
+    h3 { font-size: 20px; font-weight: 650; }
+}
+
+.apple-edit-footer { border-top: 1px solid var(--apple-line); }
+.apple-edit-footer .btn { min-width: min(78px, 30vw); }
+.apple-provider-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+.apple-provider-badge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(150deg, #3d94f7, #2671c4);
+    &[data-provider='telnet'] { background: linear-gradient(150deg, #249a85, #187462); }
+    &[data-provider='serial'] { background: linear-gradient(150deg, #b86b2a, #8e4c1a); }
+    &[data-provider='local'] { background: linear-gradient(150deg, #50658e, #33466c); }
 }
 
 .apple-edit-kind {
@@ -101,6 +150,37 @@
 
 .apple-icon-header, .apple-icon-body, .apple-icon-footer {
     padding: 16px 22px;
+}
+.apple-icon-header { border-bottom: 1px solid var(--apple-line); }
+.apple-icon-footer { border-top: 1px solid var(--apple-line); }
+
+.apple-edit-header .btn-close,
+.apple-icon-header .btn-close {
+    position: relative;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    margin: -4px -4px -4px auto;
+    padding: 0;
+    color: var(--apple-muted);
+    background: transparent;
+    border-radius: 7px;
+    opacity: 1;
+    filter: none;
+
+    &::before, &::after {
+        content: '';
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: 15px;
+        height: 1.5px;
+        border-radius: 1px;
+        background: currentColor;
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+    &::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    &:hover { color: var(--theme-fg); background: var(--apple-hover); }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; box-shadow: none; }
 }
 
 .profile-icon-options {
@@ -165,4 +245,141 @@
 // cannot be clipped when a field is near the scrollable body edge.
 ::ng-deep body:has(.apple-profile-form-window.show) > ngb-typeahead-window {
     z-index: 1080;
+}
+
+::ng-deep .apple-connection-editor-window .modal-dialog {
+    --bs-modal-width: min(870px, 95vw);
+    .modal-content { background: var(--theme-bg); }
+}
+
+::ng-deep .apple-profile-icon-window .modal-dialog { --bs-modal-width: min(456px, 95vw); }
+
+::ng-deep .apple-connection-mode-menu {
+    z-index: 1085;
+    max-width: min(285px, 90vw);
+    .dropdown-item { white-space: normal; }
+    .text-muted { font-size: 11px; }
+}
+
+::ng-deep .apple-edit-body .edit-profile-provider {
+    ul.nav-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin: 0 0 14px;
+        padding: 3px;
+        background: var(--apple-hover);
+        border: 1px solid var(--apple-line);
+        border-radius: 9px;
+
+        > li {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .nav-link {
+            text-align: center;
+            padding: 4px 8px;
+            margin: 0;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: var(--apple-muted);
+            font-size: 12px;
+            background: transparent;
+
+            &.active { background: var(--apple-raised); color: var(--theme-fg); border-color: var(--apple-line); }
+            &:hover { color: var(--theme-fg); }
+            &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+        }
+    }
+
+    .tab-content > .tab-pane {
+        > .apple-profile-card, > .form-line {
+            padding: 10px 12px;
+            background: var(--apple-panel);
+            border: 1px solid var(--apple-line);
+            border-radius: 10px;
+        }
+        > .form-line { min-height: 52px; }
+        > .form-line + .form-line { margin-top: 6px; }
+    }
+
+    .ssh-address-fields {
+        align-items: start;
+        margin-top: 0 !important;
+        .ssh-connection-mode { flex: 0 0 clamp(90px, 15vw, 128px); }
+        .ssh-connection-mode > button { width: 100%; text-align: left; }
+        .profile-port-field { flex: 0 0 86px; }
+    }
+    .socket-address-fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(62px, 86px);
+        gap: 10px;
+    }
+    .ssh-auth-method {
+        padding: 3px;
+        gap: 2px;
+        border: 1px solid var(--apple-line);
+        border-radius: 9px;
+        background: var(--apple-hover);
+
+        .btn { padding: 4px; font-size: 12px; border: 0; border-radius: 6px; }
+        .btn > i { display: none; }
+        .btn-check:not(:checked) + .btn { background: transparent; color: var(--apple-muted); }
+        .btn-check:checked + .btn { background: var(--apple-raised); color: var(--theme-fg); }
+        .btn-check:focus-visible + .btn { outline: 2px solid var(--apple-blue); }
+    }
+    .ssh-private-keys {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 10px;
+        align-items: center;
+
+        > label { grid-column: 1; grid-row: 1; }
+        > button { grid-column: 2; grid-row: 1; justify-self: end; }
+        > .list-group {
+            grid-column: 1 / -1;
+            margin: 0 !important;
+            &:empty { display: none; }
+        }
+    }
+
+    color-scheme-selector {
+        max-height: min(470px, 65vh);
+        scrollbar-color: var(--apple-line) transparent;
+        .head .bg-dark,
+        .body .list-group-item {
+            background: var(--apple-panel) !important;
+            color: var(--theme-fg);
+            border-radius: 10px;
+            border: 1px solid var(--apple-line);
+        }
+        .body .list-group-item { margin-bottom: 6px; }
+        .body .list-group-item:hover { border-color: var(--apple-blue); }
+    }
+
+    login-scripts-settings .login-script-step {
+        padding: 9px;
+        margin-bottom: 8px;
+        gap: 5px;
+        align-items: center;
+        background: var(--apple-panel);
+        border: 1px solid var(--apple-line);
+        border-radius: 9px;
+
+        &::before {
+            content: attr(data-step);
+            flex: 0 0 22px;
+            text-align: center;
+            color: var(--apple-muted);
+            font-size: 12px;
+        }
+        > .form-control { min-width: 80px; border-radius: 7px !important; }
+        > .input-group-text button { opacity: 1; }
+    }
+    input-processing-settings > .form-line {
+        padding: 10px 12px;
+        background: var(--apple-panel);
+        border: 1px solid var(--apple-line);
+        border-radius: 9px;
+    }
 }

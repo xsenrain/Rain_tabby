@@ -1,8 +1,7 @@
-
 svg.home-waves(*ngIf='appleDesign', viewBox='0 0 1040 510', aria-hidden='true')
-    path(*ngFor='let wave of waves', [attr.d]='wave')
+    path(*ngFor='let wave of waves; let i = index', [attr.d]='wave', [attr.opacity]='0.12 + i * 0.002')
 
-.mt-auto.mb-auto.home-body
+.mt-auto.mb-auto.home-body([class.apple-home-body]='appleDesign')
     .tabby-logo
     h1.tabby-title RainTabby
     .home-version(*ngIf='appleDesign') {{homeBase.appVersion}} · {{system}}

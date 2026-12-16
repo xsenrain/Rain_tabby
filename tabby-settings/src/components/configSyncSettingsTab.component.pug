@@ -1,146 +1,227 @@
-h3.mb-3(translate) Config sync
+ng-container(*ngIf='appleDesign; else classicSync')
+    .apple-sync
+        h3.management-page-title(translate) Config sync
+        h4.management-section-label(translate) Sync service
+        .management-card
+            .management-control-row
+                .management-row-copy
+                    strong(translate) Config sync requires an instance of the Tabby Web service.
+                    button.btn.btn-link.management-subtle-link(type='button', (click)='openTabbyWebInfo()', translate) Learn more
+                small.text-success(*ngIf='connectionSuccessful', translate) Connection ready
+            .management-control-row
+                label(for='apple-sync-host', translate) Sync host
+                .input-group.management-field-control
+                    input#apple-sync-host.form-control(
+                        type='text',
+                        [(ngModel)]='config.store.configSync.host',
+                        (keydown.enter)='config.save()',
+                        (change)='config.save(); testConnection()',
+                    )
+                    button.btn.btn-secondary(
+                        *ngIf='config.store.configSync.host',
+                        type='button',
+                        [attr.aria-label]='"Open sync host"|translate',
+                        (click)='openSyncHost()'
+                    )
+                        i.fas.fa-external-link-alt(aria-hidden='true')
+            .management-control-row(*ngIf='config.store.configSync.host')
+                .management-row-copy
+                    label(for='apple-sync-token', translate) Secret sync token
+                    small(translate) Get it from the Tabby Web settings window
+                input#apple-sync-token.form-control.management-field-control(
+                    type='password',
+                    autocomplete='off',
+                    [(ngModel)]='config.store.configSync.token',
+                    (keydown.enter)='config.save(); testConnection()',
+                    (change)='config.save(); testConnection()'
+                )
+        .alert.alert-danger.mt-3(*ngIf='config.store.configSync.token && connectionSuccessful === false', role='alert')
+            span(translate='Connection failed: {error}', [translateParams]='{error: connectionError}')
 
-ul.nav-tabs(ngbNav, #nav='ngbNav')
-    li(ngbNavItem)
-        a(ngbNavLink, translate) Sync
-        ng-template(ngbNavContent)
-            .management-sync-fields
-                .form-line
-                    .header
-                        .title(translate) Sync host
+        ng-container(*ngIf='connectionSuccessful')
+            h4.management-section-label(translate) Remote configs
+            .management-card
+                .management-empty-row(*ngIf='configs === null', role='status', translate) Loading configs...
+                .management-control-row.management-remote-row(*ngFor='let cfg of configs')
+                    span.management-emblem.management-small-emblem(aria-hidden='true')
+                        i.fas.fa-cloud
+                    .management-row-copy
+                        strong {{cfg.name}}
+                        small.text-muted(translate='Modified on {date}', [translateParams]='{date: cfg.modified_at|tabbyDate}')
+                    .management-remote-actions
+                        button.btn.btn-secondary(type='button', (click)='uploadAndSync(cfg)')
+                            span(*ngIf='isActiveConfig(cfg)', translate) Upload
+                            span(*ngIf='!isActiveConfig(cfg)', translate) Replace
+                        button.btn.btn-secondary(type='button', (click)='downloadAndSync(cfg)', translate) Download
+                        button.btn.btn-link.management-destructive(type='button', [attr.aria-label]='"Delete"|translate', (click)='delete(cfg)')
+                            i.fas.fa-trash(aria-hidden='true')
+                button.management-control-row.management-command(type='button', *ngIf='configs !== null', (click)='uploadAsNew()')
+                    span(translate) Upload as a new config
+                    i.fas.fa-upload(aria-hidden='true')
 
-                    .input-group.w-50
-                        input.form-control(
-                            type='text',
-                            [(ngModel)]='config.store.configSync.host',
-                            (keydown.enter)='config.save()',
-                            (change)='config.save(); testConnection()',
-                        )
-                        button.btn.btn-secondary(
-                            *ngIf='config.store.configSync.host',
-                            (click)='openSyncHost()',
-                            [attr.aria-label]='"Open sync host"|translate'
-                        )
-                            i.fas.fa-external-link-alt
+        h4.management-section-label(translate) Sync content
+        .management-card
+            .management-control-row(*ngIf='hasMatchingRemoteConfig()')
+                .management-row-copy
+                    strong(translate) Sync automatically
+                    small(translate) Automatically upload changes and check for updates every minute
+                toggle([(ngModel)]='config.store.configSync.auto', (ngModelChange)='config.save()')
+            .management-empty-row(*ngIf='config.store.encrypted', translate) Partial config sync is not possible when the config is encrypted via Vault.
+            ng-container(*ngIf='!config.store.encrypted')
+                .management-control-row
+                    strong(translate) Sync hotkeys
+                    toggle([(ngModel)]='config.store.configSync.parts.hotkeys', (ngModelChange)='config.save()')
+                .management-control-row
+                    strong(translate) Sync window settings
+                    toggle([(ngModel)]='config.store.configSync.parts.appearance', (ngModelChange)='config.save()')
+                .management-control-row
+                    strong(translate) Sync Vault
+                    toggle([(ngModel)]='config.store.configSync.parts.vault', (ngModelChange)='config.save()')
 
-                .form-line(*ngIf='config.store.configSync.host')
-                    .header
-                        .title(translate) Secret sync token
-                        .description(translate) Get it from the Tabby Web settings window
+ng-template(#classicSync)
+    h3.mb-3(translate) Config sync
 
-                    .input-group
-                        input.form-control(
-                            type='password',
-                            [(ngModel)]='config.store.configSync.token',
-                            (keydown.enter)='config.save(); testConnection()',
-                            (change)='config.save(); testConnection()'
-                        )
-                        .input-group-text(*ngIf='config.store.configSync.token')
-                            i.fas.fa-fw.fa-circle-notch.fa-spin.text-warning(*ngIf='connectionSuccessful === null')
-                            i.fas.fa-fw.fa-check.text-success(*ngIf='connectionSuccessful')
-                            i.fas.fa-fw.fa-exclamation-triangle.text-danger(*ngIf='connectionSuccessful === false')
+    ul.nav-tabs(ngbNav, #nav='ngbNav')
+        li(ngbNavItem)
+            a(ngbNavLink, translate) Sync
+            ng-template(ngbNavContent)
+                .management-sync-fields
+                    .form-line
+                        .header
+                            .title(translate) Sync host
 
-            .alert.alert-info.d-flex.align-items-center
-                .me-auto
-                    span(translate) Config sync requires an instance of the Tabby Web service.
-                    a.ml-1((click)='openTabbyWebInfo()', href='#', translate) Learn more
+                        .input-group.w-50
+                            input.form-control(
+                                type='text',
+                                [(ngModel)]='config.store.configSync.host',
+                                (keydown.enter)='config.save()',
+                                (change)='config.save(); testConnection()',
+                            )
+                            button.btn.btn-secondary(
+                                *ngIf='config.store.configSync.host',
+                                (click)='openSyncHost()',
+                                [attr.aria-label]='"Open sync host"|translate'
+                            )
+                                i.fas.fa-external-link-alt
 
-            ng-container(*ngIf='config.store.configSync.token')
-                .alert.alert-danger(*ngIf='connectionSuccessful === false')
-                    i.fas.fa-exclamation-triangle
-                    span.ms-2(translate='Connection failed: {error}', [translateParams]='{error: connectionError}')
+                    .form-line(*ngIf='config.store.configSync.host')
+                        .header
+                            .title(translate) Secret sync token
+                            .description(translate) Get it from the Tabby Web settings window
 
-            ng-container(*ngIf='connectionSuccessful')
-                .form-line
-                    .header
-                        .title(translate) Configs
+                        .input-group
+                            input.form-control(
+                                type='password',
+                                [(ngModel)]='config.store.configSync.token',
+                                (keydown.enter)='config.save(); testConnection()',
+                                (change)='config.save(); testConnection()'
+                            )
+                            .input-group-text(*ngIf='config.store.configSync.token')
+                                i.fas.fa-fw.fa-circle-notch.fa-spin.text-warning(*ngIf='connectionSuccessful === null')
+                                i.fas.fa-fw.fa-check.text-success(*ngIf='connectionSuccessful')
+                                i.fas.fa-fw.fa-exclamation-triangle.text-danger(*ngIf='connectionSuccessful === false')
 
-                div(*ngIf='configs === null')
-                    i.fas.fa-fw.fa-circle-notch.fa-spin
-                    span.ms-2(translate) Loading configs...
+                .alert.alert-info.d-flex.align-items-center
+                    .me-auto
+                        span(translate) Config sync requires an instance of the Tabby Web service.
+                        a.ml-1((click)='openTabbyWebInfo()', href='#', translate) Learn more
 
-                ng-container(*ngIf='configs !== null')
-                    .list-group.list-group-light.management-sync-configs
-                        .list-group-item.d-flex.align-items-center(
-                            *ngFor='let cfg of configs',
-                            [class.active]='isActiveConfig(cfg)',
-                        )
-                            i.fas.fa-fw.text-success([class.fa-check]='isActiveConfig(cfg)')
-                            i.fas.fa-fw.fa-file
-                            .ms-2.d-flex.flex-column.align-items-start
-                                div {{cfg.name}}
-                                small.text-muted(
-                                    translate='Modified on {date}',
-                                    [translateParams]='{date: cfg.modified_at|tabbyDate}'
+                ng-container(*ngIf='config.store.configSync.token')
+                    .alert.alert-danger(*ngIf='connectionSuccessful === false')
+                        i.fas.fa-exclamation-triangle
+                        span.ms-2(translate='Connection failed: {error}', [translateParams]='{error: connectionError}')
+
+                ng-container(*ngIf='connectionSuccessful')
+                    .form-line
+                        .header
+                            .title(translate) Configs
+
+                    div(*ngIf='configs === null')
+                        i.fas.fa-fw.fa-circle-notch.fa-spin
+                        span.ms-2(translate) Loading configs...
+
+                    ng-container(*ngIf='configs !== null')
+                        .list-group.list-group-light.management-sync-configs
+                            .list-group-item.d-flex.align-items-center(
+                                *ngFor='let cfg of configs',
+                                [class.active]='isActiveConfig(cfg)',
+                            )
+                                i.fas.fa-fw.text-success([class.fa-check]='isActiveConfig(cfg)')
+                                i.fas.fa-fw.fa-file
+                                .ms-2.d-flex.flex-column.align-items-start
+                                    div {{cfg.name}}
+                                    small.text-muted(
+                                        translate='Modified on {date}',
+                                        [translateParams]='{date: cfg.modified_at|tabbyDate}'
+                                    )
+                                .me-auto
+                                button.btn.btn-link.ms-1(
+                                    (click)='uploadAndSync(cfg)',
+                                    [class.hover-reveal]='!isActiveConfig(cfg)'
                                 )
-                            .me-auto
-                            button.btn.btn-link.ms-1(
-                                (click)='uploadAndSync(cfg)',
-                                [class.hover-reveal]='!isActiveConfig(cfg)'
+                                    i.fas.fa-arrow-up
+                                    span.ms-2(*ngIf='isActiveConfig(cfg)', translate) Upload
+                                    span.ms-2(*ngIf='!isActiveConfig(cfg)', translate) Replace
+                                button.btn.btn-link.ms-1(
+                                    (click)='downloadAndSync(cfg)',
+                                    [class.hover-reveal]='!isActiveConfig(cfg)'
+                                )
+                                    i.fas.fa-arrow-down
+                                    span.ms-2(translate) Download
+                                button.btn.btn-link.ms-1(
+                                    (click)='delete(cfg)',
+                                    [class.hover-reveal]='!isActiveConfig(cfg)'
+                                )
+                                    i.fas.fa-trash
+                                    span.ms-2(translate) Delete
+                            a.list-group-item.list-group-item-action.d-flex.align-items-center(
+                                href='#',
+                                (click)='uploadAsNew()'
                             )
-                                i.fas.fa-arrow-up
-                                span.ms-2(*ngIf='isActiveConfig(cfg)', translate) Upload
-                                span.ms-2(*ngIf='!isActiveConfig(cfg)', translate) Replace
-                            button.btn.btn-link.ms-1(
-                                (click)='downloadAndSync(cfg)',
-                                [class.hover-reveal]='!isActiveConfig(cfg)'
-                            )
-                                i.fas.fa-arrow-down
-                                span.ms-2(translate) Download
-                            button.btn.btn-link.ms-1(
-                                (click)='delete(cfg)',
-                                [class.hover-reveal]='!isActiveConfig(cfg)'
-                            )
-                                i.fas.fa-trash
-                                span.ms-2(translate) Delete
-                        a.list-group-item.list-group-item-action.d-flex.align-items-center(
-                            href='#',
-                            (click)='uploadAsNew()'
+                                i.fas.fa-fw
+                                i.fas.fa-fw.fa-cloud-upload-alt
+                                .ms-2(translate) Upload as a new config
+
+                ng-container(*ngIf='hasMatchingRemoteConfig()')
+                    .form-line
+                        .header
+                            .title(translate) Sync automatically
+                            .description(translate) Automatically upload changes and check for updates every minute
+
+                        toggle(
+                            [(ngModel)]='config.store.configSync.auto',
+                            (ngModelChange)='config.save()',
                         )
-                            i.fas.fa-fw
-                            i.fas.fa-fw.fa-cloud-upload-alt
-                            .ms-2(translate) Upload as a new config
 
-            ng-container(*ngIf='hasMatchingRemoteConfig()')
-                .form-line
-                    .header
-                        .title(translate) Sync automatically
-                        .description(translate) Automatically upload changes and check for updates every minute
+        li(ngbNavItem)
+            a(ngbNavLink, translate) Advanced
+            ng-template(ngbNavContent)
+                .alert.alert-info(*ngIf='config.store.encrypted')
+                    div(translate) Partial config sync is not possible when the config is encrypted via Vault.
 
-                    toggle(
-                        [(ngModel)]='config.store.configSync.auto',
-                        (ngModelChange)='config.save()',
-                    )
+                .management-sync-parts(*ngIf='!config.store.encrypted')
+                    .form-line
+                        .header
+                            .title(translate) Sync hotkeys
+                        toggle(
+                            [(ngModel)]='config.store.configSync.parts.hotkeys',
+                            (ngModelChange)='config.save()',
+                        )
 
-    li(ngbNavItem)
-        a(ngbNavLink, translate) Advanced
-        ng-template(ngbNavContent)
-            .alert.alert-info(*ngIf='config.store.encrypted')
-                div(translate) Partial config sync is not possible when the config is encrypted via Vault.
+                    .form-line
+                        .header
+                            .title(translate) Sync window settings
+                        toggle(
+                            [(ngModel)]='config.store.configSync.parts.appearance',
+                            (ngModelChange)='config.save()',
+                        )
 
-            .management-sync-parts(*ngIf='!config.store.encrypted')
-                .form-line
-                    .header
-                        .title(translate) Sync hotkeys
-                    toggle(
-                        [(ngModel)]='config.store.configSync.parts.hotkeys',
-                        (ngModelChange)='config.save()',
-                    )
+                    .form-line
+                        .header
+                            .title(translate) Sync Vault
+                        toggle(
+                            [(ngModel)]='config.store.configSync.parts.vault',
+                            (ngModelChange)='config.save()',
+                        )
 
-                .form-line
-                    .header
-                        .title(translate) Sync window settings
-                    toggle(
-                        [(ngModel)]='config.store.configSync.parts.appearance',
-                        (ngModelChange)='config.save()',
-                    )
-
-                .form-line
-                    .header
-                        .title(translate) Sync Vault
-                    toggle(
-                        [(ngModel)]='config.store.configSync.parts.vault',
-                        (ngModelChange)='config.save()',
-                    )
-
-div([ngbNavOutlet]='nav')
+    div([ngbNavOutlet]='nav')

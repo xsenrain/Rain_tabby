@@ -204,7 +204,7 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
     }
 
     showPortForwarding (): void {
-        const modal = this.ngbModal.open(SSHPortForwardingModalComponent, this.config.store.appearance.theme === 'Apple Design' ? { centered: true, scrollable: true } : undefined).componentInstance as SSHPortForwardingModalComponent
+        const modal = this.ngbModal.open(SSHPortForwardingModalComponent, this.config.store.appearance.theme === 'Apple Design' ? { centered: true, scrollable: true, windowClass: 'apple-port-forwarding-window', ariaLabelledBy: 'apple-forwarding-title' } : undefined).componentInstance as SSHPortForwardingModalComponent
         modal.session = this.sshSession!
     }
 

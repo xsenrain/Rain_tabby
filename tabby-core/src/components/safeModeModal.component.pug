@@ -1,9 +1,17 @@
-h3.modal-header.m-0.management-dialog-alt.d-none(translate) Safe mode
-.modal-body.management-dialog
-    i.fas.fa-shield-alt.management-dialog-symbol.management-warning-symbol.management-dialog-alt.d-none(aria-hidden='true')
-    .alert.alert-danger(translate) Tabby could not start with your plugins, so all third party plugins have been disabled in this session. The error was:
+.modal-header.management-dialog-alt.d-none
+    h3.m-0(translate) Safe mode
+    button.btn-close(type='button', [attr.aria-label]='"Close"|translate', (click)='close()')
+.modal-body.management-dialog.management-safe
+    .management-safe-summary.management-dialog-alt.d-none
+        span.management-emblem.management-warning-symbol(aria-hidden='true')
+            i.fas.fa-shield-alt
+        p.m-0(translate) Tabby could not start with your plugins, so all third party plugins have been disabled in this session. The error was:
+    details.management-dialog-alt.management-safe-details.d-none
+        summary(translate) Details
+        pre.management-dialog-error {{error}}
+    .alert.alert-danger.management-safe-classic(translate) Tabby could not start with your plugins, so all third party plugins have been disabled in this session. The error was:
 
-    pre.management-dialog-error {{error}}
+    pre.management-dialog-error.management-safe-classic {{error}}
 
 .modal-footer
     button.btn.btn-primary((click)='close()', translate) Close

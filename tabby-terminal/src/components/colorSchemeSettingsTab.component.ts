@@ -4,9 +4,16 @@ import { ConfigService, PlatformService } from 'tabby-core'
 /** @hidden */
 @Component({
     templateUrl: './colorSchemeSettingsTab.component.pug',
+    styleUrls: ['./colorSchemeSettingsTab.component.scss'],
 })
 export class ColorSchemeSettingsTabComponent {
-    defaultTab = 'dark'
+    defaultTab: 'dark'|'light' = 'dark'
+    applePaletteMode: 'dark'|'light' = 'dark'
+    advancedOpen = false
+
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
 
     constructor (
         platform: PlatformService,
@@ -18,5 +25,6 @@ export class ColorSchemeSettingsTabComponent {
         } else {
             this.defaultTab = platform.getTheme()
         }
+        this.applePaletteMode = this.defaultTab
     }
 }

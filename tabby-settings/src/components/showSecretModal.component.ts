@@ -7,8 +7,10 @@ import { TranslateService, NotificationsService, VaultFileSecret } from 'tabby-c
     templateUrl: './showSecretModal.component.pug',
 })
 export class ShowSecretModalComponent {
+    @Input() appleDesign = false
     @Input() title: string
     @Input() secret: VaultFileSecret
+    revealSecret = false
 
     constructor (
         public modalInstance: NgbActiveModal,

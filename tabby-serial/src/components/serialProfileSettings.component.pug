@@ -26,7 +26,8 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                             [ngbTypeahead]='baudratesAutocomplete'
                         )
 
-            stream-processing-settings([options]='profile.options')
+            .apple-profile-card
+                stream-processing-settings([options]='profile.options')
 
     li(ngbNavItem)
         a(ngbNavLink, translate) Advanced

@@ -81,7 +81,7 @@ export class ProfileEditorService implements ProfileEditor {
     async showProfileEditModal (profile: PartialProfile<Profile>, title = 'Edit profile'): Promise<PartialProfile<Profile>|null> {
         const modal = this.ngbModal.open(
             EditProfileModalComponent,
-            this.appleDesign ? { size: 'xl', centered: true, scrollable: true, windowClass: 'apple-profile-form-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
+            this.appleDesign ? { size: 'xl', centered: true, scrollable: true, windowClass: 'apple-profile-form-window apple-connection-editor-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
         )
         const provider = this.profilesService.providerForProfile(profile)
         if (!provider) {
@@ -165,7 +165,7 @@ export class ProfileEditorService implements ProfileEditor {
     private async editProfileGroupDefaults (group: PartialProfileGroup<EditableGroup>, provider: ProfileProvider<Profile>): Promise<PartialProfileGroup<EditableGroup>|null> {
         const modal = this.ngbModal.open(
             EditProfileModalComponent,
-            this.appleDesign ? { size: 'lg', centered: true, scrollable: true, windowClass: 'apple-profile-form-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
+            this.appleDesign ? { size: 'lg', centered: true, scrollable: true, windowClass: 'apple-profile-form-window apple-connection-editor-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
         )
         const model = group.defaults?.[provider.id] ?? {}
         model.type = provider.id

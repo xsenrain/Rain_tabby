@@ -1,9 +1,16 @@
 .content
-    ul.nav-pills(ngbNav, #nav='ngbNav', [activeId]='activeTab', orientation='vertical')
+    ul.nav-pills(ngbNav, #nav='ngbNav', [activeId]='activeTab', orientation='vertical', (activeIdChange)='onSettingsPageChange()')
         li.settings-nav-tools(*ngIf='appleSettings', role='presentation')
             .settings-nav-title
                 .tabby-logo(aria-hidden='true')
-                strong(translate) Settings
+                strong(title='RainTabby') RainTabby
+                button.btn.settings-dismiss(
+                    *ngIf='standaloneSettings',
+                    type='button',
+                    [attr.aria-label]='"Close tab"|translate',
+                    (click)='closeSettings()'
+                )
+                    i.fas.fa-times(aria-hidden='true')
             .settings-search
                 i.fas.fa-search(aria-hidden='true')
                 input.form-control(
@@ -30,7 +37,7 @@
 
                                 h1.tabby-title RainTabby
                                 .text-muted {{homeBase.appVersion}}
-                                small.text-muted Tabby · MIT © Tabby Developers
+                                small.text-muted(*ngIf='!appleSettings') Tabby · MIT © Tabby Developers
 
                                 button.btn.btn-secondary.mt-3.mb-2(
                                     *ngIf='!updateAvailable && hostApp.platform !== Platform.Web',
@@ -52,27 +59,44 @@
                         .col-12.col-md-6.application-links
                             h3(*ngIf='appleSettings', translate) About
                             .list-group.list-group-light.mb-5
-                                button.list-group-item.list-group-item-action.link-card((click)='homeBase.reportBug()')
-                                    i.fas.fa-fw.fa-bug
-                                    div
-                                        div(translate) Report a problem
-                                        small.text-muted(translate) Generate a pre-filled GitHub issue
+                                ng-container(*ngIf='appleSettings; else classicAboutLinks')
+                                    ng-container(*ngTemplateOutlet='aboutRelease')
+                                    ng-container(*ngTemplateOutlet='aboutSource')
+                                    ng-container(*ngTemplateOutlet='aboutFeedback')
+                                ng-template(#classicAboutLinks)
+                                    ng-container(*ngTemplateOutlet='aboutFeedback')
+                                    ng-container(*ngTemplateOutlet='aboutSource')
+                                    ng-container(*ngTemplateOutlet='aboutRelease')
+                            p.apple-about-license(*ngIf='appleSettings') Tabby · MIT © Tabby Developers
 
-                                button.list-group-item.list-group-item-action.link-card((click)='homeBase.openGitHub()')
-                                    i.fab.fa-fw.fa-github
-                                    div
-                                        div GitHub
-                                        small.text-muted(translate) Source code
 
-                                button.list-group-item.list-group-item-action.link-card((click)='showReleaseNotes()')
-                                    i.fas.fa-fw.fa-book
-                                    div
-                                        div(translate) What's new
-                                        small.text-muted(translate) Show release notes
+                    ng-template(#aboutRelease)
+                        button.list-group-item.list-group-item-action.link-card.about-release((click)='showReleaseNotes()')
+                            i.fas.fa-fw([class.fa-clock-rotate-left]='appleSettings', [class.fa-book]='!appleSettings', aria-hidden='true')
+                            div
+                                div {{(appleSettings ? "Release notes" : "What's new")|translate}}
+                                small.text-muted(*ngIf='!appleSettings', translate) Show release notes
+                            i.fas.fa-chevron-right.about-end(*ngIf='appleSettings', aria-hidden='true')
 
+                    ng-template(#aboutSource)
+                        button.list-group-item.list-group-item-action.link-card.about-source((click)='homeBase.openGitHub()')
+                            i.fab.fa-fw.fa-github(aria-hidden='true')
+                            div
+                                div(*ngIf='appleSettings', translate) Source code
+                                div(*ngIf='!appleSettings') GitHub
+                                small.text-muted(*ngIf='!appleSettings', translate) Source code
+                            i.fas.fa-arrow-up-right-from-square.about-end(*ngIf='appleSettings', aria-hidden='true')
+
+                    ng-template(#aboutFeedback)
+                        button.list-group-item.list-group-item-action.link-card.about-report((click)='homeBase.reportBug()')
+                            i.fas.fa-fw.fa-bug(aria-hidden='true')
+                            div
+                                div(translate) Report a problem
+                                small.text-muted(*ngIf='!appleSettings', translate) Generate a pre-filled GitHub issue
+                            i.fas.fa-chevron-right.about-end(*ngIf='appleSettings', aria-hidden='true')
 
                     h3(translate) Application settings
-                    .form-line
+                    .form-line.general-first
                         .header
                             .title(translate) Language
                         select.form-control([(ngModel)]='config.store.language', (ngModelChange)='saveConfiguration(true)')
@@ -82,6 +106,12 @@
                                 *ngFor='let lang of allLanguages'
                             ) {{lang.name}}
 
+                    .form-line(*ngIf='appleSettings && hostApp.platform !== Platform.Web')
+                        .header
+                            .title(translate) Automatic Updates
+                            .description(translate) On supported desktop builds, updates download and install on exit.
+                        toggle([(ngModel)]='config.store.enableAutomaticUpdates', (ngModelChange)='config.save()')
+
                     .form-line(*ngIf='platform.isShellIntegrationSupported()')
                         .header
                             .title(translate) Shell integration
@@ -89,38 +119,49 @@
                         toggle([ngModel]='isShellIntegrationInstalled', (ngModelChange)='toggleShellIntegration()')
 
 
-                    .form-line(*ngIf='hostApp.platform !== Platform.Web')
+                    .form-line.general-last(*ngIf='appleSettings')
                         .header
-                            .title(translate) Debugging
+                            .title(translate) Restore terminal tabs on app start
+                        toggle([(ngModel)]='config.store.recoverTabs', (ngModelChange)='config.save()')
 
-                        button.btn.btn-secondary((click)='hostWindow.openDevTools()')
-                            i.fas.fa-bug
-                            span(translate) Open DevTools
+                    ng-container(*ngIf='!appleSettings', [ngTemplateOutlet]='secondaryOptions')
+                    details.general-secondary(*ngIf='appleSettings')
+                        summary(translate) Advanced
+                        ng-container(*ngTemplateOutlet='secondaryOptions')
 
-                    h3(translate) Accessibility
-                    .form-line
-                        .header
-                            .title(translate) Enable animations
-                        toggle([(ngModel)]='config.store.accessibility.animations', (ngModelChange)='saveConfiguration()')
+                    ng-template(#secondaryOptions)
+                        .form-line.general-last(*ngIf='hostApp.platform !== Platform.Web')
+                            .header
+                                .title(translate) Debugging
 
-                    .form-line
-                        .header
-                            .title(translate) Minimum contrast ratio
-                        input.form-control(
-                            type='number',
-                            min='1',
-                            max='21',
-                            step='0.5',
-                            [(ngModel)]='config.store.terminal.minimumContrastRatio',
-                            (ngModelChange)='config.save()'
-                        )
+                            button.btn.btn-secondary((click)='hostWindow.openDevTools()')
+                                i.fas.fa-bug
+                                span(translate) Open DevTools
+
+                        h3(translate) Accessibility
+                        .form-line.general-first
+                            .header
+                                .title(translate) Enable animations
+                            toggle([(ngModel)]='config.store.accessibility.animations', (ngModelChange)='saveConfiguration()')
+
+                        .form-line.general-last
+                            .header
+                                .title(translate) Minimum contrast ratio
+                            input.form-control(
+                                type='number',
+                                min='1',
+                                max='21',
+                                step='0.5',
+                                [(ngModel)]='config.store.terminal.minimumContrastRatio',
+                                (ngModelChange)='config.save()'
+                            )
 
         ng-container(*ngFor='let provider of navigationProviders; let index = index')
             li.settings-nav-divider.mb-3(*ngIf='navigationDividerBefore(index)', role='presentation')
             li([ngbNavItem]='provider.id', [hidden]='!navigationMatch(provider.id)')
                 a.d-flex.align-items-center(ngbNavLink, draggable='false', [attr.data-settings-page]='provider.id')
                     i(class='fas fa-fw me-2 fa-{{provider.icon || (provider.prioritized ? "" : "puzzle-piece")}}', aria-hidden='true')
-                    span {{provider.title|translate}}
+                    span {{pageTitle(provider.id)|translate}}
                 ng-template(ngbNavContent)
                     settings-tab-body([provider]='provider')
 
@@ -130,36 +171,95 @@
                 i.fas.fa-fw.fa-code.me-2
                 span(translate) Config file
             ng-template.test(ngbNavContent)
-                .settings-config.d-flex.flex-column.w-100.h-100
-                    .h-100.d-flex
-                        .w-100.d-flex.flex-column
-                            h3(translate) Config file
-                            textarea.form-control.h-100(
-                                [(ngModel)]='configFile'
-                            )
-                        .w-100.d-flex.flex-column(*ngIf='showConfigDefaults')
-                            h3(translate) Defaults
-                            textarea.form-control.h-100(
-                                [(ngModel)]='configDefaults',
-                                readonly
-                            )
-                    .mt-3.d-flex
-                        button.btn.btn-primary((click)='saveConfigFile()', *ngIf='isConfigFileValid()')
-                            i.fas.fa-check.me-2
-                            span(translate) Save and apply
-                        button.btn.btn-primary(disabled, *ngIf='!isConfigFileValid()')
-                            i.fas.fa-exclamation-triangle.me-2
-                            span(translate) Invalid syntax
-                        button.btn.btn-secondary.ms-auto(
-                            (click)='showConfigDefaults = !showConfigDefaults',
-                            translate
-                        ) Show defaults
-                        button.btn.btn-secondary.ms-3(
-                            *ngIf='platform.getConfigPath()',
-                            (click)='showConfigFile()'
+                .settings-config-apple(*ngIf='appleSettings; else classicConfigEditor')
+                    h3.settings-config-title(translate) Config file
+                    .settings-config-tools
+                        code {{configEditorFileName}}
+                        .settings-config-tool-buttons
+                            button.btn.btn-secondary(
+                                type='button',
+                                [attr.aria-expanded]='showConfigDefaults',
+                                (click)='showConfigDefaults = !showConfigDefaults'
+                            ) {{(showConfigDefaults ? "Hide defaults" : "Show defaults")|translate}}
+                            button.btn.btn-secondary(
+                                *ngIf='platform.getConfigPath()',
+                                type='button',
+                                (click)='showConfigFile()',
+                                translate
+                            ) Show config file
+
+                    .settings-config-editor
+                        pre.settings-config-gutter(#configGutter, aria-hidden='true') {{configEditorLineNumbers}}
+                        textarea.form-control(
+                            #configEditor,
+                            [(ngModel)]='configFile',
+                            [attr.aria-label]='"Config file"|translate',
+                            [attr.aria-invalid]='appleConfigValidation !== "valid"',
+                            [attr.aria-describedby]='"settings-config-validity"',
+                            (ngModelChange)='appleConfigSaveError = false',
+                            (scroll)='configGutter.scrollTop = configEditor.scrollTop',
+                            wrap='off',
+                            spellcheck='false'
                         )
-                            i.fas.fa-external-link-square-alt.me-2
-                            span(translate) Show config file
+                    .settings-config-footer
+                        #settings-config-validity.settings-config-status(
+                            role='status',
+                            [class.settings-config-valid]='appleConfigValidation === "valid" && !appleConfigSaveError',
+                            [class.settings-config-invalid]='appleConfigValidation !== "valid" || appleConfigSaveError'
+                        )
+                            i.fas(aria-hidden='true', [class.fa-check]='appleConfigValidation === "valid" && !appleConfigSaveError', [class.fa-exclamation-circle]='appleConfigValidation !== "valid" || appleConfigSaveError')
+                            span(*ngIf='appleConfigSaveError', translate) Could not save the config file.
+                            span(*ngIf='!appleConfigSaveError && appleConfigValidation === "valid"', translate) YAML syntax check passed
+                            span(*ngIf='!appleConfigSaveError && appleConfigValidation === "syntax"', translate) Invalid syntax
+                            span(*ngIf='!appleConfigSaveError && appleConfigValidation === "structure"', translate) Configuration must be a YAML mapping
+                        button.btn.btn-primary(
+                            type='button',
+                            [disabled]='appleConfigValidation !== "valid" || applyingAppleConfig',
+                            (click)='applyAppleConfigFile()',
+                            translate
+                        ) Save and apply
+
+                    .settings-config-defaults(*ngIf='showConfigDefaults')
+                        h4(translate) Defaults
+                        textarea.form-control(
+                            [value]='configDefaults',
+                            [attr.aria-label]='"Defaults"|translate',
+                            wrap='off',
+                            spellcheck='false',
+                            readonly
+                        )
+
+                ng-template(#classicConfigEditor)
+                    .settings-config.d-flex.flex-column.w-100.h-100
+                        .h-100.d-flex
+                            .w-100.d-flex.flex-column
+                                h3(translate) Config file
+                                textarea.form-control.h-100(
+                                    [(ngModel)]='configFile'
+                                )
+                            .w-100.d-flex.flex-column(*ngIf='showConfigDefaults')
+                                h3(translate) Defaults
+                                textarea.form-control.h-100(
+                                    [(ngModel)]='configDefaults',
+                                    readonly
+                                )
+                        .mt-3.d-flex
+                            button.btn.btn-primary((click)='saveConfigFile()', *ngIf='isConfigFileValid()')
+                                i.fas.fa-check.me-2
+                                span(translate) Save and apply
+                            button.btn.btn-primary(disabled, *ngIf='!isConfigFileValid()')
+                                i.fas.fa-exclamation-triangle.me-2
+                                span(translate) Invalid syntax
+                            button.btn.btn-secondary.ms-auto(
+                                (click)='showConfigDefaults = !showConfigDefaults',
+                                translate
+                            ) Show defaults
+                            button.btn.btn-secondary.ms-3(
+                                *ngIf='platform.getConfigPath()',
+                                (click)='showConfigFile()'
+                            )
+                                i.fas.fa-external-link-square-alt.me-2
+                                span(translate) Show config file
 
         li.settings-return(*ngIf='appleSettings && previousTab', role='presentation')
             button.btn.btn-link(type='button', (click)='backToTerminal()')
@@ -168,10 +268,17 @@
 
     .settings-main
         .settings-breadcrumb(*ngIf='appleSettings')
+            button.btn.settings-back(
+                *ngIf='previousTab',
+                type='button',
+                [attr.aria-label]='"Back to terminal"|translate',
+                (click)='backToTerminal()'
+            )
+                i.fas.fa-chevron-left(aria-hidden='true')
             span(translate) Settings
             span(aria-hidden='true') /
             strong {{pageTitle(nav.activeId)|translate}}
-        div([ngbNavOutlet]='nav')
+        div(#settingsOutlet, [ngbNavOutlet]='nav')
 
 button.btn.btn-warning.btn-block(
     *ngIf='config.restartRequested',

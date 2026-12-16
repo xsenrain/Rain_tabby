@@ -13,9 +13,15 @@
     .icon(*ngIf='isDownload(transfer)') !{require('../icons/download.svg')}
     .icon(*ngIf='!isDownload(transfer)') !{require('../icons/upload.svg')}
     .main
-        label.no-wrap([ngbTooltip]='transfer.getName()')
-            | {{transfer.getName()}}
-            span.ms-2.text-muted(*ngIf='transfer.getStatus()') ({{transfer.getStatus()}})
+        .transfer-name-row
+            label.no-wrap([ngbTooltip]='transfer.getName()')
+                | {{transfer.getName()}}
+                span.ms-2.text-muted(*ngIf='transfer.getStatus()') ({{transfer.getStatus()}})
+            span.transfer-percent(
+                *ngIf='appleDesign && (transfer.isComplete() || transfer.getSize() > 0)',
+                [class.cancelled]='transfer.isCancelled()',
+                aria-hidden='true'
+            ) {{transfer.isComplete() ? 100 : getProgress(transfer)}}%
         ngb-progressbar(
             [type]='transfer.isComplete() ? "success" : transfer.isCancelled() ? "danger" : "info"',
             [value]='getProgress(transfer)',

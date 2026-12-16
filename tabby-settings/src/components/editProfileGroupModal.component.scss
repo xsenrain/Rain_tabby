@@ -7,10 +7,13 @@
 
     .group-fields {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         align-items: start;
         column-gap: 14px;
 
+        > .mb-3 { grid-column: span 3; min-width: 0; }
+        > .group-icon-cell { grid-column: span 2; }
+        > .group-color-cell { grid-column: span 4; }
         label { margin-bottom: 5px; color: var(--apple-muted); }
     }
 
@@ -39,7 +42,7 @@
     .apple-group-providers {
         background: var(--apple-field);
         border: 1px solid var(--apple-line);
-        border-radius: 10px;
+        border-radius: 14px;
         margin: 10px 0 2px;
     }
 
@@ -63,10 +66,15 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        min-height: 42px;
+        min-height: 49px;
         padding: 6px 12px;
         text-align: start;
         i { color: var(--apple-muted); }
+        .group-provider-icon {
+            width: 17px;
+            margin-inline-end: 9px;
+            color: var(--apple-blue);
+        }
     }
 
     .apple-group-reset {
@@ -76,7 +84,10 @@
 }
 
 @media (max-width: 480px) {
-    .apple-group-body .group-fields { grid-template-columns: 1fr; }
+    .apple-group-body .group-fields {
+        grid-template-columns: 1fr;
+        > .mb-3 { grid-column: 1; }
+    }
 }
 
 :host(.apple-profile-form-modal) {
@@ -94,4 +105,13 @@
 
 ::ng-deep body:has(.apple-profile-form-window.show) > ngb-typeahead-window {
     z-index: 1080;
+}
+
+.custom-group-color {
+    font-size: 12px;
+    margin-top: 6px;
+    color: var(--apple-muted);
+
+    summary { cursor: pointer; }
+    .input-group { margin-top: 6px; }
 }

@@ -1,68 +1,108 @@
-.container.mt-3.mb-3
-    .mb-3
+ng-container(*ngIf='appleDesign; else classicWelcome')
+    svg.apple-hero-waves(viewBox='0 0 1040 510', aria-hidden='true')
+        path(*ngFor='let wave of waves; let i = index', [attr.d]='wave', [attr.opacity]='0.12 + i * 0.002')
+
+    .apple-welcome-content
         .tabby-logo
         h1.tabby-title RainTabby
+        p.apple-welcome-intro(translate) Choose your language and appearance. You can change them later in Settings.
 
-    .text-center.text-muted.mb-4(translate) Thank you for downloading Tabby!
+        .apple-welcome-options
+            .apple-welcome-row
+                label.mb-0(for='apple-welcome-language', translate) Language
+                select#apple-welcome-language.form-control([(ngModel)]='config.store.language', (ngModelChange)='config.save()')
+                    option([ngValue]='null', translate) Automatic
+                    option(*ngFor='let lang of allLanguages', [value]='lang.code') {{lang.name}}
+            .apple-welcome-row
+                div
+                    strong(translate) Global shortcut
+                    small
+                        ng-container(*ngIf='globalShortcut') {{globalShortcut}} ·
+                        span(translate) Toggles the Tabby window visibility
+                toggle([(ngModel)]='enableGlobalHotkey')
 
-    .form-line
-        .header
-            .title(translate) Language
-        select.form-control([(ngModel)]='config.store.language', (ngModelChange)='config.save()')
-            option([ngValue]='null', translate) Automatic
-            option(
-                [value]='lang.code',
-                *ngFor='let lang of allLanguages'
-            ) {{lang.name}}
+        .apple-welcome-appearance
+            strong.d-block(translate) Interface appearance
+            .apple-welcome-modes
+                button.apple-welcome-mode(
+                    *ngFor='let option of modeOptions',
+                    type='button',
+                    [attr.data-mode]='option.value',
+                    [attr.aria-pressed]='config.store.appearance.interfaceMode === option.value',
+                    (click)='chooseMode(option.value)'
+                )
+                    .apple-welcome-sample(aria-hidden='true')
+                        span
+                    span {{option.label | translate}}
 
-    .form-line
-        .header
-            .title(translate) Switch color scheme
+        button.apple-welcome-start.btn.btn-primary(type='button', (click)='closeAndDisable()', translate) Get started
 
-        .btn-group(role='group')
-            input.btn-check(
-                type='radio',
-                name='colorSchemeMode',
-                [(ngModel)]='config.store.appearance.colorSchemeMode',
-                (ngModelChange)='config.save()',
-                id='colorSchemeModeAuto',
-                [value]='"auto"'
-            )
-            label.btn.btn-secondary(
-                for='colorSchemeModeAuto'
-            )
-                span(translate) From system
-            input.btn-check(
-                type='radio',
-                name='colorSchemeMode',
-                [(ngModel)]='config.store.appearance.colorSchemeMode',
-                (ngModelChange)='config.save()',
-                id='colorSchemeModeDark',
-                [value]='"dark"'
-            )
-            label.btn.btn-secondary(
-                for='colorSchemeModeDark'
-            )
-                span(translate) Always dark
-            input.btn-check(
-                type='radio',
-                name='colorSchemeMode',
-                [(ngModel)]='config.store.appearance.colorSchemeMode',
-                (ngModelChange)='config.save()',
-                id='colorSchemeModeLight',
-                [value]='"light"'
-            )
-            label.btn.btn-secondary(
-                for='colorSchemeModeLight'
-            )
-                span(translate) Always light
+ng-template(#classicWelcome)
+    .container.mt-3.mb-3
+        .mb-3
+            .tabby-logo
+            h1.tabby-title RainTabby
 
-    .form-line
-        .header
-            .title(translate) Enable global hotkey (Ctrl-Space)
-            .description(translate) Toggles the Tabby window visibility
-        toggle([(ngModel)]='enableGlobalHotkey')
+        .text-center.text-muted.mb-4(translate) Thank you for downloading Tabby!
+
+        .form-line
+            .header
+                .title(translate) Language
+            select.form-control([(ngModel)]='config.store.language', (ngModelChange)='config.save()')
+                option([ngValue]='null', translate) Automatic
+                option(
+                    [value]='lang.code',
+                    *ngFor='let lang of allLanguages'
+                ) {{lang.name}}
+
+        .form-line
+            .header
+                .title(translate) Switch color scheme
+
+            .btn-group(role='group')
+                input.btn-check(
+                    type='radio',
+                    name='colorSchemeMode',
+                    [(ngModel)]='config.store.appearance.colorSchemeMode',
+                    (ngModelChange)='config.save()',
+                    id='colorSchemeModeAuto',
+                    [value]='"auto"'
+                )
+                label.btn.btn-secondary(
+                    for='colorSchemeModeAuto'
+                )
+                    span(translate) From system
+                input.btn-check(
+                    type='radio',
+                    name='colorSchemeMode',
+                    [(ngModel)]='config.store.appearance.colorSchemeMode',
+                    (ngModelChange)='config.save()',
+                    id='colorSchemeModeDark',
+                    [value]='"dark"'
+                )
+                label.btn.btn-secondary(
+                    for='colorSchemeModeDark'
+                )
+                    span(translate) Always dark
+                input.btn-check(
+                    type='radio',
+                    name='colorSchemeMode',
+                    [(ngModel)]='config.store.appearance.colorSchemeMode',
+                    (ngModelChange)='config.save()',
+                    id='colorSchemeModeLight',
+                    [value]='"light"'
+                )
+                label.btn.btn-secondary(
+                    for='colorSchemeModeLight'
+                )
+                    span(translate) Always light
+
+        .form-line
+            .header
+                .title(translate) Enable global hotkey (Ctrl-Space)
+                .description(translate) Toggles the Tabby window visibility
+            toggle([(ngModel)]='enableGlobalHotkey')
 
 
-    .text-center.mt-5
-        button.btn.btn-primary((click)='closeAndDisable()', translate) Close and never show again
+        .text-center.mt-5
+            button.btn.btn-primary((click)='closeAndDisable()', translate) Close and never show again

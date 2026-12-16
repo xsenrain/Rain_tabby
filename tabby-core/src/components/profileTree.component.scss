@@ -104,3 +104,7 @@ profile-icon { width: 16px; flex: none; }
     right: -4px;
     cursor: col-resize;
 }
+
+.apple-tree-create-toggle::after {
+    display: none;
+}

@@ -1,14 +1,41 @@
-h3.mb-3.apple-preference-title(translate) Shell
+h3.mb-3.apple-preference-title {{(appleDesign ? "Local shell" : "Shell")|translate}}
 
-.form-line.apple-preference-single(*ngIf='isConPTYAvailable')
-    .header
-        .title(translate) Use bundled ConPTY
-        .description(translate) Uses the newer ConPTY from Windows Terminal
+ng-container(*ngIf='!appleDesign', [ngTemplateOutlet]='conPTY')
 
-    toggle(
-        [(ngModel)]='config.store.terminal.useConPTY',
-        (ngModelChange)='config.save()'
+.apple-preference-group(*ngIf='appleDesign', data-preference-group='local-shell')
+    h3(translate) Local terminal
+    .form-line
+        .header
+            .title(translate) Auto-open a terminal on app start
+        toggle([(ngModel)]='config.store.terminal.autoOpen', (ngModelChange)='config.save()')
+    ng-container(*ngTemplateOutlet='conPTY')
+    .form-line
+        .header
+            .title(translate) Refresh environment variables from registry
+            .description(translate) Reload PATH and other variables from the Windows registry for each new session
+        toggle([(ngModel)]='config.store.terminal.windowsRefreshEnvironment', (ngModelChange)='config.save()')
+
+.apple-preference-group.shell-catalog(*ngIf='appleDesign && builtinShells.length', data-preference-group='shell-catalog')
+    h3(translate) Detected shells
+    button.shell-catalog-item(
+        *ngFor='let profile of builtinShells',
+        type='button',
+        (click)='openShell(profile)'
     )
+        profile-icon([icon]='profile.icon || "fas fa-terminal"')
+        span {{profile.name}}
+        i.fas.fa-chevron-right(aria-hidden='true')
+
+ng-template(#conPTY)
+    .form-line(*ngIf='isConPTYAvailable')
+        .header
+            .title(translate) Use bundled ConPTY
+            .description(translate) Uses the newer ConPTY from Windows Terminal
+
+        toggle(
+            [(ngModel)]='config.store.terminal.useConPTY',
+            (ngModelChange)='config.save()'
+        )
 
 .alert.alert-info.apple-preference-note.d-flex.align-items-center(*ngIf='config.store.terminal.useConPTY && isConPTYAvailable && !isBundledConPTYAvailable')
     .me-auto(translate) Windows 10 2004 (build 19041) or above is required for the bundled ConPTY

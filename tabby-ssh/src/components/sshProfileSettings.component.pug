@@ -2,34 +2,37 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
     li(ngbNavItem)
         a(ngbNavLink, translate) General
         ng-template(ngbNavContent)
-            .d-flex.w-100.mt-3
-                .mb-3.me-2(
-                    ngbDropdown
-                )
+            .d-flex.w-100.mt-3.ssh-address-fields
+                .mb-3.me-2.ssh-connection-mode(ngbDropdown, [container]='appleDesign ? "body" : null', [dropdownClass]='appleDesign ? "apple-connection-mode-menu" : ""')
                     label(translate) Connection
                     button.btn.btn-secondary.d-block(ngbDropdownToggle) {{getConnectionDropdownTitle()|translate}}
                     div(ngbDropdownMenu)
                         button.dropdown-item(
+                            [class.active]='connectionMode === "direct"',
                             (click)='connectionMode = "direct"',
                             translate
                         ) Direct
                         button.dropdown-item(
                             *ngIf='hostApp.platform !== Platform.Web',
+                            [class.active]='connectionMode === "proxyCommand"',
                             (click)='connectionMode = "proxyCommand"',
                         )
                             div(translate) Proxy command
                             .text-muted(translate) Command's stdin/stdout is used instead of a network connection
                         button.dropdown-item(
+                            [class.active]='connectionMode === "jumpHost"',
                             (click)='connectionMode = "jumpHost"',
                         )
                             div(translate) Jump host
                             .text-muted(translate) Connect to a different host first and use it as a proxy
                         button.dropdown-item(
+                            [class.active]='connectionMode === "socksProxy"',
                             (click)='connectionMode = "socksProxy"',
                         )
                             div(translate) SOCKS proxy
                             .text-muted(translate) Connect through a proxy server
                         button.dropdown-item(
+                            [class.active]='connectionMode === "httpProxy"',
                             (click)='connectionMode = "httpProxy"',
                         )
                             div(translate) HTTP proxy
@@ -49,7 +52,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                         [(ngModel)]='profile.options.host',
                     )
 
-                .mb-3(*ngIf='connectionMode !== "proxyCommand"')
+                .mb-3.profile-port-field(*ngIf='connectionMode !== "proxyCommand"')
                     label(translate) Port
                     input.form-control(
                         type='number',
@@ -107,7 +110,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
             .mb-3
                 label(translate) Authentication method
 
-                .btn-group.mt-1.w-100
+                .btn-group.mt-1.w-100.ssh-auth-method
                     input.btn-check(
                         type='radio',
                         name='auth',
@@ -181,7 +184,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                     i.fas.fa-trash-alt
                     span(translate) Forget
 
-            .mb-3(*ngIf='!profile.options.auth || profile.options.auth === "publicKey"')
+            .mb-3.apple-profile-card.ssh-private-keys(*ngIf='!profile.options.auth || profile.options.auth === "publicKey"')
                 label(translate) Private keys
                 .list-group.mb-2
                     .list-group-item.d-flex.align-items-center.p-1.ps-3(*ngFor='let path of profile.options.privateKeys')
@@ -192,6 +195,8 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                 button.btn.btn-secondary((click)='addPrivateKey()')
                     i.fas.fa-folder-open
                     span(translate) Add a private key
+
+            checkbox(*ngIf='appleDesign', [text]='"Disable dynamic tab title"|translate', [(ngModel)]='profile.disableDynamicTitle')
 
     li(ngbNavItem)
         a(ngbNavLink, translate) Ports

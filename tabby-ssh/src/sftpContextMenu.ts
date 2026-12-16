@@ -1,9 +1,10 @@
 import { Inject, Injectable, Optional } from '@angular/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
-import { Command, CommandContext, CommandLocation, CommandProvider, PlatformService, TranslateService, HostAppService, Platform } from 'tabby-core'
+import { Command, CommandContext, CommandLocation, CommandProvider, ConfigService, PlatformService, TranslateService, HostAppService, Platform } from 'tabby-core'
 import { SFTPSession, SFTPFile } from './session/sftp'
 import { SFTPContextMenuItemProvider } from './api'
 import { SFTPDeleteModalComponent } from './components/sftpDeleteModal.component'
+import { SFTPConfirmDeleteModalComponent } from './components/sftpConfirmDeleteModal.component'
 
 
 /** @hidden */
@@ -14,6 +15,7 @@ export class CommonSFTPContextMenu extends CommandProvider {
         private ngbModal: NgbModal,
         private translate: TranslateService,
         private hostApp: HostAppService,
+        private config: ConfigService,
         @Optional() @Inject(SFTPContextMenuItemProvider) private legacyProviders: SFTPContextMenuItemProvider[]|null,
     ) {
         super()
@@ -69,16 +71,7 @@ export class CommonSFTPContextMenu extends CommandProvider {
             label: this.translate.instant('Delete'),
             locations: [CommandLocation.SFTPItemMenu],
             run: async () => {
-                if ((await this.platform.showMessageBox({
-                    type: 'warning',
-                    message: this.translate.instant('Delete {fullPath}?', item),
-                    defaultId: 0,
-                    cancelId: 1,
-                    buttons: [
-                        this.translate.instant('Delete'),
-                        this.translate.instant('Cancel'),
-                    ],
-                })).response === 0) {
+                if (await this.confirmDelete(item)) {
                     await this.deleteItem(item, panel.sftp)
                     panel.navigate(panel.path)
                 }
@@ -98,6 +91,30 @@ export class CommonSFTPContextMenu extends CommandProvider {
         }
 
         return commands
+    }
+
+    private async confirmDelete (item: SFTPFile): Promise<boolean> {
+        if (this.config.store.appearance.theme === 'Apple Design') {
+            const modal = this.ngbModal.open(SFTPConfirmDeleteModalComponent, {
+                centered: true,
+                scrollable: true,
+                windowClass: 'apple-sftp-action-window',
+                ariaLabelledBy: 'apple-sftp-delete-title',
+            })
+            modal.componentInstance.itemName = item.name
+            modal.componentInstance.fullPath = item.fullPath
+            return await modal.result.catch(() => false) === true
+        }
+        return (await this.platform.showMessageBox({
+            type: 'warning',
+            message: this.translate.instant('Delete {fullPath}?', item),
+            defaultId: 0,
+            cancelId: 1,
+            buttons: [
+                this.translate.instant('Delete'),
+                this.translate.instant('Cancel'),
+            ],
+        })).response === 0
     }
 
     async deleteItem (item: SFTPFile, session: SFTPSession): Promise<void> {

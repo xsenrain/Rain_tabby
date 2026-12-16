@@ -43,6 +43,10 @@ export class ProfilesSettingsTabComponent extends BaseComponent {
         this.profileProviders.sort((a, b) => a.name.localeCompare(b.name))
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     async ngOnInit (): Promise<void> {
         await this.refreshProfileGroups()
         await this.refreshProfiles()

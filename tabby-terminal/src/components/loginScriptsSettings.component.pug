@@ -1,14 +1,16 @@
 div
     //TODO ([sortablejs]='scripts')
-    .input-group.flex-grow-1(*ngFor='let script of scripts')
+    .input-group.flex-grow-1.login-script-step(*ngFor='let script of scripts; let index = index', [attr.data-step]='index + 1')
         input.form-control(
             type='text',
             [placeholder]='"Expect"|translate',
+            [attr.aria-label]='"Expect"|translate',
             [(ngModel)]='script.expect'
         )
         input.form-control(
             type='text',
             [placeholder]='"Send"|translate',
+            [attr.aria-label]='"Send"|translate',
             [(ngModel)]='script.send'
         )
         .input-group-text.p-0.border-0

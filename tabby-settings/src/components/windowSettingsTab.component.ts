@@ -25,6 +25,7 @@ export class WindowSettingsTabComponent extends BaseComponent {
     screens: Screen[]
     Platform = Platform
     isFluentVibrancySupported = false
+    dockingDetails = false
     readonly interfaceModes = [
         { value: 'auto', label: 'From system' },
         { value: 'light', label: 'Always light' },
@@ -54,6 +55,17 @@ export class WindowSettingsTabComponent extends BaseComponent {
         }
 
         this.isFluentVibrancySupported = isWindowsBuild(WIN_BUILD_FLUENT_BG_SUPPORTED)
+    }
+
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    setDockingDetails (show: boolean, event: MouseEvent): void {
+        this.dockingDetails = show
+        if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.closest('.tab-content')?.scrollTo({ top: 0 })
+        }
     }
 
     @debounce(500)

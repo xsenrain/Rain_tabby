@@ -1,0 +1,105 @@
+
+.settings-config-apple {
+    min-width: 0;
+    padding-bottom: 20px;
+    font-size: 13px;
+
+    .settings-config-title {
+        margin-block: 0 16px;
+        font-size: 26px;
+        font-weight: 670;
+    }
+
+    .settings-config-tools,
+    .settings-config-footer,
+    .settings-config-tool-buttons {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .settings-config-tools,
+    .settings-config-footer {
+        justify-content: space-between;
+    }
+
+    .settings-config-tools {
+        margin-bottom: 13px;
+        > code { color: var(--apple-muted); font-size: 12px; }
+    }
+
+    .btn {
+        padding: 6px 12px;
+        min-height: 32px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .settings-config-editor {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        height: clamp(230px, 50vh, 400px);
+        overflow: hidden;
+        background: var(--apple-field);
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+
+        &:focus-within {
+            outline: 2px solid var(--apple-blue);
+            outline-offset: 1px;
+        }
+    }
+
+    .settings-config-gutter,
+    textarea.form-control {
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        padding: 15px 13px;
+        margin: 0;
+        font: 13px / 24px var(--bs-font-monospace);
+        tab-size: 2;
+        white-space: pre;
+    }
+
+    .settings-config-gutter {
+        min-width: 42px;
+        overflow: hidden;
+        text-align: right;
+        color: var(--apple-muted);
+        user-select: none;
+    }
+
+    .settings-config-editor textarea.form-control {
+        resize: none;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .settings-config-footer { margin-block: 13px 0; }
+    .settings-config-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--apple-muted);
+        line-height: 1.35;
+    }
+
+    .settings-config-valid > i { color: #247b57; }
+    .settings-config-invalid { color: #b92b3b; }
+
+    .settings-config-defaults {
+        margin-top: 20px;
+        > h4 { margin-bottom: 8px; font-size: 14px; }
+        > textarea { min-height: 180px; }
+    }
+}
+
+:host-context(body:not(.light-theme)) .settings-config-apple {
+    .settings-config-editor { background: color-mix(in srgb, var(--apple-field) 81%, black); }
+    .settings-config-invalid { color: #ff8590; }
+    .settings-config-valid > i { color: #5ccea1; }
+}

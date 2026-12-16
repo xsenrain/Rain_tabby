@@ -1,0 +1,41 @@
+.sftp-action-header,
+.sftp-action-footer {
+    padding: 15px 21px;
+    border-color: var(--apple-line);
+}
+
+.sftp-action-body {
+    padding: 18px 21px;
+}
+
+.sftp-target-path {
+    color: var(--apple-muted);
+    font-family: var(--bs-font-monospace);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    margin: 0 0 10px;
+}
+
+.sftp-delete-summary {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+
+    .sftp-delete-icon {
+        display: grid;
+        place-items: center;
+        height: 42px;
+        border-radius: 10px;
+        color: #fff;
+        background: #b9423d;
+    }
+
+    .sftp-target-path { margin: 6px 0 0; }
+    .sftp-delete-warning { display: block; margin-top: 3px; color: var(--apple-muted); }
+}
+
+::ng-deep .apple-sftp-action-window .modal-dialog {
+    --bs-modal-width: min(420px, 95vw);
+    .modal-content { background: var(--theme-bg); }
+}

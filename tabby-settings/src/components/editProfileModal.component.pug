@@ -11,8 +11,12 @@
     button.btn-close(*ngIf='appleDesign', type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
 
 .modal-body([class.apple-edit-body]='appleDesign')
-    .row
+    .row([class.apple-provider-grid]='appleDesign && !!profileProvider.settingsComponent')
         .col-12.col-lg-4.edit-profile-meta
+            .apple-provider-identity(*ngIf='appleDesign && defaultsMode === "disabled"')
+                .apple-provider-badge([attr.data-provider]='profileProvider.id')
+                    profile-icon([icon]='providerIcon')
+                strong {{profileProvider.name | translate}}
             .mb-3(*ngIf='defaultsMode === "disabled"')
                 label(for='edit-profile-name', translate) Name
                 input#edit-profile-name.form-control(
@@ -108,7 +112,7 @@
                         [resultFormatter]='colorsFormatter'
                     )
 
-            .form-line
+            .form-line(*ngIf='!appleDesign || profileProvider.id !== "ssh"')
                 .header
                     .title(translate) Disable dynamic tab title
                     .description(translate) Connection name will be used instead

@@ -1,3 +1,5 @@
 terminal-toolbar(*ngIf='appleDesignToolbar', [tab]='this')
     i.fas.fa-terminal.me-2(aria-hidden='true')
-    strong.me-auto {{customTitle || title || profile.name}}
+    .terminal-peer.me-auto
+        strong {{customTitle || title || profile.name}}
+        span(*ngIf='profile.options.cwd', [title]='profile.options.cwd') {{profile.options.cwd}}

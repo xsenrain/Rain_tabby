@@ -27,7 +27,7 @@ export class MultiHotkeyInputComponent {
 
     editItem (index: number, event?: MouseEvent): void {
         if (event && event.button !== 0) { return } // Ignore non-left clicks
-        this.ngbModal.open(HotkeyInputModalComponent).result.then((newStrokes: string[]) => {
+        this.ngbModal.open(HotkeyInputModalComponent, this.appleDesign ? { centered: true } : {}).result.then((newStrokes: string[]) => {
             if (this.hotkeys[index]) {
                 this.hotkeys[index].strokes = newStrokes
                 this.storeUpdatedHotkeys()
@@ -36,7 +36,7 @@ export class MultiHotkeyInputComponent {
     }
 
     addItem (): void {
-        this.ngbModal.open(HotkeyInputModalComponent).result.then((value: string[]) => {
+        this.ngbModal.open(HotkeyInputModalComponent, this.appleDesign ? { centered: true } : {}).result.then((value: string[]) => {
             this.hotkeys = [...this.hotkeys, { strokes: value, isDuplicate: false }]
             this.storeUpdatedHotkeys()
         }, () => undefined)

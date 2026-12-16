@@ -1,74 +1,111 @@
-h3.mb-3(translate) Color schemes
+h3.apple-preference-title.mb-3(translate) Color schemes
 
-.form-line.mb-4
-    .header
-        .title(translate) Switch color scheme
-
-    .btn-group(role='group')
-        input.btn-check(
-            type='radio',
-            name='colorSchemeMode',
-            [(ngModel)]='config.store.appearance.colorSchemeMode',
-            (ngModelChange)='config.save()',
-            id='colorSchemeModeAuto',
-            [value]='"auto"'
+color-scheme-settings-for-mode(
+    *ngIf='appleDesign; else classicPalette',
+    [configKey]='applePaletteMode === "dark" ? "colorScheme" : "lightColorScheme"'
+)
+    .apple-palette-extra(palette-controls)
+        .apple-palette-segments(role='group', [attr.aria-label]='"Color schemes"|translate')
+            button.btn(
+                type='button',
+                data-palette-mode='dark',
+                [attr.aria-pressed]='applePaletteMode === "dark"',
+                (click)='applePaletteMode = "dark"',
+                translate
+            ) Dark
+            button.btn(
+                type='button',
+                data-palette-mode='light',
+                [attr.aria-pressed]='applePaletteMode === "light"',
+                (click)='applePaletteMode = "light"',
+                translate
+            ) Light
+        button.btn.apple-palette-advanced-toggle(
+            type='button',
+            [attr.aria-label]='"Advanced"|translate',
+            [attr.aria-expanded]='advancedOpen',
+            [ngbTooltip]='"Advanced"|translate',
+            (click)='advancedOpen = !advancedOpen'
         )
-        label.btn.btn-secondary(
-            for='colorSchemeModeAuto'
-        )
-            span(translate) From system
-        input.btn-check(
-            type='radio',
-            name='colorSchemeMode',
-            [(ngModel)]='config.store.appearance.colorSchemeMode',
-            (ngModelChange)='config.save()',
-            id='colorSchemeModeDark',
-            [value]='"dark"'
-        )
-        label.btn.btn-secondary(
-            for='colorSchemeModeDark'
-        )
-            span(translate) Always dark
-        input.btn-check(
-            type='radio',
-            name='colorSchemeMode',
-            [(ngModel)]='config.store.appearance.colorSchemeMode',
-            (ngModelChange)='config.save()',
-            id='colorSchemeModeLight',
-            [value]='"light"'
-        )
-        label.btn.btn-secondary(
-            for='colorSchemeModeLight'
-        )
-            span(translate) Always light
+            i.fas.fa-sliders-h(aria-hidden='true')
 
-.form-line.mb-4
-    .header
-        .title(translate) Generate 256-color palette
-        .description(translate) Generate extended 256-color palette from your base 16 colors
-    toggle(
-        [(ngModel)]='config.store.terminal.paletteGenerate',
-        (ngModelChange)='config.save()'
-    )
+    div(palette-advanced)
+        .apple-palette-advanced(*ngIf='advancedOpen', role='region', [attr.aria-label]='"Advanced"|translate')
+            ng-container(*ngTemplateOutlet='paletteOptions')
 
-.form-line.mb-4
-    .header
-        .title(translate) Harmonious palette
-        .description(translate) Whether to invert generated light theme colors. This helps give the 256-color palette more semantic meaning.
-    toggle(
-        [(ngModel)]='config.store.terminal.paletteHarmonious',
-        (ngModelChange)='config.save()'
-    )
+ng-template(#classicPalette)
+    ng-container(*ngTemplateOutlet='paletteOptions')
 
-ul.nav-tabs(ngbNav, #nav='ngbNav', [activeId]='defaultTab')
-    li(ngbNavItem='dark')
-        a(ngbNavLink, translate) Dark mode
-        ng-template(ngbNavContent)
-            color-scheme-settings-for-mode(configKey='colorScheme')
+    ul.nav-tabs(ngbNav, #nav='ngbNav', [activeId]='defaultTab')
+        li(ngbNavItem='dark')
+            a(ngbNavLink, translate) Dark mode
+            ng-template(ngbNavContent)
+                color-scheme-settings-for-mode(configKey='colorScheme')
 
-    li(ngbNavItem='light')
-        a(ngbNavLink, translate) Light mode
-        ng-template(ngbNavContent)
-            color-scheme-settings-for-mode(configKey='lightColorScheme')
+        li(ngbNavItem='light')
+            a(ngbNavLink, translate) Light mode
+            ng-template(ngbNavContent)
+                color-scheme-settings-for-mode(configKey='lightColorScheme')
 
-div([ngbNavOutlet]='nav')
+    div([ngbNavOutlet]='nav')
+
+ng-template(#paletteOptions)
+    .form-line.mb-4
+        .header
+            .title(translate) Switch color scheme
+
+        .btn-group(role='group')
+            input.btn-check(
+                type='radio',
+                name='colorSchemeMode',
+                [(ngModel)]='config.store.appearance.colorSchemeMode',
+                (ngModelChange)='config.save()',
+                id='colorSchemeModeAuto',
+                [value]='"auto"'
+            )
+            label.btn.btn-secondary(
+                for='colorSchemeModeAuto'
+            )
+                span(translate) From system
+            input.btn-check(
+                type='radio',
+                name='colorSchemeMode',
+                [(ngModel)]='config.store.appearance.colorSchemeMode',
+                (ngModelChange)='config.save()',
+                id='colorSchemeModeDark',
+                [value]='"dark"'
+            )
+            label.btn.btn-secondary(
+                for='colorSchemeModeDark'
+            )
+                span(translate) Always dark
+            input.btn-check(
+                type='radio',
+                name='colorSchemeMode',
+                [(ngModel)]='config.store.appearance.colorSchemeMode',
+                (ngModelChange)='config.save()',
+                id='colorSchemeModeLight',
+                [value]='"light"'
+            )
+            label.btn.btn-secondary(
+                for='colorSchemeModeLight'
+            )
+                span(translate) Always light
+
+    .form-line.mb-4
+        .header
+            .title(translate) Generate 256-color palette
+            .description(translate) Generate extended 256-color palette from your base 16 colors
+        toggle(
+            [(ngModel)]='config.store.terminal.paletteGenerate',
+            (ngModelChange)='config.save()'
+        )
+
+    .form-line.mb-4
+        .header
+            .title(translate) Harmonious palette
+            .description(translate) Whether to invert generated light theme colors. This helps give the 256-color palette more semantic meaning.
+        toggle(
+            [(ngModel)]='config.store.terminal.paletteHarmonious',
+            (ngModelChange)='config.save()'
+        )

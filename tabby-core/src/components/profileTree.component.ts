@@ -148,9 +148,28 @@ export class ProfileTreeComponent extends BaseComponent {
         }
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    profileHoverAddress (profile: PartialProfile<Profile>): string {
+        return profile.id ? this.entries.get(profile.id)?.address ?? '' : ''
+    }
+
     private async renameProfile (profile: PartialProfile<Profile>): Promise<void> {
-        const modal = this.ngbModal.open(PromptModalComponent)
+        const modal = this.ngbModal.open(PromptModalComponent, this.appleDesign ? {
+            centered: true,
+            windowClass: 'apple-profile-rename-window',
+        } : undefined)
         modal.componentInstance.prompt = this.translate.instant('New profile name')
+        if (this.appleDesign) {
+            modal.componentInstance.appearance = {
+                title: this.translate.instant('Rename profile'),
+                fieldLabel: this.translate.instant('New profile name'),
+                submitLabel: this.translate.instant('OK'),
+                labelHidden: true,
+            }
+        }
         modal.componentInstance.value = profile.name
         const result = await modal.result.catch(() => null)
         const name = result?.value?.trim()

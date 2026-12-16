@@ -42,6 +42,10 @@ export class PluginsSettingsTabComponent {
     ) {
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     ngOnInit () {
         this.availablePlugins$ = this.availablePluginsQuery$
             .asObservable()
@@ -87,6 +91,10 @@ export class PluginsSettingsTabComponent {
 
     searchInstalled (query: string) {
         this.installedPluginsQuery$.next(query)
+    }
+
+    hasAvailableUninstalled (plugins: PluginInfo[]): boolean {
+        return plugins.some(plugin => !this.isAlreadyInstalled(plugin))
     }
 
     isAlreadyInstalled (plugin: PluginInfo): boolean {

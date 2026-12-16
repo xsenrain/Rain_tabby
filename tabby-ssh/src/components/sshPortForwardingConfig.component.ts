@@ -11,6 +11,7 @@ import { ForwardedPortConfig, PortForwardType } from '../api'
 })
 export class SSHPortForwardingConfigComponent {
     @Input() model: ForwardedPortConfig[]
+    @Input() inModal = false
     @Output() forwardAdded = new EventEmitter<ForwardedPortConfig>()
     @Output() forwardRemoved = new EventEmitter<ForwardedPortConfig>()
     newForward: ForwardedPortConfig

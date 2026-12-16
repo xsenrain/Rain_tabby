@@ -1,4 +1,4 @@
-h3.mb-3.apple-preference-title(translate) Appearance
+h3.mb-3.apple-preference-title {{(config.store.appearance.theme === "Apple Design" ? "Terminal appearance" : "Appearance")|translate}}
 
 .apple-preference-group.apple-appearance-fonts(data-preference-group='font')
     h3(*ngIf='config.store.appearance.theme === "Apple Design"', translate) Font
@@ -54,6 +54,8 @@ h3.mb-3.apple-preference-title(translate) Appearance
                     [(ngModel)]='config.store.terminal.fontWeightBold',
                     (ngModelChange)='config.save()'
                 )
+
+            ng-container(*ngIf='config.store.appearance.theme === "Apple Design"', [ngTemplateOutlet]='fontExtras')
 
         .col-12.col-md-6.apple-appearance-preview
             color-scheme-preview([scheme]='config.store.terminal.colorScheme', [fontPreview]='true')
@@ -155,34 +157,65 @@ h3.mb-3.apple-preference-title(translate) Appearance
                 (ngModelChange)='config.save()'
             )
 
-        .form-line
-            .header
-                .title(translate) Fallback font
-                .description(translate) A second font family used to display characters missing in the main font
-
-            input.form-control(
-                type='text',
-                [ngbTypeahead]='fontAutocomplete',
-                [(ngModel)]='config.store.terminal.fallbackFont',
-                (ngModelChange)='config.save()'
-            )
-
-        .form-line
-            .header
-                .title(translate) Line padding
-                .description(translate) Additional space between lines
-            input.form-control(
-                type='number',
-                [(ngModel)]='config.store.terminal.linePadding',
-                (ngModelChange)='config.save()',
-            )
+        ng-container(*ngIf='config.store.appearance.theme !== "Apple Design"', [ngTemplateOutlet]='fontExtras')
 
     .apple-preference-group.apple-custom-css(data-preference-group='custom-css')
         .form-line
             .header
                 .title(translate) Custom CSS
 
+            button.btn.btn-secondary(
+                *ngIf='appleDesign',
+                #cssEditButton,
+                type='button',
+                (click)='openCssEditor()',
+                translate
+            ) Edit
+
         textarea.form-control.mb-5(
+            *ngIf='!appleDesign',
             [(ngModel)]='config.store.appearance.css',
             (ngModelChange)='saveConfiguration()',
+        )
+
+.apple-css-editor(*ngIf='appleCssEditing')
+    h3(translate) Custom CSS
+    .apple-css-surface
+        pre.apple-css-gutter(#cssGutter, aria-hidden='true') {{cssLineNumbers}}
+        textarea.form-control(
+            #cssDraftInput,
+            [(ngModel)]='cssDraft',
+            [attr.aria-label]='"Custom CSS"|translate',
+            [readonly]='cssSaving',
+            (ngModelChange)='cssSaveFailed = false',
+            (scroll)='cssGutter.scrollTop = cssDraftInput.scrollTop',
+            wrap='off',
+            spellcheck='false'
+        )
+    .alert.alert-danger.mt-3(*ngIf='cssSaveFailed', role='alert', translate) Could not save the custom CSS.
+    .apple-css-actions
+        button.btn.btn-secondary(type='button', [disabled]='cssSaving', (click)='closeCssEditor()', translate) Cancel
+        button.btn.btn-primary(type='button', [disabled]='cssSaving', (click)='saveCssDraft()', translate) Save
+
+ng-template(#fontExtras)
+    .form-line
+        .header
+            .title(translate) Fallback font
+            .description(translate) A second font family used to display characters missing in the main font
+
+        input.form-control(
+            type='text',
+            [ngbTypeahead]='fontAutocomplete',
+            [(ngModel)]='config.store.terminal.fallbackFont',
+            (ngModelChange)='config.save()'
+        )
+
+    .form-line
+        .header
+            .title(translate) Line padding
+            .description(translate) Additional space between lines
+        input.form-control(
+            type='number',
+            [(ngModel)]='config.store.terminal.linePadding',
+            (ngModelChange)='config.save()',
         )

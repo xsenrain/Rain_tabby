@@ -71,6 +71,24 @@
         min-width: 0;
         font-size: 12px;
         color: var(--theme-fg);
+        text-align: center;
     }
     .btn[aria-pressed='true'] { background: var(--apple-raised); }
+}
+
+::ng-deep .apple-port-forwarding-window .modal-dialog {
+    --bs-modal-width: min(560px, 95vw);
+    &:has(.apple-forward-form) { --bs-modal-width: min(482px, 95vw); }
+    .modal-content { background: var(--theme-bg); }
+}
+
+::ng-deep .apple-port-forwarding-window {
+    .apple-forward-header, .apple-forward-body, .apple-forward-footer { padding: 16px 22px; }
+    .apple-forward-header, .apple-forward-footer { border-color: var(--apple-line); }
+    .apple-forward-form > .d-flex {
+        border-top: 1px solid var(--apple-line);
+        margin-top: 1px;
+        padding-top: 14px;
+    }
+    .apple-forward-form .btn { min-width: 74px; }
 }

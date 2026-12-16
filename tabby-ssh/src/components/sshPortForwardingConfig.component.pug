@@ -30,7 +30,7 @@ ng-container(*ngIf='appleDesign; else classicForwards')
             span(translate) Add a port forward
 
     .apple-forward-form(*ngIf='showAppleForm')
-        h6(translate) Add a port forward
+        h6(*ngIf='!inModal', translate) Add a port forward
         .forward-modes
             button.btn(type='button', (click)='newForward.type = PortForwardType.Local', [attr.aria-pressed]='newForward.type === PortForwardType.Local', translate) Local forwarding
             button.btn(type='button', (click)='newForward.type = PortForwardType.Remote', [attr.aria-pressed]='newForward.type === PortForwardType.Remote', translate) Remote forwarding

@@ -8,7 +8,7 @@ import { ConfigService } from '../services/config.service'
     styleUrls: ['./promptModal.component.scss'],
 })
 export class PromptModalComponent {
-    @Input() appearance?: { title: string; account: string; fieldLabel: string; submitLabel: string }
+    @Input() appearance?: { title: string; account?: string; fieldLabel: string; submitLabel: string; labelHidden?: boolean }
 
     @Input() value: string
     @Input() prompt: string|undefined

@@ -5,7 +5,7 @@
     overflow-y: auto;
 }
 
-:host > div {
+:host > div:not(.apple-home-body) {
     flex: none;
     margin: auto;
     width: 300px;

@@ -2,7 +2,7 @@
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
 import * as yaml from 'js-yaml'
 import { debounce } from 'utils-decorators/dist/esm/debounce/debounce'
-import { Component, Inject, Input, HostBinding, Injector } from '@angular/core'
+import { Component, ElementRef, Inject, Input, HostBinding, Injector, ViewChild } from '@angular/core'
 import {
     ConfigService,
     BaseTabComponent,
@@ -32,10 +32,12 @@ const APPLE_NAV_GROUPS = [
     templateUrl: './settingsTab.component.pug',
     styleUrls: [
         './settingsTab.component.scss',
+        './settingsConfigEditor.component.scss',
     ],
 })
 export class SettingsTabComponent extends BaseTabComponent {
     @Input() activeTab: string
+    @ViewChild('settingsOutlet', { read: ElementRef }) settingsOutlet?: ElementRef<HTMLElement>
     Platform = Platform
     configDefaults: any
     configFile: string
@@ -43,6 +45,14 @@ export class SettingsTabComponent extends BaseTabComponent {
     checkingForUpdate = false
     updateAvailable = false
     showConfigDefaults = false
+    applyingAppleConfig = false
+    appleConfigSaveError = false
+    private configEditorCache?: {
+        text: string
+        validity: 'valid'|'syntax'|'structure'
+        lineNumbers: string
+    }
+
     allLanguages = LocaleService.allLanguages
     navigationFilter = ''
     private readonly classicNavigation: SettingsTabProvider[]
@@ -91,6 +101,16 @@ export class SettingsTabComponent extends BaseTabComponent {
         return this.config.store.appearance.theme === 'Apple Design'
     }
 
+    get standaloneSettings (): boolean {
+        return this.app.tabs.includes(this)
+    }
+
+    closeSettings (): void {
+        if (this.standaloneSettings) {
+            this.app.closeTab(this, true)
+        }
+    }
+
     get previousTab (): BaseTabComponent|undefined {
         const parent = this.app.getParentTab(this)
         return this.app.mruTabs.find(tab => tab !== this && tab !== parent && this.app.tabs.includes(tab))
@@ -108,6 +128,13 @@ export class SettingsTabComponent extends BaseTabComponent {
         }
         if (id === 'config-file') {
             return _('Config file')
+        }
+        if (this.appleSettings) {
+            switch (id) {
+                case 'terminal-appearance': return _('Terminal appearance')
+                case 'terminal': return _('Terminal behavior')
+                case 'terminal-shell': return _('Local shell')
+            }
         }
         return this.settingsProviders.find(provider => provider.id === id)?.title ?? id
     }
@@ -142,6 +169,12 @@ export class SettingsTabComponent extends BaseTabComponent {
             .find(id => this.navigationMatch(id))
     }
 
+    onSettingsPageChange (): void {
+        if (this.appleSettings) {
+            requestAnimationFrame(() => this.settingsOutlet?.nativeElement.scrollTo({ top: 0 }))
+        }
+    }
+
     async ngOnInit () {
         this.isShellIntegrationInstalled = await this.platform.isShellIntegrationInstalled()
     }
@@ -168,6 +201,53 @@ export class SettingsTabComponent extends BaseTabComponent {
         this.config.save()
         if (requireRestart) {
             this.config.requestRestart()
+        }
+    }
+
+    get configEditorFileName (): string {
+        const path = this.platform.getConfigPath()
+        return path ? path.split(/[\\/]/).pop() ?? 'config.yaml' : 'config.yaml'
+    }
+
+    get appleConfigValidation (): 'valid'|'syntax'|'structure' {
+        return this.updateConfigEditorCache().validity
+    }
+
+    get configEditorLineNumbers (): string {
+        return this.updateConfigEditorCache().lineNumbers
+    }
+
+    private updateConfigEditorCache () {
+        const text = this.configFile
+        if (this.configEditorCache?.text === text) {
+            return this.configEditorCache
+        }
+        let validity: 'valid'|'syntax'|'structure' = 'syntax'
+        try {
+            const config = yaml.load(text)
+            validity = config && typeof config === 'object' && Object.getPrototypeOf(config) === Object.prototype
+                ? 'valid'
+                : 'structure'
+        } catch {
+            validity = 'syntax'
+        }
+        const count = (text.match(/\n/g)?.length ?? 0) + 1
+        const lineNumbers = Array.from({ length: count }, (_line, i) => i + 1).join('\n')
+        return this.configEditorCache = { text, validity, lineNumbers }
+    }
+
+    async applyAppleConfigFile (): Promise<void> {
+        if (this.applyingAppleConfig || this.appleConfigValidation !== 'valid') {
+            return
+        }
+        this.appleConfigSaveError = false
+        this.applyingAppleConfig = true
+        try {
+            await this.config.writeRaw(this.configFile)
+        } catch {
+            this.appleConfigSaveError = true
+        } finally {
+            this.applyingAppleConfig = false
         }
     }
 

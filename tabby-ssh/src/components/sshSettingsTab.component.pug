@@ -42,12 +42,30 @@ ng-container(*ngIf='config.store.appearance.theme !== "Apple Design"')
             .title(translate) Agent type
             .description(translate) Forces a specific SSH agent connection type.
         select.form-control(
+            *ngIf='config.store.appearance.theme !== "Apple Design"',
             [(ngModel)]='config.store.ssh.agentType',
             (ngModelChange)='config.save()',
         )
             option(value='auto', translate) Automatic
             option(value='pageant') Pageant
             option(value='pipe', translate) Named pipe
+
+        .btn-group.ssh-agent-choices(*ngIf='config.store.appearance.theme === "Apple Design"', role='group', [attr.aria-label]='"Agent type"|translate')
+            input.btn-check(
+                id='sshSettingAgentAuto', type='radio', name='sshAgentMode', value='auto',
+                [(ngModel)]='config.store.ssh.agentType', (ngModelChange)='config.save()'
+            )
+            label.btn.btn-secondary(for='sshSettingAgentAuto', translate) Automatic
+            input.btn-check(
+                id='sshSettingAgentPageant', type='radio', name='sshAgentMode', value='pageant',
+                [(ngModel)]='config.store.ssh.agentType', (ngModelChange)='config.save()'
+            )
+            label.btn.btn-secondary(for='sshSettingAgentPageant') Pageant
+            input.btn-check(
+                id='sshSettingAgentPipe', type='radio', name='sshAgentMode', value='pipe',
+                [(ngModel)]='config.store.ssh.agentType', (ngModelChange)='config.save()'
+            )
+            label.btn.btn-secondary(for='sshSettingAgentPipe', translate) Named pipe
 
     .form-line(*ngIf='config.store.ssh.agentType === "pipe"')
         .header

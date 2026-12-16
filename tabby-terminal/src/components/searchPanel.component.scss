@@ -30,14 +30,14 @@
 :host(.apple-terminal-search) {
     position: absolute;
     inset-inline-end: 14px;
-    width: min(405px, calc(100% - 28px));
+    width: min(371px, calc(100% - 28px));
     max-width: none;
     height: auto;
-    min-height: 42px;
+    min-height: 56px;
     align-items: center;
     gap: 3px;
-    padding: 5px;
-    border-radius: 12px;
+    padding: 7px;
+    border-radius: 14px;
     border: 1px solid var(--apple-line);
     background: var(--apple-panel);
     color: var(--theme-fg);

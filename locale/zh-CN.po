@@ -3316,3 +3316,135 @@ msgstr "套接字错误：{error}"
 
 msgid "Connection closed"
 msgstr "连接已关闭"
+
+msgid "Choose your language and appearance. You can change them later in Settings."
+msgstr "选择语言与外观，稍后可在设置中更改。"
+
+msgid "Get started"
+msgstr "开始使用"
+
+msgid "Global shortcut"
+msgstr "全局快捷键"
+
+msgid "Follow system"
+msgstr "跟随系统"
+
+msgid "Saved items"
+msgstr "已保存的项目"
+
+msgid "Security"
+msgstr "安全性"
+
+msgid "Lock vault"
+msgstr "锁定保险库"
+
+msgid "Unlock vault"
+msgstr "解锁保险库"
+
+msgid "Confirm passphrase"
+msgstr "确认主密码"
+
+msgid "Passphrases do not match"
+msgstr "两次输入的主密码不一致"
+
+msgid "Show credential"
+msgstr "查看凭据"
+
+msgid "Sync service"
+msgstr "同步服务"
+
+msgid "Remote configs"
+msgstr "远端配置"
+
+msgid "Sync content"
+msgstr "同步内容"
+
+msgid "Connection ready"
+msgstr "连接正常"
+
+msgid "No matching items"
+msgstr "未找到匹配项目"
+
+msgid "Credential"
+msgstr "凭据"
+
+msgid "Secret"
+msgstr "秘密值"
+
+msgid "Details"
+msgstr "详细信息"
+
+msgid "No available plugins"
+msgstr "暂无可用插件"
+
+msgid "Terminal appearance"
+msgstr "终端外观"
+
+msgid "Terminal behavior"
+msgstr "终端行为"
+
+msgid "Local shell"
+msgstr "本地 Shell"
+
+msgid "Docking and panes"
+msgstr "停靠与窗格"
+
+msgid "Back to Window settings"
+msgstr "返回窗口设置"
+
+msgid "Mouse, paste and notifications"
+msgstr "鼠标、粘贴与通知"
+
+msgid "More input and notification settings"
+msgstr "更多输入与通知选项"
+
+msgid "Back to Terminal settings"
+msgstr "返回终端设置"
+
+msgid "The remote item will be permanently deleted."
+msgstr "该项目将从远程目录永久删除。"
+
+msgid "Could not open the vault."
+msgstr "无法打开保险库。"
+
+msgid "The vault changed. Reopen it before changing the master passphrase."
+msgstr "保险库已变更。请重新打开后再更改主密码。"
+
+msgid "Could not change the master passphrase."
+msgstr "无法更改主密码。"
+
+msgid "Input and clipboard"
+msgstr "输入与剪贴板"
+
+msgid "Detected shells"
+msgstr "已检测到的 Shell"
+
+msgid "Custom palette"
+msgstr "自定义调色板"
+
+msgid "Interface appearance"
+msgstr "界面外观"
+
+msgid "Hide defaults"
+msgstr "隐藏默认值"
+
+msgid "YAML syntax check passed"
+msgstr "YAML 语法检查通过"
+
+msgid "Configuration must be a YAML mapping"
+msgstr "配置必须是 YAML 映射"
+
+msgid "Could not save the config file."
+msgstr "无法保存配置文件。"
+
+msgid "On supported desktop builds, updates download and install on exit."
+msgstr "在支持的桌面版本中，更新会自动下载并在退出时安装。"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Could not save the custom CSS."
+msgstr "无法保存自定义 CSS。"

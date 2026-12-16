@@ -264,3 +264,199 @@ ngb-modal-window .modal-dialog:has(.management-dialog) {
         }
     }
 }
+
+.management-page-title {
+    margin: 0 0 18px;
+    font-size: 26px;
+    line-height: 1.24;
+    font-weight: 670;
+}
+
+.management-section-label {
+    margin: 22px 0 8px;
+    color: var(--theme-fg);
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 620;
+}
+
+.management-card {
+    @include management-surface;
+    padding: 0 18px;
+}
+
+.management-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding-block: 10px;
+    flex-wrap: wrap;
+
+    > .btn { margin-inline-start: auto; white-space: nowrap; }
+}
+
+.management-summary-copy, .management-row-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+    overflow-wrap: anywhere;
+
+    strong, label { font-size: 14px; font-weight: 600; }
+    small { color: var(--apple-muted); line-height: 1.35; }
+}
+
+.management-summary-copy {
+    flex: 1 1 160px;
+    strong { font-size: 18px; }
+}
+
+.management-emblem {
+    @include management-icon(var(--apple-blue), 38px);
+}
+
+.management-emblem-vault {
+    color: #fff;
+    background: #2a9e64;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+}
+
+.management-small-emblem { width: 30px; height: 30px; border-radius: 8px; }
+
+.management-control-row {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 7px 0;
+    color: var(--theme-fg);
+    + .management-control-row, & + .management-empty-row, .management-empty-row + & {
+        border-top: 1px solid var(--apple-line);
+    }
+}
+
+.management-field-control {
+    margin-inline-start: auto;
+    width: min(100%, 310px);
+}
+
+.management-command, .management-row-button {
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    text-align: start;
+
+    &:hover { color: var(--apple-blue); }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+}
+
+.management-command {
+    justify-content: space-between;
+}
+
+.management-primary-action { color: var(--apple-blue); }
+.management-destructive, .management-destructive.btn { color: #d84b54; }
+body:not(.light-theme) .management-destructive { color: #ff7b83; }
+
+.management-row-button {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 7px 1px;
+    align-items: center;
+    gap: 12px;
+    overflow-wrap: anywhere;
+    font-weight: 550;
+    i { color: var(--apple-blue); flex: none; }
+    span { min-width: 0; }
+}
+
+.management-empty-row {
+    padding: 14px 0;
+    color: var(--apple-muted);
+}
+
+.apple-vault {
+    .management-vault-filter {
+        position: relative;
+        display: block;
+        margin-bottom: 8px;
+        input { padding-inline-start: 32px; }
+        i { position: absolute; top: 10px; inset-inline-start: 12px; color: var(--apple-muted); pointer-events: none; }
+    }
+    .management-secret-options {
+        flex: none;
+        .btn { color: var(--apple-muted); text-decoration: none; }
+        .btn::after { display: none; }
+    }
+    .management-security toggle { margin-inline-start: auto; }
+}
+
+.apple-sync {
+    .management-control-row {
+        flex-wrap: wrap;
+        > toggle, > .text-success { margin-inline-start: auto; }
+    }
+    .management-subtle-link {
+        align-self: start;
+        color: var(--apple-blue);
+        font-size: 12px;
+        padding: 0;
+        text-decoration: none;
+    }
+    .management-remote-row {
+        > .management-row-copy { flex: 1 1 100px; min-height: 30px; }
+        > .management-remote-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    }
+    input { min-width: 0; }
+}
+
+.management-plugin-page {
+    .management-plugin-header-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        > .accordion-button { flex: 1 1 auto; min-width: 0; }
+        > .management-plugin-switch { flex: none; }
+    }
+    .accordion-item:first-child .accordion-button, .accordion-item:last-child .accordion-button { border-radius: 0; }
+}
+
+ngb-modal-window .modal-dialog:has(.management-dialog) {
+    .modal-header { min-height: 57px; }
+    .modal-header > h3 { font-size: 18px; overflow-wrap: anywhere; }
+    .modal-header .btn-close { min-width: 0; }
+    .management-field {
+        display: grid;
+        gap: 6px;
+        margin-block: 0 12px;
+        > span { color: var(--apple-muted); font-size: 13px; }
+        .input-group { min-width: 0; }
+    }
+    .management-field:last-child { margin-bottom: 0; }
+    .management-readonly-row {
+        display: block;
+        padding: 8px 10px;
+        background: var(--apple-field);
+        border: 1px solid var(--apple-line);
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+        font-weight: 500;
+    }
+    .management-safe {
+        .management-safe-classic { display: none; }
+        .management-safe-summary { display: flex !important; align-items: center; gap: 12px; }
+        .management-safe-details { display: block !important; margin-top: 16px; }
+        .management-dialog-error { margin: 8px 0 0; }
+    }
+    .management-passphrase {
+        input.form-control { min-height: 35px; }
+        > small { margin-top: 4px; }
+    }
+}

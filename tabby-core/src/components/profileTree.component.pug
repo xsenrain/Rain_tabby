@@ -2,7 +2,23 @@
     .tree-heading.d-flex.align-items-center
         i.fas.fa-folder-open.me-2.text-muted
         strong.me-auto(translate) Profiles
-        button.tool(*ngIf='editor', (click)='showCreationMenu($event)', [title]='"New profile" | translate')
+        div(*ngIf='editor && appleDesign', ngbDropdown, container='body', placement='bottom-start')
+            button.tool.apple-tree-create-toggle(
+                type='button',
+                id='apple-profile-create',
+                ngbDropdownToggle,
+                [title]='"New profile" | translate',
+                [attr.aria-label]='"New profile" | translate'
+            )
+                i.fas.fa-plus(aria-hidden='true')
+            .apple-tree-create-menu(ngbDropdownMenu, aria-labelledby='apple-profile-create')
+                button(ngbDropdownItem, type='button', (click)='editor?.newProfile(undefined, "")')
+                    i.fas.fa-desktop(aria-hidden='true')
+                    span(translate) New profile
+                button(ngbDropdownItem, type='button', (click)='editor?.newProfileGroup("")')
+                    i.far.fa-folder(aria-hidden='true')
+                    span(translate) New profile group
+        button.tool(*ngIf='editor && !appleDesign', (click)='showCreationMenu($event)', [title]='"New profile" | translate')
             i.fas.fa-plus
         button.tool([disabled]='filter.trim().length > 0', (click)='setCollapsed(false)', [title]='"Expand all" | translate')
             i.fas.fa-angle-double-down
@@ -36,12 +52,21 @@
                     *ngFor='let profile of group.profiles; let i = index',
                     [style.paddingLeft.px]='depth * 16 + 24',
                     [class.selected]='group.id === "search" && selectedIndex === i',
-                    [title]='details.get(profile.id) || profile.name',
+                    [attr.title]='appleDesign && group.id === "search" ? null : (details.get(profile.id) || profile.name)',
+                    [ngbTooltip]='appleDesign && group.id === "search" ? profileHover : null',
+                    tooltipClass='apple-profile-tooltip',
+                    container='body',
+                    placement='right left',
+                    [openDelay]='350',
                     (dblclick)='launchProfile(profile)',
                     (contextmenu)='profileContextMenu(profile, $event)'
                 )
                     profile-icon([icon]='profile.icon', [color]='profile.color')
                     span.text-truncate {{profile.name}}
+                    ng-template(#profileHover)
+                        strong {{profile.name}}
+                        small(*ngIf='profileHoverAddress(profile) as address') {{address}}
+                        small(*ngIf='profile.notes') {{profile.notes}}
                 ng-container(*ngFor='let child of group.children')
                     ng-container(*ngTemplateOutlet='recursiveGroup; context: {$implicit: child, depth: depth + 1}')
 .grabber((mousedown)='startResize($event)')

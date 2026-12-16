@@ -32,3 +32,131 @@
     height: 76px;
     margin-bottom: 12px;
 }
+
+:host(.apple-welcome) {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 55% 5%, var(--apple-halo), transparent 56%), var(--theme-bg);
+}
+
+.apple-hero-waves {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    width: 100%;
+    height: min(510px, 80%);
+    opacity: .52;
+    mask-image: linear-gradient(#000b, black, transparent);
+    fill: none;
+    stroke: var(--apple-blue);
+    stroke-width: 1;
+    pointer-events: none;
+}
+
+.apple-welcome-content {
+    width: min(448px, calc(100% - 36px));
+    margin-block: auto;
+    padding-block: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .tabby-logo { width: 88px; height: 88px; margin: 0; }
+    .tabby-title { margin: 12px 0 9px; font-size: 35px; letter-spacing: -1.4px; }
+    h1, p { text-align: center; }
+}
+
+.apple-welcome-intro {
+    color: var(--apple-muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.apple-welcome-options {
+    width: 100%;
+    padding-inline: 15px;
+    border-radius: 14px;
+    border: 1px solid var(--apple-line);
+    background: var(--apple-panel);
+}
+
+.apple-welcome-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 10px;
+    font-size: 13px;
+
+    & + & { border-top: 1px solid var(--apple-line); }
+    select { width: min(132px, 60%); padding-block: 5px; font-size: 13px; }
+    small {
+        display: block;
+        color: var(--apple-muted);
+        margin-top: 4px;
+    }
+}
+
+.apple-welcome-appearance {
+    width: 100%;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.apple-welcome-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.apple-welcome-mode {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 11px;
+    color: var(--theme-fg);
+    background: transparent;
+    font-size: 12px;
+    text-align: center;
+
+    > span { display: block; margin-top: 6px; }
+    &[aria-pressed='true'] .apple-welcome-sample { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 4px; }
+
+    &[data-mode='auto'] .apple-welcome-sample > span { background: linear-gradient(105deg, #ededf5 49%, #1a2232 50%); }
+    &[data-mode='light'] .apple-welcome-sample > span { background: #f4f7fd; }
+    &[data-mode='dark'] .apple-welcome-sample > span { background: #161b25; }
+}
+
+.apple-welcome-sample {
+    padding: 7px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #5487f4, #95ddf8);
+
+    > span {
+        height: clamp(30px, 5.5vw, 56px);
+        display: block;
+        border-radius: 5px;
+        overflow: hidden;
+
+        &::before {
+            content: '';
+            display: block;
+            width: 28%;
+            height: 100%;
+            background: #8fb3cf2b;
+            border-top: 9px solid #ffffff18;
+        }
+    }
+}
+
+.btn-primary.apple-welcome-start {
+    margin-top: 30px;
+    min-width: 80px;
+    padding: 6px 13px;
+}

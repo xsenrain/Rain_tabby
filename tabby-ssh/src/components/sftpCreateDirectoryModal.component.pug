@@ -1,12 +1,30 @@
-.modal-body
-    label(translate) Name for the new directory
-    .mb-3.w-100.me-2
-        input.form-control(
+ng-container(*ngIf='appleDesign; else classic')
+    .modal-header.sftp-action-header
+        h5#apple-sftp-create-title.m-0(translate) Create directory
+        button.btn-close(type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
+    .modal-body.sftp-action-body
+        .sftp-target-path {{parentPath}}
+        label.visually-hidden(for='sftp-apple-directory-name', translate) Name for the new directory
+        input#sftp-apple-directory-name.form-control(
             type='text',
+            ngbAutofocus,
+            [placeholder]='"Name for the new directory"|translate',
             [(ngModel)]='directoryName',
+            (keydown.enter)='directoryName?.trim() && create()'
         )
+    .modal-footer.sftp-action-footer
+        button.btn.btn-secondary(type='button', (click)='cancel()', translate) Cancel
+        button.btn.btn-primary(type='button', [disabled]='!directoryName?.trim()', (click)='create()', translate) Create
 
+ng-template(#classic)
+    .modal-body
+        label(translate) Name for the new directory
+        .mb-3.w-100.me-2
+            input.form-control(
+                type='text',
+                [(ngModel)]='directoryName',
+            )
 
-.modal-footer
-    button.btn.btn-success((click)='create()', translate) Create
-    button.btn.btn-danger((click)='cancel()', translate) Cancel
+    .modal-footer
+        button.btn.btn-success((click)='create()', translate) Create
+        button.btn.btn-danger((click)='cancel()', translate) Cancel

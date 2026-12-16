@@ -1,6 +1,6 @@
 ng-container(*ngIf='appleDesign; else classicHostKey')
     .modal-header.apple-host-key-header
-        h5.m-0(translate) Host key verification
+        h5#apple-host-key-title.m-0(translate) Host key verification
         button.btn-close([attr.aria-label]='"Close"|translate', (click)='cancel()')
 
     .modal-body.apple-host-key-body

@@ -3,10 +3,10 @@
     button.btn-close([attr.aria-label]='"Close"|translate', (click)='cancel()')
 
 .modal-body([class.ssh-auth-body]='!!presentation')
-    .ssh-auth-account(*ngIf='presentation as details')
+    .ssh-auth-account(*ngIf='presentation?.account as account')
         i.fas.fa-lock(aria-hidden='true')
-        strong {{details.account}}
-    label.ssh-auth-label(*ngIf='presentation as details') {{details.fieldLabel}}
+        strong {{account}}
+    label.ssh-auth-label(*ngIf='presentation as details', [class.visually-hidden]='details.labelHidden') {{details.fieldLabel}}
 
     input.form-control(
         [type]='password ? "password" : "text"',

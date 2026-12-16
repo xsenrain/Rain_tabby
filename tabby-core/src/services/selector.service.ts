@@ -20,8 +20,8 @@ export class SelectorService {
 
     show <T> (name: string, options: SelectorOption<T>[], appearance: 'standard' | 'profile-templates' | 'command-palette' = 'standard'): Promise<T> {
         const modal = this.ngbModal.open(SelectorModalComponent, appearance === 'profile-templates'
-            ? { size: 'lg', centered: true, scrollable: true, ariaLabelledBy: 'profile-template-title' }
-            : appearance === 'command-palette' ? { centered: true, ariaLabelledBy: 'command-palette-title' } : undefined)
+            ? { centered: true, scrollable: true, ariaLabelledBy: 'profile-template-title', windowClass: 'apple-profile-template-window' }
+            : appearance === 'command-palette' ? { centered: true, ariaLabelledBy: 'command-palette-title', windowClass: 'apple-command-palette-window' } : undefined)
         this.current = modal
         const clearCurrent = () => {
             if (this.current === modal) {

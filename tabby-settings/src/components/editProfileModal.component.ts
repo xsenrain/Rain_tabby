@@ -76,7 +76,7 @@ export class EditProfileModalComponent<P extends Profile, PP extends ProfileProv
         this.draftIconSearch = ''
         this.allDraftIcons = false
         this.filterDraftIcons()
-        const modal = this.ngbModal.open(content, { centered: true, scrollable: true, ariaLabelledBy: 'profile-icon-title' })
+        const modal = this.ngbModal.open(content, { centered: true, scrollable: true, windowClass: 'apple-profile-icon-window', ariaLabelledBy: 'profile-icon-title' })
         if (await modal.result.catch(() => false)) {
             this.profile.icon = this.draftIcon
             this.profile.color = this.draftColor
@@ -91,7 +91,16 @@ export class EditProfileModalComponent<P extends Profile, PP extends ProfileProv
     }
 
     get previewProfileIcon (): string {
-        return this.profile.icon && !this.profile.icon.startsWith('<') ? this.profile.icon : 'fas fa-terminal'
+        return this.profile.icon && !this.profile.icon.startsWith('<') ? this.profile.icon : this.providerIcon
+    }
+
+    get providerIcon (): string {
+        switch (this.profileProvider.id) {
+            case 'ssh': return 'fas fa-desktop'
+            case 'telnet': return 'fas fa-globe'
+            case 'serial': return 'fas fa-plug'
+            default: return 'fas fa-terminal'
+        }
     }
 
     colorsAutocomplete = text$ => text$.pipe(

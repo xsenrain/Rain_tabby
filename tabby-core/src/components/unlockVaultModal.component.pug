@@ -1,4 +1,6 @@
-h3.modal-header.m-0.management-dialog-alt.d-none(translate) Vault is locked
+.modal-header.management-dialog-alt.d-none
+    h3.m-0(translate) Unlock vault
+    button.btn-close(type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
 .modal-body.management-dialog.management-unlock
     i.fas.fa-lock.management-dialog-symbol.management-dialog-alt.d-none(aria-hidden='true')
 

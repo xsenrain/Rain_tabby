@@ -1,4 +1,5 @@
-h3.profiles-heading.mb-3(translate) Profiles
+h3.profiles-heading.mb-3(*ngIf='!appleDesign', translate) Profiles
+h3.profiles-heading.mb-3(*ngIf='appleDesign', translate) Profiles & connections
 
 ul.nav-tabs.profiles-nav(ngbNav, #nav='ngbNav')
     li(ngbNavItem)
@@ -29,7 +30,22 @@ ul.nav-tabs.profiles-nav(ngbNav, #nav='ngbNav')
                         i.fas.fa-fw.fa-search
                     input.form-control(type='search', [placeholder]='"Filter"|translate', [(ngModel)]='filter')
 
-                div(ngbDropdown).d-inline-block.flex-shrink-0.ms-3
+                button.btn.btn-secondary.profile-new-group(
+                    *ngIf='appleDesign',
+                    type='button',
+                    (click)='editor.newProfileGroup()'
+                )
+                    i.fas.fa-folder-plus(aria-hidden='true')
+                    span(translate) New profile group
+                button.btn.btn-primary.profile-new(
+                    *ngIf='appleDesign',
+                    type='button',
+                    (click)='editor.newProfile()'
+                )
+                    i.fas.fa-plus(aria-hidden='true')
+                    span(translate) New profile
+
+                div(*ngIf='!appleDesign', ngbDropdown).d-inline-block.flex-shrink-0.ms-3
                     button.btn.btn-primary(ngbDropdownToggle)
                         i.fas.fa-fw.fa-plus
                         span(translate) New
@@ -64,8 +80,12 @@ ul.nav-tabs.profiles-nav(ngbNav, #nav='ngbNav')
                             .me-auto
                             button.btn.btn-link.hover-reveal.ms-1(*ngIf='!profile.isTemplate', (click)='$event.stopPropagation(); launchProfile(profile)')
                                 i.fas.fa-play
-                            .ms-1.hover-reveal(ngbDropdown, placement='bottom-right top-right auto')
-                                button.btn.btn-link.ms-1(ngbDropdownToggle, (click)='$event.stopPropagation()')
+                            .ms-1.hover-reveal.profile-row-actions(ngbDropdown, placement='bottom-right top-right auto')
+                                button.btn.btn-link.ms-1(
+                                    ngbDropdownToggle,
+                                    [attr.aria-label]='"Options"|translate',
+                                    (click)='$event.stopPropagation()'
+                                )
                                     i.fas.fa-fw.fa-ellipsis-vertical
                                 div(ngbDropdownMenu)
                                     button.dropdown-item(ngbDropdownItem, (click)='$event.stopPropagation(); editor.newProfile(profile)')

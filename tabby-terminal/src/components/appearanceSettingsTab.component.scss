@@ -12,3 +12,67 @@ textarea {
     width: 100px;
     flex: none;
 }
+
+:host(.apple-css-editing) > :not(.apple-css-editor) {
+    display: none !important;
+}
+
+.apple-css-editor {
+    min-width: 0;
+
+    > h3 {
+        margin-block: 0 18px;
+        font-size: 26px;
+        font-weight: 670;
+    }
+
+    .apple-css-surface {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        height: clamp(230px, 50vh, 400px);
+        overflow: hidden;
+        background: var(--apple-field);
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+        &:focus-within { outline: 2px solid var(--apple-blue); outline-offset: 1px; }
+    }
+
+    .apple-css-gutter,
+    textarea.form-control {
+        margin: 0;
+        padding: 14px 12px;
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        font: 13px / 24px var(--bs-font-monospace);
+        tab-size: 2;
+        white-space: pre;
+    }
+
+    .apple-css-gutter {
+        min-width: 42px;
+        overflow: hidden;
+        color: var(--apple-muted);
+        text-align: right;
+        user-select: none;
+    }
+
+    textarea.form-control {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        resize: none;
+    }
+
+    .apple-css-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 14px;
+    }
+}
+
+:host-context(body:not(.light-theme)) .apple-css-editor .apple-css-surface {
+    background: color-mix(in srgb, var(--apple-field) 81%, black);
+}

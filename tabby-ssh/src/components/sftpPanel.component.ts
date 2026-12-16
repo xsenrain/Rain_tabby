@@ -1,7 +1,7 @@
 import * as C from 'constants'
 import { posix as path } from 'path'
 import { Component, Input, Output, EventEmitter } from '@angular/core'
-import { FileUpload, DirectoryUpload, DirectoryDownload, MenuItemOptions, TranslateService, NotificationsService, PlatformService, CommandService, CommandLocation } from 'tabby-core'
+import { ConfigService, FileUpload, DirectoryUpload, DirectoryDownload, MenuItemOptions, TranslateService, NotificationsService, PlatformService, CommandService, CommandLocation } from 'tabby-core'
 import { SFTPSession, SFTPFile } from '../session/sftp'
 import { SSHSession } from '../session/ssh'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
@@ -31,6 +31,7 @@ export class SFTPPanelComponent {
     showFilter = false
     filterText = ''
     private navigationGeneration = 0
+    private destroyed = false
 
     constructor (
         private ngbModal: NgbModal,
@@ -38,6 +39,7 @@ export class SFTPPanelComponent {
         private translate: TranslateService,
         public platform: PlatformService,
         private commands: CommandService,
+        private config: ConfigService,
     ) { }
 
     async ngOnInit (): Promise<void> {
@@ -49,6 +51,10 @@ export class SFTPPanelComponent {
             this.notifications.error(error.message)
             await this.navigate('/')
         }
+    }
+
+    ngOnDestroy (): void {
+        this.destroyed = true
     }
 
     async navigate (newPath: string, fallbackOnError = true): Promise<void> {
@@ -206,15 +212,27 @@ export class SFTPPanelComponent {
     }
 
     async openCreateDirectoryModal (): Promise<void> {
-        const modal = this.ngbModal.open(SFTPCreateDirectoryModalComponent)
+        const parentPath = this.path
+        const { sftp, session, navigationGeneration } = this
+        const sameSession = () => !this.destroyed && this.sftp === sftp && this.session === session
+        const appleDesign = this.config.store.appearance.theme === 'Apple Design'
+        const modal = this.ngbModal.open(SFTPCreateDirectoryModalComponent, appleDesign ? { centered: true, scrollable: true, windowClass: 'apple-sftp-action-window', ariaLabelledBy: 'apple-sftp-create-title' } : undefined)
+        modal.componentInstance.parentPath = parentPath
         const directoryName = await modal.result.catch(() => null)
-        if (directoryName?.trim()) {
-            this.sftp.mkdir(path.join(this.path, directoryName)).then(() => {
-                this.notifications.notice(this.translate.instant('The directory was created successfully'))
-                this.navigate(path.join(this.path, directoryName))
-            }).catch(() => {
-                this.notifications.error(this.translate.instant('The directory could not be created'))
-            })
+        if (!directoryName?.trim() || !sameSession()) {
+            return
+        }
+
+        const target = path.join(parentPath, directoryName)
+        try {
+            await sftp.mkdir(target)
+        } catch {
+            this.notifications.error(this.translate.instant('The directory could not be created'))
+            return
+        }
+        this.notifications.notice(this.translate.instant('The directory was created successfully'))
+        if (sameSession() && this.path === parentPath && this.navigationGeneration === navigationGeneration) {
+            void this.navigate(target)
         }
     }
 

@@ -29,6 +29,10 @@ export class ConfigSyncSettingsTabComponent extends BaseComponent {
         super()
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     async ngOnInit () {
         await this.testConnection()
     }

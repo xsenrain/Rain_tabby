@@ -27,7 +27,7 @@
                     [editable]="false"
                 )
 
-            .mb-3
+            .mb-3.group-icon-cell
                 label(for='profile-group-icon', translate) Icon
                 .input-group
                     input#profile-group-icon.form-control(
@@ -47,7 +47,7 @@
                     i([class]='"fa-fw " + r')
                     ngb-highlight.ms-2([result]='r', [term]='t')
 
-            .mb-3
+            .mb-3.group-color-cell
                 label(for='profile-group-color', translate) Color
                 .group-palette(*ngIf='appleDesign')
                     button.group-swatch(
@@ -59,7 +59,21 @@
                         (click)='setGroupColor(color.value)'
                     )
                         i.fas.fa-check(*ngIf='(group.color || null) === color.value', aria-hidden='true')
-                .input-group
+                details.custom-group-color(*ngIf='appleDesign')
+                    summary(translate) Custom
+                    .input-group
+                        input.form-control.color-picker(
+                            type='color',
+                            [attr.aria-label]='"Color"|translate',
+                            [(ngModel)]='group.color',
+                        )
+                        input#profile-group-color.form-control(
+                            type='text',
+                            [(ngModel)]='group.color',
+                            [ngbTypeahead]='colorsAutocomplete',
+                            [resultFormatter]='colorsFormatter'
+                        )
+                .input-group(*ngIf='!appleDesign')
                     input.form-control.color-picker(
                         type='color',
                         [attr.aria-label]='"Color"|translate',
@@ -83,7 +97,16 @@
             .list-group.apple-group-providers(*ngIf='appleDesign')
                 .apple-group-provider(*ngFor='let provider of providers')
                     button.apple-group-action(type='button', (click)='editDefaults(provider)')
-                        span {{provider.name|translate}}
+                        span
+                            i.group-provider-icon.fas(
+                                [class.fa-desktop]='provider.id === "ssh"',
+                                [class.fa-globe]='provider.id === "telnet"',
+                                [class.fa-keyboard]='provider.id === "serial"',
+                                [class.fa-terminal]='provider.id === "local"',
+                                [class.fa-columns]='provider.id === "split-tab"',
+                                aria-hidden='true'
+                            )
+                            | {{provider.name|translate}}
                         i.fas.fa-chevron-right(aria-hidden='true')
                     button.apple-group-reset(
                         type='button',

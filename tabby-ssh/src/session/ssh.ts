@@ -618,7 +618,7 @@ export class SSHSession {
 
         const knownHost = this.profile.options.host ? this.knownHosts.getFor(selector) : null
         if (!knownHost || knownHost.digest !== keyDigest) {
-            const modal = this.ngbModal.open(HostKeyPromptModalComponent, this.config.store.appearance.theme === 'Apple Design' ? { centered: true, scrollable: true } : undefined)
+            const modal = this.ngbModal.open(HostKeyPromptModalComponent, this.config.store.appearance.theme === 'Apple Design' ? { centered: true, scrollable: true, windowClass: 'apple-host-key-window', ariaLabelledBy: 'apple-host-key-title' } : undefined)
             modal.componentInstance.selector = selector
             modal.componentInstance.digest = keyDigest
             return modal.result.catch(() => false)
@@ -710,13 +710,13 @@ export class SSHSession {
             }
             if (method.type === 'prompt-password') {
                 const appleDesign = this.config.store.appearance.theme === 'Apple Design'
-                const modal = this.ngbModal.open(PromptModalComponent, appleDesign ? { centered: true } : undefined)
+                const modal = this.ngbModal.open(PromptModalComponent, appleDesign ? { centered: true, windowClass: 'apple-ssh-auth-window' } : undefined)
                 const account = `${this.authUsername}@${this.profile.options.host}`
                 modal.componentInstance.prompt = this.translate.instant('Password for {account}', { account })
                 if (appleDesign) {
                     modal.componentInstance.appearance = {
                         title: this.translate.instant(_('SSH authentication')),
-                        account,
+                        account: `${account}:${this.profile.options.port ?? 22}`,
                         fieldLabel: this.translate.instant(_('Password')),
                         submitLabel: this.translate.instant(_('Connect')),
                     }

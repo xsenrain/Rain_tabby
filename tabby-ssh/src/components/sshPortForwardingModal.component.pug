@@ -1,14 +1,18 @@
-.modal-header(*ngIf='appleDesign || session.forwardedPorts.length')
-    h5.m-0(*ngIf='appleDesign', translate) Port forwarding
+.modal-header(*ngIf='appleDesign || session.forwardedPorts.length', [class.apple-forward-header]='appleDesign')
+    h5#apple-forwarding-title.m-0(*ngIf='appleDesign')
+        span(*ngIf='!forwardConfig.showAppleForm', translate) Port forwarding
+        span(*ngIf='forwardConfig.showAppleForm', translate) Add a port forward
     h5.m-0(*ngIf='!appleDesign', translate) Forwarded ports
     button.btn-close(*ngIf='appleDesign', [attr.aria-label]='"Close"|translate', (click)='modal.close()')
 
-.modal-body([class.pt-0]='!appleDesign')
+.modal-body([class.pt-0]='!appleDesign', [class.apple-forward-body]='appleDesign')
     ssh-port-forwarding-config(
+        #forwardConfig,
+        [inModal]='true',
         [model]='session.forwardedPorts',
         (forwardAdded)='onForwardAdded($event)',
         (forwardRemoved)='onForwardRemoved($event)'
     )
 
-.modal-footer(*ngIf='appleDesign')
+.modal-footer.apple-forward-footer(*ngIf='appleDesign && !forwardConfig.showAppleForm')
     button.btn.btn-secondary((click)='modal.close()', translate) Close

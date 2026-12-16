@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core'
+import { Component, Input, ViewChild, ElementRef } from '@angular/core'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 
 /** @hidden */
@@ -6,7 +6,10 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
     templateUrl: './setVaultPassphraseModal.component.pug',
 })
 export class SetVaultPassphraseModalComponent {
+    @Input() appleDesign = false
+    @Input() changingPassphrase = false
     passphrase: string
+    confirmation = ''
     showPassphrase = false
     @ViewChild('input') input: ElementRef
 
@@ -20,7 +23,14 @@ export class SetVaultPassphraseModalComponent {
         })
     }
 
+    get canSubmit (): boolean {
+        return !!this.passphrase && (!this.appleDesign || this.passphrase === this.confirmation)
+    }
+
     ok (): void {
+        if (this.appleDesign && !this.canSubmit) {
+            return
+        }
         this.modalInstance.close(this.passphrase)
     }
 

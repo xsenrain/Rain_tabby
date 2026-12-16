@@ -1,0 +1,14 @@
+.modal-header.sftp-action-header
+    h5#apple-sftp-delete-title.m-0(translate) Delete
+    button.btn-close(type='button', [attr.aria-label]='"Close"|translate', (click)='modal.dismiss()')
+.modal-body.sftp-action-body
+    .sftp-delete-summary
+        .sftp-delete-icon
+            i.fas.fa-trash-alt(aria-hidden='true')
+        div
+            strong(translate='Delete "{name}"?', [translateParams]='{name: itemName}')
+            small.sftp-delete-warning(translate) The remote item will be permanently deleted.
+            .sftp-target-path {{fullPath}}
+.modal-footer.sftp-action-footer
+    button.btn.btn-secondary(type='button', ngbAutofocus, (click)='modal.dismiss()', translate) Cancel
+    button.btn.btn-danger(type='button', (click)='modal.close(true)', translate) Delete

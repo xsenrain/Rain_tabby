@@ -13,3 +13,6 @@ export function startPageShortcut (bindings: unknown, id?: string): string {
     const strokes = Array.isArray(first) ? first : [first]
     return strokes.filter(s => typeof s === 'string').map(s => s.replace(/-(?=.)/g, ' + ')).join('  ')
 }
+
+export const appleWelcomeWaves = Array.from({ length: 35 }, (_, i) =>
+    `M-20 ${143 + i * 4} C260 ${16 + i * 7} 353 ${405 - i * 6} 610 ${224 + i * 3} S920 ${92 + i * 6} 1120 ${136 + i * 4}`)

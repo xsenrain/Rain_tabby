@@ -11,8 +11,8 @@
     )
     pre {{errorMessage}}
 
-ul.nav-tabs.mb-2(ngbNav, #nav='ngbNav')
-    li(ngbNavItem)
+ul.nav-tabs.mb-2(ngbNav, #nav='ngbNav', [activeId]='appleDesign ? "installed" : "available"')
+    li(ngbNavItem='available')
         a(ngbNavLink, translate) Available
         ng-template(ngbNavContent)
             .input-group.mb-3.mt-3
@@ -26,37 +26,39 @@ ul.nav-tabs.mb-2(ngbNav, #nav='ngbNav')
                     [placeholder]='"Search plugins"|translate'
                 )
 
-            ngb-accordion.mb-4(*ngIf='availablePlugins$', [closeOthers]='true')
-                ng-container(*ngFor='let plugin of (availablePlugins$|async)')
-                    ngb-panel(*ngIf='!isAlreadyInstalled(plugin)')
-                        ng-template(ngbPanelTitle)
-                            .text-left.management-plugin-name
-                                i.fas.fa-puzzle-piece.management-plugin-symbol.d-none(aria-hidden="true")
-                                div
-                                    strong.d-block {{plugin.name}}
-                                    small.d-block.text-muted {{plugin.description}}
-                        ng-template(ngbPanelContent)
-                            .d-flex.flex-column.flex-md-row.gap-3.align-items-start
-                                button.btn.btn-primary.btn-block.justify-content-center(
-                                    (click)='installPlugin(plugin)',
-                                    [disabled]='busy.has(plugin.name)'
-                                )
-                                    i.fas.fa-fw.fa-cloud-download(*ngIf='busy.get(plugin.name) != BusyState.Installing')
-                                    i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
-                                    span.ms-2(translate) Get
+            ng-container(*ngIf='availablePlugins$|async as plugins')
+                .management-empty-row(*ngIf='appleDesign && availablePluginsReady && !hasAvailableUninstalled(plugins)', role='status', translate) No available plugins
+                ngb-accordion.mb-4(*ngIf='!appleDesign || hasAvailableUninstalled(plugins)', [closeOthers]='true')
+                    ng-container(*ngFor='let plugin of plugins')
+                        ngb-panel(*ngIf='!isAlreadyInstalled(plugin)')
+                            ng-template(ngbPanelTitle)
+                                .text-left.management-plugin-name
+                                    i.fas.fa-puzzle-piece.management-plugin-symbol.d-none(aria-hidden="true")
+                                    div
+                                        strong.d-block {{plugin.name}}
+                                        small.d-block.text-muted {{plugin.description}}
+                            ng-template(ngbPanelContent)
+                                .d-flex.flex-column.flex-md-row.gap-3.align-items-start
+                                    button.btn.btn-primary.btn-block.justify-content-center(
+                                        (click)='installPlugin(plugin)',
+                                        [disabled]='busy.has(plugin.name)'
+                                    )
+                                        i.fas.fa-fw.fa-cloud-download(*ngIf='busy.get(plugin.name) != BusyState.Installing')
+                                        i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
+                                        span.ms-2(translate) Get
 
-                                button.btn.btn-secondary.btn-block.justify-content-center(
-                                    *ngIf='plugin.homepage',
-                                    (click)='showPluginHomepage(plugin)'
-                                )
-                                    i.fas.fa-fw.fa-external-link-alt
-                                    span.ms-2(translate) Homepage
+                                    button.btn.btn-secondary.btn-block.justify-content-center(
+                                        *ngIf='plugin.homepage',
+                                        (click)='showPluginHomepage(plugin)'
+                                    )
+                                        i.fas.fa-fw.fa-external-link-alt
+                                        span.ms-2(translate) Homepage
 
-                                .ms-auto
-                                div
-                                    ng-container(*ngTemplateOutlet='pluginInfo; context: { plugin }')
+                                    .ms-auto
+                                    div
+                                        ng-container(*ngTemplateOutlet='pluginInfo; context: { plugin }')
 
-    li(ngbNavItem)
+    li(ngbNavItem='installed')
         a(ngbNavLink, translate) Installed
         ng-template(ngbNavContent)
             .input-group.mb-3.mt-3
@@ -72,40 +74,49 @@ ul.nav-tabs.mb-2(ngbNav, #nav='ngbNav')
             ngb-accordion.mb-4([closeOthers]='true')
                 ng-container(*ngFor='let plugin of installedPlugins$')
                     ngb-panel
-                        ng-template(ngbPanelTitle)
-                            .text-left.me-auto.management-plugin-name
-                                i.fas.fa-puzzle-piece.management-plugin-symbol.d-none(aria-hidden="true")
-                                div
-                                    div
-                                        strong {{plugin.name}}
-                                        small.text-muted.ms-2(*ngIf='plugin.isBuiltin', translate) Built-in
-                                        small.text-warning.ms-2(*ngIf='!isPluginEnabled(plugin)', translate) Disabled
-                                    small.d-block.text-muted {{plugin.description}}
-
-                            button.btn.btn-primary.ms-2(
-                                *ngIf='knownUpgrades[plugin.name]',
-                                (click)='upgradePlugin(plugin)',
-                                [disabled]='busy.has(plugin.name)'
-                            )
-                                i.fas.fa-fw.fa-arrow-up(*ngIf='busy.get(plugin.name) != BusyState.Installing')
-                                i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
-                                span(
-                                    translate='Upgrade to {version}',
-                                    [translateParams]='{version: knownUpgrades[plugin.name]?.version}'
+                        ng-template(ngbPanelHeader, let-panel)
+                            .management-plugin-header-row
+                                button.accordion-button(type='button', [ngbPanelToggle]='panel')
+                                    .text-left.me-auto.management-plugin-name
+                                        i.fas.fa-puzzle-piece.management-plugin-symbol.d-none(aria-hidden="true")
+                                        div
+                                            div
+                                                strong {{plugin.name}}
+                                                small.text-muted.ms-2(*ngIf='plugin.isBuiltin', translate) Built-in
+                                                small.text-warning.ms-2(*ngIf='!isPluginEnabled(plugin)', translate) Disabled
+                                            small.d-block.text-muted {{plugin.description}}
+                                toggle.management-plugin-switch(
+                                    *ngIf='appleDesign',
+                                    [attr.aria-label]='plugin.name',
+                                    [ngModel]='isPluginEnabled(plugin)',
+                                    [disabled]='!canDisablePlugin(plugin) || busy.has(plugin.name)',
+                                    (ngModelChange)='togglePlugin(plugin)'
                                 )
+                                button.btn.btn-primary.ms-2(
+                                    *ngIf='knownUpgrades[plugin.name]',
+                                    type='button',
+                                    (click)='upgradePlugin(plugin)',
+                                    [disabled]='busy.has(plugin.name)'
+                                )
+                                    i.fas.fa-fw.fa-arrow-up(*ngIf='busy.get(plugin.name) != BusyState.Installing')
+                                    i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
+                                    span(
+                                        translate='Upgrade to {version}',
+                                        [translateParams]='{version: knownUpgrades[plugin.name]?.version}'
+                                    )
 
                         ng-template(ngbPanelContent)
                             .d-flex.flex-column.flex-md-row.gap-3.align-items-start
                                 button.btn.btn-warning.btn-block.justify-content-center(
                                     (click)='togglePlugin(plugin)',
-                                    *ngIf='isPluginEnabled(plugin)',
+                                    *ngIf='isPluginEnabled(plugin) && !appleDesign',
                                     [disabled]='!canDisablePlugin(plugin)',
                                     translate
                                 ) Disable
 
                                 button.btn.btn-success.btn-block.justify-content-center(
                                     (click)='togglePlugin(plugin)',
-                                    *ngIf='canDisablePlugin(plugin) && !isPluginEnabled(plugin)',
+                                    *ngIf='canDisablePlugin(plugin) && !isPluginEnabled(plugin) && !appleDesign',
                                     translate
                                 ) Enable
 

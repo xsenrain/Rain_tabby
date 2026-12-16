@@ -1,74 +1,120 @@
-h3.apple-preference-title(*ngIf='config.store.appearance.theme === "Apple Design"', translate) Terminal
-
-div.apple-preference-group(data-preference-group='rendering')
-    h3.mb-3(translate) Rendering
-
-    .form-line(*ngIf='hostApp.platform !== Platform.Web')
-        .header
-            .title(translate) Frontend
-            .description(translate) Switches terminal frontend implementation (experimental)
-
-        select.form-control(
-            [(ngModel)]='config.store.terminal.frontend',
-            (ngModelChange)='config.save()',
-        )
-            option(value='xterm-webgl') xterm (WebGL)
-            option(value='xterm') xterm (DOM)
-
-    .form-line
-        .header
-            .title(translate) Scrollback
-            .description(translate) Number of lines kept in the buffer
-        input.form-control(
-            type='number',
-            [(ngModel)]='config.store.terminal.scrollbackLines',
-            (ngModelChange)='config.save()',
-        )
-
-    .form-line
-        .header
-            .title(translate) Draw bold text in bright colors
-        toggle(
-            [(ngModel)]='config.store.terminal.drawBoldTextInBrightColors',
-            (ngModelChange)='config.save()'
-        )
-
-    .form-line
-        .header
-            .title(translate) Sixel graphics support (experimental)
-            .description(translate) Display images via Sixel escape sequences
-        toggle(
-            [(ngModel)]='config.store.terminal.sixel',
-            (ngModelChange)='config.save(); config.requestRestart()'
-        )
-
-div.mt-4.apple-preference-group(data-preference-group='keyboard')
-    h3(translate) Keyboard
-
-    .form-line
-        .header
-            .title(
-                translate="Use {altKeyName} as the Meta key",
-                [translateParams]='{altKeyName: altKeyName}'
+ng-container(*ngIf='appleDesign; else classicTerminalSettings')
+    ng-container(*ngIf='!inputDetails; else inputDetailView')
+        h3.apple-preference-title(translate) Terminal behavior
+        ng-container(*ngTemplateOutlet='rendering')
+        .apple-preference-group(data-preference-group='clipboard')
+            h3(translate) Input and clipboard
+            ng-container(*ngTemplateOutlet='mouseDefault')
+            ng-container(*ngTemplateOutlet='clipboardCommon')
+            button.terminal-detail-open(
+                type='button',
+                (click)='setInputDetails(true, $event)'
             )
-            .description(translate) Lets the shell handle Meta key instead of OS
-        toggle(
-            [(ngModel)]='config.store.terminal.altIsMeta',
-            (ngModelChange)='config.save()',
+                span(translate) More input and notification settings
+                i.fas.fa-chevron-right(aria-hidden='true')
+        ng-container(*ngTemplateOutlet='startup')
+
+ng-template(#inputDetailView)
+    .terminal-detail-heading
+        button.btn.terminal-detail-back(
+            type='button',
+            [attr.aria-label]='"Back to Terminal settings"|translate',
+            (click)='setInputDetails(false, $event)'
         )
+            i.fas.fa-chevron-left(aria-hidden='true')
+        h3.apple-preference-title(translate) Mouse, paste and notifications
+    ng-container(*ngTemplateOutlet='keyboard')
+    .apple-preference-group(data-preference-group='mouse')
+        h3(translate) Mouse
+        ng-container(*ngTemplateOutlet='mouseExtras')
+    .apple-preference-group(data-preference-group='clipboard')
+        h3(translate) Clipboard
+        ng-container(*ngTemplateOutlet='clipboardExtras')
+    ng-container(*ngTemplateOutlet='sound')
 
-    .form-line
-        .header
-            .title(translate) Scroll on input
-            .description(translate) Scrolls the terminal to the bottom on user input
-        toggle(
-            [(ngModel)]='config.store.terminal.scrollOnInput',
-            (ngModelChange)='config.save()',
-        )
+ng-template(#classicTerminalSettings)
+    ng-container(*ngTemplateOutlet='rendering')
+    ng-container(*ngTemplateOutlet='keyboard')
+    div.mt-4
+        h3(translate) Mouse
+        ng-container(*ngTemplateOutlet='mouseDefault')
+        ng-container(*ngTemplateOutlet='mouseExtras')
+    div.mt-4
+        h3(translate) Clipboard
+        ng-container(*ngTemplateOutlet='clipboardCommon')
+        ng-container(*ngTemplateOutlet='clipboardExtras')
+    ng-container(*ngTemplateOutlet='sound')
+    ng-container(*ngTemplateOutlet='startup')
 
-div.mt-4.apple-preference-group(data-preference-group='mouse')
-    h3(translate) Mouse
+ng-template(#rendering)
+    div.apple-preference-group(data-preference-group='rendering')
+        h3.mb-3(translate) Rendering
 
+        .form-line(*ngIf='hostApp.platform !== Platform.Web')
+            .header
+                .title(translate) Frontend
+                .description(translate) Switches terminal frontend implementation (experimental)
+
+            select.form-control(
+                [(ngModel)]='config.store.terminal.frontend',
+                (ngModelChange)='config.save()',
+            )
+                option(value='xterm-webgl') xterm (WebGL)
+                option(value='xterm') xterm (DOM)
+
+        .form-line
+            .header
+                .title(translate) Scrollback
+                .description(translate) Number of lines kept in the buffer
+            input.form-control(
+                type='number',
+                [(ngModel)]='config.store.terminal.scrollbackLines',
+                (ngModelChange)='config.save()',
+            )
+
+        .form-line
+            .header
+                .title(translate) Draw bold text in bright colors
+            toggle(
+                [(ngModel)]='config.store.terminal.drawBoldTextInBrightColors',
+                (ngModelChange)='config.save()'
+            )
+
+        .form-line
+            .header
+                .title(translate) Sixel graphics support (experimental)
+                .description(translate) Display images via Sixel escape sequences
+            toggle(
+                [(ngModel)]='config.store.terminal.sixel',
+                (ngModelChange)='config.save(); config.requestRestart()'
+            )
+
+ng-template(#keyboard)
+    div.mt-4.apple-preference-group(data-preference-group='keyboard')
+        h3(translate) Keyboard
+
+        .form-line
+            .header
+                .title(
+                    translate="Use {altKeyName} as the Meta key",
+                    [translateParams]='{altKeyName: altKeyName}'
+                )
+                .description(translate) Lets the shell handle Meta key instead of OS
+            toggle(
+                [(ngModel)]='config.store.terminal.altIsMeta',
+                (ngModelChange)='config.save()',
+            )
+
+        .form-line
+            .header
+                .title(translate) Scroll on input
+                .description(translate) Scrolls the terminal to the bottom on user input
+            toggle(
+                [(ngModel)]='config.store.terminal.scrollOnInput',
+                (ngModelChange)='config.save()',
+            )
+
+ng-template(#mouseDefault)
     .form-line
         .header
             .title(translate) Right click
@@ -83,6 +129,7 @@ div.mt-4.apple-preference-group(data-preference-group='mouse')
             option(ngValue='paste', translate) Paste
             option(ngValue='clipboard', translate) Paste if no selection, else copy
 
+ng-template(#mouseExtras)
     .form-line(*ngIf='hostApp.platform === Platform.macOS')
         .header
             .title(translate) Select word on right click
@@ -127,9 +174,7 @@ div.mt-4.apple-preference-group(data-preference-group='mouse')
             option(value='shiftKey') Shift
             option(value='metaKey') {{metaKeyName}}
 
-.mt-4.apple-preference-group(data-preference-group='clipboard')
-    h3(translate) Clipboard
-
+ng-template(#clipboardCommon)
     .form-line
         .header
             .title(translate) Copy on select
@@ -164,6 +209,7 @@ div.mt-4.apple-preference-group(data-preference-group='mouse')
             (ngModelChange)='config.save()',
         )
 
+ng-template(#clipboardExtras)
     .form-line
         .header
             .title(translate) Replace line breaks with spaces
@@ -182,104 +228,106 @@ div.mt-4.apple-preference-group(data-preference-group='mouse')
             (ngModelChange)='config.save()',
         )
 
-div.mt-4.apple-preference-group(data-preference-group='sound')
-    h3(translate) Sound
+ng-template(#sound)
+    div.mt-4.apple-preference-group(data-preference-group='sound')
+        h3(translate) Sound
 
-    .form-line
-        .header
-            .title(translate) Terminal bell
-        .btn-group
-            input.btn-check(
-                type='radio',
-                name='bell',
-                [(ngModel)]='config.store.terminal.bell',
+        .form-line
+            .header
+                .title(translate) Terminal bell
+            .btn-group
+                input.btn-check(
+                    type='radio',
+                    name='bell',
+                    [(ngModel)]='config.store.terminal.bell',
+                    (ngModelChange)='config.save()',
+                    id='bellOff',
+                    [value]='"off"'
+                )
+                label.btn.btn-secondary(for='bellOff')
+                    span(translate) Off
+                input.btn-check(
+                    type='radio',
+                    name='bell',
+                    [(ngModel)]='config.store.terminal.bell',
+                    (ngModelChange)='config.save()',
+                    id='bellVisual',
+                    [value]='"visual"'
+                )
+                label.btn.btn-secondary(for='bellVisual')
+                    span(translate) Visual
+                input.btn-check(
+                    type='radio',
+                    name='bell',
+                    [(ngModel)]='config.store.terminal.bell',
+                    (ngModelChange)='config.save()',
+                    id='bellAudible',
+                    [value]='"audible"'
+                )
+                label.btn.btn-secondary(for='bellAudible')
+                    span(translate) Audible
+
+        .form-line(*ngIf='hostApp.platform !== Platform.Web')
+            .header
+                .title(translate) Flash taskbar
+                .description(translate) Flash the taskbar or dock icon when the terminal bell rings and the window is not focused
+            toggle(
+                [(ngModel)]='config.store.terminal.bellFlashFrame',
                 (ngModelChange)='config.save()',
-                id='bellOff',
-                [value]='"off"'
             )
-            label.btn.btn-secondary(for='bellOff')
-                span(translate) Off
-            input.btn-check(
-                type='radio',
-                name='bell',
-                [(ngModel)]='config.store.terminal.bell',
+
+        .form-line
+            .header
+                .title(translate) Desktop notifications
+                .description(translate) Show notifications sent by programs (OSC 9, 777 and 99) when their terminal is not focused
+            toggle(
+                [(ngModel)]='config.store.terminal.desktopNotifications',
                 (ngModelChange)='config.save()',
-                id='bellVisual',
-                [value]='"visual"'
             )
-            label.btn.btn-secondary(for='bellVisual')
-                span(translate) Visual
-            input.btn-check(
-                type='radio',
-                name='bell',
-                [(ngModel)]='config.store.terminal.bell',
+
+        .alert.alert-info.d-flex.align-items-center(*ngIf='config.store.terminal.bell != "audible" && (config.store.terminal.profile || "").startsWith("wsl")')
+            .me-auto(translate) WSL terminal bell can only be muted via Volume Mixer
+            button.btn.btn-secondary((click)='openWSLVolumeMixer()', translate) Show Mixer
+
+ng-template(#startup)
+    .mt-4.apple-preference-group(data-preference-group='startup')
+        h3(translate) Startup
+
+        .form-line(*ngIf='hostApp.platform !== Platform.Web')
+            .header
+                .title(translate) Auto-open a terminal on app start
+
+            toggle(
+                [(ngModel)]='config.store.terminal.autoOpen',
                 (ngModelChange)='config.save()',
-                id='bellAudible',
-                [value]='"audible"'
             )
-            label.btn.btn-secondary(for='bellAudible')
-                span(translate) Audible
 
-    .form-line(*ngIf='hostApp.platform !== Platform.Web')
-        .header
-            .title(translate) Flash taskbar
-            .description(translate) Flash the taskbar or dock icon when the terminal bell rings and the window is not focused
-        toggle(
-            [(ngModel)]='config.store.terminal.bellFlashFrame',
-            (ngModelChange)='config.save()',
-        )
+        .form-line
+            .header
+                .title(translate) Restore terminal tabs on app start
 
-    .form-line
-        .header
-            .title(translate) Desktop notifications
-            .description(translate) Show notifications sent by programs (OSC 9, 777 and 99) when their terminal is not focused
-        toggle(
-            [(ngModel)]='config.store.terminal.desktopNotifications',
-            (ngModelChange)='config.save()',
-        )
+            toggle(
+                [(ngModel)]='config.store.recoverTabs',
+                (ngModelChange)='config.save()',
+            )
 
-    .alert.alert-info.d-flex.align-items-center(*ngIf='config.store.terminal.bell != "audible" && (config.store.terminal.profile || "").startsWith("wsl")')
-        .me-auto(translate) WSL terminal bell can only be muted via Volume Mixer
-        button.btn.btn-secondary((click)='openWSLVolumeMixer()', translate) Show Mixer
+    div.mt-4.apple-preference-group(data-preference-group='windows', *ngIf='hostApp.platform === Platform.Windows')
+        h3(translate) Windows
 
-.mt-4.apple-preference-group(data-preference-group='startup')
-    h3(translate) Startup
+        .form-line
+            .header
+                .title(translate) Set Tabby as %COMSPEC%
+                .description(translate) Allows opening .bat files in tabs, but breaks some shells
+            toggle(
+                [(ngModel)]='config.store.terminal.setComSpec',
+                (ngModelChange)='config.save()',
+            )
 
-    .form-line(*ngIf='hostApp.platform !== Platform.Web')
-        .header
-            .title(translate) Auto-open a terminal on app start
-
-        toggle(
-            [(ngModel)]='config.store.terminal.autoOpen',
-            (ngModelChange)='config.save()',
-        )
-
-    .form-line
-        .header
-            .title(translate) Restore terminal tabs on app start
-
-        toggle(
-            [(ngModel)]='config.store.recoverTabs',
-            (ngModelChange)='config.save()',
-        )
-
-div.mt-4.apple-preference-group(data-preference-group='windows', *ngIf='hostApp.platform === Platform.Windows')
-    h3(translate) Windows
-
-    .form-line
-        .header
-            .title(translate) Set Tabby as %COMSPEC%
-            .description(translate) Allows opening .bat files in tabs, but breaks some shells
-        toggle(
-            [(ngModel)]='config.store.terminal.setComSpec',
-            (ngModelChange)='config.save()',
-        )
-
-    .form-line
-        .header
-            .title(translate) Refresh environment variables from registry
-            .description(translate) Reload PATH and other variables from the Windows registry for each new session
-        toggle(
-            [(ngModel)]='config.store.terminal.windowsRefreshEnvironment',
-            (ngModelChange)='config.save()',
-        )
+        .form-line
+            .header
+                .title(translate) Refresh environment variables from registry
+                .description(translate) Reload PATH and other variables from the Windows registry for each new session
+            toggle(
+                [(ngModel)]='config.store.terminal.windowsRefreshEnvironment',
+                (ngModelChange)='config.save()',
+            )

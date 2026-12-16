@@ -24,6 +24,7 @@ export class ColorSchemeSettingsForModeComponent {
     @Input() filter = ''
     @Input() editing = false
     colorIndexes = [...new Array(16).keys()]
+    readonly accentIndexes = [9, 10, 11, 12, 13, 14, 15]
 
     currentStockScheme: TerminalColorScheme|null = null
     currentCustomScheme: TerminalColorScheme|null = null
@@ -100,9 +101,15 @@ export class ColorSchemeSettingsForModeComponent {
         return this.draft ?? this.config.store.terminal[this.configKey]
     }
 
+    get currentColorScheme (): TerminalColorScheme {
+        return this.currentCustomScheme ?? this.currentStockScheme ?? this.config.store.terminal[this.configKey]
+    }
+
     get visibleColorSchemes (): TerminalColorScheme[] {
+        const current = this.currentColorScheme
+        const ordered = [current, ...this.allColorSchemes.filter(scheme => scheme !== current)]
         const query = this.filter.trim().toLowerCase()
-        return query ? this.allColorSchemes.filter(scheme => scheme.name.toLowerCase().includes(query)) : this.allColorSchemes
+        return query ? ordered.filter(scheme => scheme.name.toLowerCase().includes(query)) : ordered
     }
 
     onColorChange (): void {

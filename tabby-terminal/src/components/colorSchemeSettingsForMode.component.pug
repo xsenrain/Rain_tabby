@@ -1,7 +1,24 @@
 .head([attr.data-apple-palette]='appleDesign ? "" : null')
-    .d-flex.align-items-center.scheme-current(*ngIf='!editing')
-        strong.me-2(translate) Current color scheme
-        span {{getCurrentSchemeName()}}
+    .apple-scheme-toolbar(*ngIf='appleDesign && !editing')
+        ng-container([ngTemplateOutlet]='schemeSearch')
+        button.btn.btn-secondary.apple-palette-custom((click)='editScheme()')
+            i.fas.fa-plus(aria-hidden='true')
+            span(translate) Custom
+        button.btn.btn-danger.apple-palette-delete(
+            *ngIf='currentCustomScheme',
+            [attr.aria-label]='"Delete"|translate',
+            [ngbTooltip]='"Delete"|translate',
+            (click)='deleteScheme(config.store.terminal[this.configKey])'
+        )
+            i.fas.fa-trash(aria-hidden='true')
+        ng-content(select='[palette-controls]')
+
+    .apple-scheme-disclosure(*ngIf='appleDesign && !editing')
+        ng-content(select='[palette-advanced]')
+
+    .d-flex.align-items-center.scheme-current(*ngIf='!appleDesign && !editing')
+        strong.me-2.current-label(translate) Current color scheme
+        span.current-name {{getCurrentSchemeName()}}
         .me-auto
         .btn-toolbar
             button.btn.btn-secondary((click)='editScheme()')
@@ -16,6 +33,7 @@
                 span(translate) Delete
 
     .palette-editor(*ngIf='editing')
+        h4(*ngIf='appleDesign', translate) Custom palette
         .mb-3
             label([attr.for]='configKey + "-scheme-name"', translate) Name
             input.form-control(type='text', [id]='configKey + "-scheme-name"', [(ngModel)]='editableScheme.name')
@@ -80,14 +98,16 @@
             i.fas.fa-times
             span(translate) Cancel
 
-    hr.mt-3.mb-4
+    hr.mt-3.mb-4(*ngIf='!appleDesign')
+    ng-container(*ngIf='!appleDesign', [ngTemplateOutlet]='schemeSearch')
 
+ng-template(#schemeSearch)
     .input-group.mb-3.scheme-search
         .input-group-text
             i.fas.fa-fw.fa-search
         input.form-control(type='search', [placeholder]='"Search color schemes"|translate', [attr.aria-label]='"Search color schemes"|translate', [(ngModel)]='filter')
 
-.body([attr.data-apple-palette]='appleDesign ? "" : null')
+.body(*ngIf='!appleDesign || !editing', [attr.data-apple-palette]='appleDesign ? "" : null')
     .text-muted.scheme-empty(*ngIf='appleDesign && !visibleColorSchemes.length', role='status', translate) No matching color schemes
     .list-group.list-group-light.mb-3.scheme-grid
         ng-container(*ngFor='let scheme of (appleDesign ? visibleColorSchemes : allColorSchemes)')
@@ -95,20 +115,23 @@
                 type='button',
                 [hidden]='!appleDesign && filter && !scheme.name.toLowerCase().includes(filter.toLowerCase())',
                 (click)='selectScheme(scheme)',
-                [class.active]='(currentCustomScheme || currentStockScheme) === scheme',
-                [attr.aria-pressed]='(currentCustomScheme || currentStockScheme) === scheme'
+                [class.active]='(appleDesign ? currentColorScheme : (currentCustomScheme || currentStockScheme)) === scheme',
+                [attr.aria-pressed]='(appleDesign ? currentColorScheme : (currentCustomScheme || currentStockScheme)) === scheme'
             )
                 .d-flex.w-100.align-items-center.scheme-card-heading
-                    i.fas.fa-fw([class.fa-check]='(currentCustomScheme || currentStockScheme) === scheme')
-
-                    .ms-2
-
+                    i.fas.fa-fw(
+                        *ngIf='!appleDesign',
+                        [class.fa-check]='(currentCustomScheme || currentStockScheme) === scheme'
+                    )
+                    .ms-2(*ngIf='!appleDesign')
                     .me-auto
                         span.scheme-name {{scheme.name}}
                         .badge.text-bg-info.ms-2(*ngIf='customColorSchemes.includes(scheme)', translate) Custom
+                    i.fas.fa-check(*ngIf='appleDesign && currentColorScheme === scheme', aria-hidden='true')
                     ng-container(*ngIf='!appleDesign', [ngTemplateOutlet]='schemeSwatches')
                 color-scheme-preview([scheme]='scheme')
-                ng-container(*ngIf='appleDesign', [ngTemplateOutlet]='schemeSwatches')
+                .scheme-swatch-strip.apple-accent-strip(*ngIf='appleDesign', aria-hidden='true')
+                    .swatch(*ngFor='let index of accentIndexes', [style.background-color]='scheme.colors[index]')
 
             ng-template(#schemeSwatches)
                 .scheme-swatch-strip(aria-hidden='true')

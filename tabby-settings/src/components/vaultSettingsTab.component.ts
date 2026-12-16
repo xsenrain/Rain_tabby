@@ -15,6 +15,8 @@ export class VaultSettingsTabComponent extends BaseComponent {
     vaultContents: Vault|null = null
     VAULT_SECRET_TYPE_FILE = VAULT_SECRET_TYPE_FILE
     searchTerm = ''
+    vaultActionError: string|null = null
+    private loadGeneration = 0
     @HostBinding('class.content-box') true
 
     constructor (
@@ -30,8 +32,33 @@ export class VaultSettingsTabComponent extends BaseComponent {
         }
     }
 
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     async loadVault (): Promise<void> {
-        this.vaultContents = await this.vault.load()
+        const generation = ++this.loadGeneration
+        this.vaultActionError = null
+        try {
+            const content = await this.vault.load()
+            if (generation === this.loadGeneration) {
+                this.vaultContents = content
+            }
+        } catch (error) {
+            if (generation !== this.loadGeneration || (error instanceof Error && error.message === 'Vault unlock cancelled')) {
+                return
+            }
+            this.vaultContents = null
+            this.vaultActionError = this.translate.instant('Could not open the vault.')
+        }
+    }
+
+    lockVault (): void {
+        this.loadGeneration++
+        this.vault.forgetPassphrase()
+        this.vaultContents = null
+        this.vaultActionError = null
+        this.searchTerm = ''
     }
 
     get filteredSecrets (): VaultSecret[] {
@@ -43,6 +70,7 @@ export class VaultSettingsTabComponent extends BaseComponent {
 
     async enableVault () {
         const modal = this.ngbModal.open(SetVaultPassphraseModalComponent)
+        modal.componentInstance.appleDesign = this.appleDesign
         const newPassphrase = await modal.result.catch(() => null)
         if (newPassphrase) {
             await this.vault.setEnabled(true, newPassphrase)
@@ -64,20 +92,39 @@ export class VaultSettingsTabComponent extends BaseComponent {
             },
         )).response === 0) {
             await this.vault.setEnabled(false)
+            this.lockVault()
         }
     }
 
     async changePassphrase () {
         if (!this.vaultContents) {
-            this.vaultContents = await this.vault.load()
+            await this.loadVault()
         }
         if (!this.vaultContents) {
             return
         }
+        const contents = this.vaultContents
+        const storage = this.vault.store
+        const generation = this.loadGeneration
+        this.vaultActionError = null
         const modal = this.ngbModal.open(SetVaultPassphraseModalComponent)
+        modal.componentInstance.appleDesign = this.appleDesign
+        modal.componentInstance.changingPassphrase = true
         const newPassphrase = await modal.result.catch(() => null)
-        if (newPassphrase) {
-            this.vault.save(this.vaultContents, newPassphrase)
+        if (!newPassphrase) {
+            return
+        }
+        if (generation !== this.loadGeneration || this.vaultContents !== contents || !storage || storage !== this.vault.store) {
+            if (this.vaultContents === contents) {
+                this.vaultContents = null
+            }
+            this.vaultActionError = this.translate.instant('The vault changed. Reopen it before changing the master passphrase.')
+            return
+        }
+        try {
+            await this.vault.save(contents, newPassphrase)
+        } catch {
+            this.vaultActionError = this.translate.instant('Could not change the master passphrase.')
         }
     }
 
@@ -115,6 +162,7 @@ export class VaultSettingsTabComponent extends BaseComponent {
         }
         const modal = this.ngbModal.open(ShowSecretModalComponent)
         modal.componentInstance.title = this.getSecretLabel(secret)
+        modal.componentInstance.appleDesign = this.appleDesign
         modal.componentInstance.secret = secret
 
     }

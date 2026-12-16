@@ -25,6 +25,7 @@ import { SSHHotkeyProvider } from './hotkeys'
 import { SSHProfilesService } from './profiles'
 import { CommonSFTPContextMenu } from './sftpContextMenu'
 import { SFTPCreateDirectoryModalComponent } from './components/sftpCreateDirectoryModal.component'
+import { SFTPConfirmDeleteModalComponent } from './components/sftpConfirmDeleteModal.component'
 import { SSHCommandProvider } from './commands'
 
 /** @hidden */
@@ -51,6 +52,7 @@ import { SSHCommandProvider } from './commands'
         SSHProfileSettingsComponent,
         SFTPDeleteModalComponent,
         SFTPCreateDirectoryModalComponent,
+        SFTPConfirmDeleteModalComponent,
         SSHPortForwardingModalComponent,
         SSHPortForwardingConfigComponent,
         SSHSettingsTabComponent,

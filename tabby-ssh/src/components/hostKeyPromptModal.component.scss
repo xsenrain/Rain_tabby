@@ -18,11 +18,12 @@
     i {
         display: grid;
         place-items: center;
-        flex: 0 0 42px;
-        height: 42px;
-        border-radius: 12px;
-        background: color-mix(in srgb, #ecac55 22%, var(--apple-field));
-        color: var(--theme-fg);
+        flex: 0 0 54px;
+        height: 54px;
+        border-radius: 15px;
+        background: linear-gradient(145deg, #f4b361, #cb7c1e);
+        color: #fff;
+        font-size: 23px;
     }
 
     small { color: var(--apple-muted); }
@@ -30,19 +31,38 @@
 
 .host-key-fingerprints {
     margin: 0;
-    background: var(--apple-field);
+    background: var(--apple-panel);
     border: 1px solid var(--apple-line);
     border-radius: 10px;
 }
 
 .host-key-entry {
     padding: 10px 12px;
+    display: grid;
+    grid-template-columns: minmax(120px, 40%) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
     & + & { border-top: 1px solid var(--apple-line); }
-    dt { font-size: 12px; margin-bottom: 4px; }
-    dd { margin: 0; }
+    dt { font-size: 12px; }
+    dd { margin: 0; text-align: right; }
     code {
         color: inherit;
         overflow-wrap: anywhere;
         user-select: text;
     }
+}
+
+@media (max-width: 400px) {
+    .host-key-entry { grid-template-columns: minmax(0, 1fr); }
+    .host-key-entry dd { text-align: start; }
+}
+
+::ng-deep .apple-host-key-window .modal-dialog {
+    --bs-modal-width: min(528px, 95vw);
+    .modal-content { background: var(--theme-bg); }
+}
+
+::ng-deep .apple-ssh-auth-window .modal-dialog {
+    --bs-modal-width: min(422px, 95vw);
+    .modal-content { background: var(--theme-bg); }
 }
