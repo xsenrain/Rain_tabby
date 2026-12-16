@@ -46,11 +46,20 @@ profile-icon {
         .input-group { min-width: min(100%, 160px); flex: 1 1 160px; }
         > button { flex: none; white-space: nowrap; }
         > button i { margin-right: 6px; }
-        .input-group-text { border-color: var(--apple-line); background: var(--apple-field); }
+        .input-group-text {
+            color: var(--apple-muted);
+            background: var(--apple-panel);
+            border-color: var(--apple-line);
+            border-inline-end: 0;
+        }
+        .form-control {
+            background-color: var(--apple-panel);
+            border-inline-start: 0;
+        }
         > .d-inline-block { margin-inline-start: 0 !important; }
     }
     .collapse-container {
-        padding: 5px !important;
+        padding: 6px 10px !important;
         border: 1px solid var(--apple-line);
         border-radius: 12px;
         background: var(--apple-panel);
@@ -67,9 +76,14 @@ profile-icon {
         .badge { font-size: 10px; }
     }
     .profile-group-row {
-        font-weight: 600;
+        font-weight: 650;
         color: var(--theme-fg);
         profile-icon { color: var(--apple-blue); }
+    }
+    .profile-settings-row + .profile-group-row,
+    .profile-settings-row + .ps-4 {
+        margin-top: 4px;
+        border-top: 1px solid var(--apple-line);
     }
     .profile-row-actions { opacity: 1; }
     .profile-settings-name, .profile-settings-description {
@@ -77,8 +91,19 @@ profile-icon {
         text-overflow: ellipsis;
     }
     .profile-settings-name { min-width: 1.5em; }
-    .profile-settings-description { font-size: 12px; }
+    .profile-settings-description {
+        flex: 0 1 auto;
+        font-size: 12px;
+    }
+    @container (min-width: 820px) {
+        .profile-settings-row .profile-settings-description {
+            margin-inline-start: auto !important;
+            padding-inline: 10px;
+        }
+        .profile-settings-row .profile-settings-description + .me-auto { margin-inline-end: 0 !important; }
+    }
     @container (max-width: 580px) {
+        .collapse-container { padding-inline: 5px !important; }
         .profile-actions > button { flex: 1 0 auto; }
         .profile-settings-row { padding-inline-start: 8px !important; }
         .profile-settings-description { display: none; }

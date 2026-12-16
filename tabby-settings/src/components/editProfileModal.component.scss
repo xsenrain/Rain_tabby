@@ -301,6 +301,49 @@
         }
         > .form-line { min-height: 52px; }
         > .form-line + .form-line { margin-top: 6px; }
+
+        // Group adjacent switches and numeric/text settings without moving controls.
+        > .form-line:has(> toggle, > input.form-control) {
+            min-height: 44px;
+            margin-top: 0 !important;
+            padding: 7px 12px;
+            border-radius: 11px;
+            gap: 10px;
+
+            > .header { min-width: 0; }
+            .description { font-size: 12px; line-height: 1.4; }
+            > .form-control { flex: 0 0 clamp(96px, 31%, 176px); min-width: 0; }
+        }
+        > .form-line:has(> toggle):has(+ .form-line > toggle),
+        > .form-line:has(> input.form-control):has(+ .form-line > input.form-control) {
+            border-end-start-radius: 0;
+            border-end-end-radius: 0;
+        }
+        > .form-line:has(> toggle) + .form-line:has(> toggle),
+        > .form-line:has(> input.form-control) + .form-line:has(> input.form-control) {
+            border-start-start-radius: 0;
+            border-start-end-radius: 0;
+            border-block-start: 0;
+        }
+        > .form-line:has(> toggle) + .form-line:has(> input.form-control),
+        > .form-line:has(> input.form-control) + .form-line:has(> toggle) {
+            margin-top: 14px !important;
+        }
+
+        > .form-line:has(> .w-75 > div > checkbox) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 6px;
+        }
+        > .form-line > .w-75:has(> div > checkbox) {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+            gap: 2px 9px;
+            width: 100% !important;
+            overflow-wrap: anywhere;
+            font-family: var(--bs-font-monospace);
+            font-size: 12px;
+        }
     }
 
     .ssh-address-fields {

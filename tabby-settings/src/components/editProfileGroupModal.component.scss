@@ -1,5 +1,12 @@
 .apple-group-header, .apple-group-body, .apple-group-footer {
-    padding: 16px 22px;
+    padding: 15px 22px;
+}
+
+.apple-group-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
 }
 
 .apple-group-body {
@@ -20,7 +27,7 @@
     .group-palette {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: clamp(8px, 1vw, 13px);
         margin-bottom: 8px;
     }
 
@@ -40,7 +47,7 @@
     }
 
     .apple-group-providers {
-        background: var(--apple-field);
+        background: var(--apple-panel);
         border: 1px solid var(--apple-line);
         border-radius: 14px;
         margin: 10px 0 2px;

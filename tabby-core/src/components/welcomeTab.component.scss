@@ -93,7 +93,16 @@
     font-size: 13px;
 
     & + & { border-top: 1px solid var(--apple-line); }
-    select { width: min(132px, 60%); padding-block: 5px; font-size: 13px; }
+    select { width: min(118px, 60%); padding-block: 5px; font-size: 13px; }
+    toggle {
+        padding-inline-end: 0;
+
+        ::ng-deep .form-switch .form-check-input {
+            width: 37px;
+            height: 22px;
+            margin-inline-start: -37px;
+        }
+    }
     small {
         display: block;
         color: var(--apple-muted);
@@ -110,8 +119,8 @@
 .apple-welcome-modes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 8px;
+    gap: clamp(8px, 1.5vw, 16px);
+    margin-top: 10px;
 }
 
 .apple-welcome-mode {
@@ -124,7 +133,7 @@
     font-size: 12px;
     text-align: center;
 
-    > span { display: block; margin-top: 6px; }
+    > span { display: block; margin-top: 7px; }
     &[aria-pressed='true'] .apple-welcome-sample { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
     &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 4px; }
 
@@ -156,7 +165,8 @@
 }
 
 .btn-primary.apple-welcome-start {
-    margin-top: 30px;
+    margin-top: 34px;
     min-width: 80px;
-    padding: 6px 13px;
+    padding: 5px 12px;
+    box-shadow: 0 2px 4px #007aff26;
 }

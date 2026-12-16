@@ -13,11 +13,11 @@
         gap: 6px;
         align-items: stretch;
         min-width: 0;
-        padding: 5px;
+        padding: 6px;
         margin: 0;
-        border: 1px solid var(--apple-line);
-        border-radius: 10px;
-        background: var(--apple-panel);
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: transparent;
         color: var(--theme-fg);
         font-size: 12px;
         font-weight: 500;
@@ -31,8 +31,9 @@
     .mode-preview {
         display: flex;
         min-height: clamp(42px, 8vw, 92px);
-        padding: 8px 10%;
-        border-radius: 6px;
+        padding: 10px 8%;
+        border-radius: 8px;
+        @container (max-width: 580px) { padding: 5px 8%; }
         background: linear-gradient(140deg, #c0e9fc, #5796ee 52%, #6659aa);
         .mode-window {
             display: flex;
@@ -108,11 +109,15 @@
         min-height: 50px;
         gap: 7px;
         margin-inline: 0 !important;
-        padding: 9px 12px;
+        padding: 9px clamp(9px, 1.6cqw, 18px);
         border: 1px solid var(--apple-line);
         background-color: var(--apple-panel);
 
         + .form-line { border-top: 0; }
+        &:has(+ .form-line) {
+            border-bottom-color: transparent;
+            background: linear-gradient(var(--apple-line), var(--apple-line)) center bottom / calc(100% - 2 * clamp(9px, 1.6cqw, 18px)) 1px no-repeat var(--apple-panel);
+        }
         &:not(.form-line + .form-line) { border-radius: 10px 10px 0 0; }
         &:not(:has(+ .form-line)) {
             border-bottom-left-radius: 10px;

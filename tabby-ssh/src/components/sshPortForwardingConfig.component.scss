@@ -1,3 +1,5 @@
+@use '../../../tabby-core/src/appleCloseButton' as apple-close;
+
 .apple-forwards,
 .apple-forward-form {
     display: grid;
@@ -85,6 +87,7 @@
 ::ng-deep .apple-port-forwarding-window {
     .apple-forward-header, .apple-forward-body, .apple-forward-footer { padding: 16px 22px; }
     .apple-forward-header, .apple-forward-footer { border-color: var(--apple-line); }
+    .apple-forward-header .btn-close { @include apple-close.icon; }
     .apple-forward-form > .d-flex {
         border-top: 1px solid var(--apple-line);
         margin-top: 1px;

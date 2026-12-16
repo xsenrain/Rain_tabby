@@ -42,17 +42,18 @@
     min-width: 0;
     justify-content: flex-start;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
 }
 
 .apple-hotkey {
     display: inline-flex;
     align-items: stretch;
-    border: 1px solid var(--apple-line);
+    border: 1px solid transparent;
     border-radius: 7px;
     max-width: 100%;
     min-width: 0;
 
+    &:hover, &:focus-within { border-color: var(--apple-line); }
     &.duplicate { border-color: var(--bs-danger); }
 }
 
@@ -74,10 +75,10 @@
     min-width: 0;
     padding: 2px 4px;
 
-    .key-chord { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+    .key-chord { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
     .key-chord + .key-chord { padding-inline-start: 4px; border-inline-start: 1px solid var(--apple-line); }
     kbd {
-        background: var(--apple-field);
+        background: color-mix(in srgb, var(--apple-raised) 72%, var(--apple-panel));
         border: 1px solid var(--apple-line);
         color: var(--theme-fg);
         padding: 1px 5px;

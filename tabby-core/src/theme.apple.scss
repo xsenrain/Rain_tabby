@@ -624,3 +624,78 @@ body:not(.light-theme) :is(.apple-host-key-window, .apple-sftp-action-window, .a
         color: #fff;
     }
 }
+
+// Match the opaque concept dialog surfaces without changing modal structure or interactions.
+:is(.apple-command-palette-window, .apple-profile-template-window, .apple-profile-rename-window, .apple-profile-form-window:has(.apple-group-header)) {
+    .modal-content {
+        --bs-modal-bg: var(--theme-bg);
+        background: var(--theme-bg);
+        border: 1px solid var(--apple-line);
+        border-radius: 19px;
+    }
+
+    :is(.modal-header, .modal-footer) {
+        border-color: var(--apple-line);
+        border-style: solid;
+    }
+
+    .modal-header {
+        border-width: 0 0 1px;
+
+        .btn-close {
+            opacity: .75;
+            &:hover, &:focus-visible { opacity: 1; }
+        }
+    }
+
+    .modal-footer {
+        border-width: 1px 0 0;
+        flex-wrap: wrap;
+
+        .btn {
+            min-width: 78px;
+            min-height: 32px;
+            padding: 4px 12px;
+        }
+    }
+}
+
+body:not(.light-theme) :is(.apple-profile-template-window, .apple-profile-rename-window, .apple-profile-form-window:has(.apple-group-header)) .modal-header .btn-close {
+    filter: invert(1);
+}
+
+.apple-profile-rename-window {
+    .ssh-auth-header h5 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.65;
+    }
+
+    .ssh-auth-body input.form-control {
+        &:focus { box-shadow: 0 0 0 3px var(--apple-highlight); }
+    }
+}
+
+.apple-profile-template-window .modal-content {
+    max-height: min(565px, calc(100vh - 2 * var(--bs-modal-margin)));
+    max-height: min(565px, calc(100dvh - 2 * var(--bs-modal-margin)));
+}
+
+@media (min-height: 600px) {
+    .apple-command-palette-window > .modal-dialog { padding-block-end: min(128px, 16vh); }
+}
+
+// Scope backdrop blur to the four surfaces; never alter other dialogs or desktop overlays.
+ngb-modal-backdrop.show:has(
+    + :is(.apple-command-palette-window, .apple-profile-template-window, .apple-profile-rename-window).show,
+    + .apple-profile-form-window.show .apple-group-header
+) {
+    --bs-backdrop-opacity: 1;
+    --bs-backdrop-bg: #080b124f;
+    backdrop-filter: blur(4px);
+
+    @media (prefers-reduced-transparency: reduce) {
+        --bs-backdrop-bg: #080b127a;
+        backdrop-filter: none;
+    }
+}

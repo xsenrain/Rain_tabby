@@ -114,9 +114,13 @@
 
     .settings-search {
         position: relative;
-        margin-bottom: 15px;
+        margin-bottom: 18px;
         > i { position: absolute; top: 10px; left: 11px; color: var(--apple-muted); font-size: 13px; pointer-events: none; }
-        > input { height: 34px; padding-left: 32px; }
+        > input {
+            height: 34px;
+            padding-left: 32px;
+            background-color: color-mix(in srgb, var(--apple-raised) 74%, var(--apple-panel));
+        }
     }
     .settings-no-matches { padding: 4px 9px; color: var(--apple-muted); font-size: 12px; }
 
@@ -211,7 +215,7 @@
     .settings-application {
         display: flex;
         flex-direction: column;
-        .settings-page-title { font-size: 25px; font-weight: 650; margin-bottom: 16px; }
+        .settings-page-title { font-size: 25px; font-weight: 650; margin-bottom: 20px; }
         .application-intro {
             display: contents;
             > * { width: 100%; padding-inline: 0; }
@@ -222,14 +226,14 @@
             grid-template-columns: 60px minmax(0, 1fr) auto;
             align-items: center;
             gap: 2px 14px;
-            min-height: 96px;
-            padding: 15px 20px;
+            min-height: 102px;
+            padding: 16px 20px;
             margin-bottom: 18px;
             border: 1px solid var(--apple-line);
             border-radius: 12px;
             background: var(--apple-panel);
             .tabby-logo { grid-area: 1 / 1 / 3; margin: 0 !important; }
-            .tabby-title { grid-area: 1 / 2; align-self: end; margin: 0; font-size: 19px; font-weight: 650; }
+            .tabby-title { grid-area: 1 / 2; align-self: end; margin: 0; color: var(--theme-fg); font-size: 19px; font-weight: 650; }
             div.text-muted { grid-area: 2 / 2; align-self: start; font-size: 12px; }
             .btn { grid-area: 1 / 3 / 3; margin: 0 !important; }
         }
@@ -250,6 +254,10 @@
             background-color: var(--apple-panel);
             border: 1px solid var(--apple-line);
             & + .form-line { border-top-width: 0; }
+            &:has(+ .form-line) {
+                border-bottom-color: transparent;
+                background: linear-gradient(var(--apple-line), var(--apple-line)) center bottom / calc(100% - 36px) 1px no-repeat var(--apple-panel);
+            }
             &.general-first { border-radius: 12px 12px 0 0; }
             &.general-last, &:not(:has(+ .form-line)) { border-radius: 0 0 12px 12px; }
         }
@@ -266,11 +274,48 @@
             background: transparent;
             color: var(--theme-fg);
             min-height: 46px;
-            & + .link-card { border-top: 1px solid var(--apple-line); }
-            &:hover { background: var(--apple-hover); }
+            & + .link-card { border-top: 1px solid transparent; }
+            &:not(:last-child) {
+                background-image: linear-gradient(var(--apple-line), var(--apple-line));
+                background-position: center bottom;
+                background-repeat: no-repeat;
+                background-size: calc(100% - 26px) 1px;
+            }
+            &:hover { background-color: var(--apple-hover); }
             > i { color: var(--apple-blue); }
             > .about-end { margin-left: auto; color: var(--apple-muted); font-size: 11px; }
             small { display: block; margin-top: 4px; }
+        }
+    }
+
+    // Keep the existing section headings in flow, with only the rows on the card.
+    @container (min-width: 621px) {
+        ::ng-deep .apple-preference-group[data-preference-group]:not([data-preference-group='font']):not([data-preference-group='display']):not([data-preference-group='custom-css']):has(> h3) {
+            position: relative;
+            isolation: isolate;
+            background: transparent;
+            border-color: transparent;
+            padding-inline: 18px;
+
+            &::before {
+                content: '';
+                position: absolute;
+                z-index: -1;
+                inset: 25px -1px -1px;
+                border: 1px solid var(--apple-line);
+                border-radius: 12px;
+                background: var(--apple-panel);
+                pointer-events: none;
+            }
+
+            > h3 {
+                min-height: 25px;
+                margin-inline: -16px !important;
+                padding-top: 0;
+                color: var(--theme-fg);
+                font-size: 13px;
+                line-height: 1.4;
+            }
         }
     }
 

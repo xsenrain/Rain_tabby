@@ -6,7 +6,7 @@
     background: var(--apple-panel);
     border: 1px solid var(--apple-line);
     border-radius: 12px;
-    padding: 0 14px;
+    padding: 0 clamp(9px, 1.7cqw, 18px);
 }
 
 .hotkey-row {
@@ -15,7 +15,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 5px 10px;
-    min-height: 44px;
+    min-height: 46px;
     padding: 7px 0;
     & + .hotkey-row { border-top: 1px solid var(--apple-line); }
 }
@@ -26,6 +26,7 @@
     border: 0;
     border-radius: 5px;
     text-align: start;
+    font-weight: 550;
     overflow-wrap: anywhere;
     max-width: 100%;
     padding: 2px 3px;
@@ -40,7 +41,12 @@
         .input-group-text {
             color: var(--apple-muted);
             border-color: var(--apple-line);
-            background: var(--apple-field);
+            background: var(--apple-panel);
+            border-inline-end: 0;
+        }
+        .form-control {
+            background-color: var(--apple-panel);
+            border-inline-start: 0;
         }
     }
 }

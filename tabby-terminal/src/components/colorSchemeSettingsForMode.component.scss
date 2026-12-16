@@ -38,7 +38,8 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
-        margin-bottom: 20px;
+        padding-top: 7px;
+        margin-bottom: 23px;
 
         .scheme-search {
             width: auto;
@@ -59,12 +60,35 @@
         }
     }
 
-    .scheme-search, .scheme-search * { min-height: 32px; }
+    .scheme-search {
+        border-radius: 9px;
 
-    .scheme-search .input-group-text {
-        color: var(--apple-muted);
-        background: var(--apple-field);
-        border-color: var(--apple-line);
+        &:focus-within {
+            outline: 2px solid var(--apple-blue);
+            outline-offset: 1px;
+        }
+
+        .input-group-text, .form-control {
+            height: 34px;
+            min-height: 0;
+            padding-block: 4px;
+            background: var(--apple-hover);
+            border-color: var(--apple-line);
+        }
+
+        .input-group-text {
+            padding-inline: 11px 4px;
+            border-inline-end: 0;
+            color: var(--apple-muted);
+            font-size: 12px;
+        }
+
+        .form-control {
+            padding-inline-start: 5px;
+            border-inline-start: 0;
+            font-size: 13px;
+            &:focus { box-shadow: none; }
+        }
     }
     .palette-editor { margin-top: 12px; }
     .palette-editor > h4 { font-size: 16px; font-weight: 650; }
@@ -90,11 +114,15 @@
         background: var(--apple-panel);
         border: 1px solid var(--apple-line);
         border-radius: 12px;
-        padding: 13px 14px 12px;
+        padding: 15px 14px;
         margin: 0;
         &:hover { background: var(--apple-hover); }
         &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
-        &.active { border-color: var(--apple-blue); background: var(--apple-highlight); }
+        &.active {
+            border-color: var(--apple-blue);
+            background: var(--apple-highlight);
+            box-shadow: inset 0 0 0 1px var(--apple-blue);
+        }
         color-scheme-preview { margin: 0; }
         color-scheme-preview ::ng-deep .preview {
             min-height: 74px;

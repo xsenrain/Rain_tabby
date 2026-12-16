@@ -1,3 +1,5 @@
+@use '../../../tabby-core/src/appleCloseButton' as apple-close;
+
 .sftp-action-header,
 .sftp-action-footer {
     padding: 15px 21px;
@@ -7,6 +9,8 @@
 .sftp-action-body {
     padding: 18px 21px;
 }
+
+.sftp-action-header .btn-close { @include apple-close.icon; }
 
 .sftp-target-path {
     color: var(--apple-muted);

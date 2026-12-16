@@ -1,3 +1,5 @@
+@use '../appleCloseButton' as apple-close;
+
 .ssh-auth-header,
 .ssh-auth-footer {
     padding: 16px 22px;
@@ -34,3 +36,10 @@
 }
 
 .ssh-auth-options:empty { display: none; }
+
+.ssh-auth-header .btn-close { @include apple-close.icon; }
+
+::ng-deep .apple-ssh-auth-window .modal-dialog {
+    --bs-modal-width: min(422px, 95vw);
+    .modal-content { background: var(--theme-bg); }
+}

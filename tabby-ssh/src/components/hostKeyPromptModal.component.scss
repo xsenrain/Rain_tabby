@@ -1,3 +1,5 @@
+@use '../../../tabby-core/src/appleCloseButton' as apple-close;
+
 .apple-host-key-header,
 .apple-host-key-footer {
     padding: 16px 22px;
@@ -62,7 +64,4 @@
     .modal-content { background: var(--theme-bg); }
 }
 
-::ng-deep .apple-ssh-auth-window .modal-dialog {
-    --bs-modal-width: min(422px, 95vw);
-    .modal-content { background: var(--theme-bg); }
-}
+.apple-host-key-header .btn-close { @include apple-close.icon; }

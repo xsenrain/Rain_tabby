@@ -460,3 +460,51 @@ ngb-modal-window .modal-dialog:has(.management-dialog) {
         > small { margin-top: 4px; }
     }
 }
+
+/* Keep management card rhythm and right edges consistent with the reference. */
+.apple-vault, .apple-sync {
+    .management-page-title { margin-block-end: 21px; }
+    .management-section-label { margin-block-start: 20px; }
+    .management-control-row > toggle { margin-inline-end: -1px; }
+}
+
+.apple-vault {
+    .management-summary > .btn {
+        min-height: 32px;
+        border: 1px solid var(--apple-line);
+        border-radius: 9px;
+        padding: 4px 12px;
+        white-space: normal;
+    }
+    .management-row-button > i { inline-size: 20px; text-align: center; }
+    .management-secret-options .btn {
+        min-inline-size: 36px;
+        min-block-size: 32px;
+        border-radius: 8px;
+        &:hover { background: var(--apple-hover); color: var(--theme-fg); }
+        &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 1px; }
+    }
+}
+
+.apple-sync .management-remote-actions {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+}
+
+@media (max-width: 720px) {
+    .apple-vault, .apple-sync {
+        .management-card { padding-inline: 14px; }
+        .management-control-row { gap: 8px; }
+    }
+    .apple-sync .management-field-control { flex: 1 1 190px; }
+}
+
+.management-plugin-page .accordion-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+ngb-modal-window .modal-dialog:has(.management-dialog) {
+    .modal-footer { row-gap: 8px; }
+}
