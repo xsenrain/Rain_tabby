@@ -2,6 +2,26 @@
 
 按时间倒序记录。点击提交号可查看代码差异。仅撤销功能时保留此记录和项目开发约定。
 
+## 2026-12-16 · Apple Design 第 2.5 阶段：主界面与终端工具栏
+
+| 提交 | 范围 |
+| --- | --- |
+| [1b85517c4](https://github.com/xsenrain/Rain_tabby/commit/1b85517c42c4a8dee4c6f8afb2ebe80556bcb885) | 对齐起始页标签、会话栏开关、标签和工具栏；补齐传输入口、状态文字和回归测试 |
+| [fae484277](https://github.com/xsenrain/Rain_tabby/commit/fae484277347ea9e151f53a43f7a7e4e38aa81f9) | 起始页波纹、按实际配置显示快捷键、会话树线条图标 |
+| [af935c7de](https://github.com/xsenrain/Rain_tabby/commit/af935c7dec82f030c0d133f794f8c3754deda841) | 本轮修改前基线 |
+
+Apple Design 继续为可选主题。会话树保持 29 像素单行，标签编号和图标选项独立。窄窗打开标签时滚入可视区，收展会话栏不抢终端输入焦点。SSH、Telnet 和串口现有工具栏接入实际查找、向右分屏和更多操作，原主题与本地终端保留原有工具布局。文件传输菜单补充空状态、操作标签和清空前的任务快照，不取消确认时新到的任务。
+
+### 验证与限制
+
+- 本机 Windows 全量开发编译及本批改动模块复编译通过；Webpack 有 Sass 弃用、未使用测试源等警告。31 项 SSH 测试、110 项单元测试及 ESLint 通过。
+- Electron 43.7.0 使用隔离配置，124 项断言通过：440/670/940/1280 像素宽度、四个标签位置、深浅与默认主题、活动标签滚入、侧栏焦点、标签关闭、查找、分屏和菜单。使用本机回环 SSH/Telnet、SFTP 列目录及模拟传输任务检查界面；未连接实际远端、真实串口或运行上传下载，并未测试 Windows 标题栏物理按钮、安装器及其他系统。
+- 概念对照确认起始页卡片较窄、背景蓝光更淡；SSH 保留实际终端配色、连接状态和工作目录提示。SFTP 仍是底部面板，不是概念中的右侧并排；设置中心不在本轮。未打包、发布、创建标签或替换安装。
+
+### 回退方式
+
+仅恢复外观时，在“设置 → 窗口 → 主题”选择“依照配色方案”。回退代码时，从干净工作区依次执行 `git revert --no-edit 1b85517c42c4a8dee4c6f8afb2ebe80556bcb885` 和（若也需撤销起始页与会话树）`git revert --no-edit fae484277347ea9e151f53a43f7a7e4e38aa81f9`。保留更改记录，复测后推送。
+
 ## 2026-12-15 · Apple Design 前两阶段 Windows x64 测试包
 
 构建基线 [e07dc22dc](https://github.com/xsenrain/Rain_tabby/commit/e07dc22dc900ed5d3a94b763346ef4952bd02df2)，包含 [bdef17366](https://github.com/xsenrain/Rain_tabby/commit/bdef17366e7b273ed2c4f675d837e7d0fcecfbe5) 和 [7a31360a4](https://github.com/xsenrain/Rain_tabby/commit/7a31360a48c136d7d72f24256182b66d1872fc62)。记录提交标题为“docs: 记录 Apple Design 测试包与概念图对照结果”。沿用 0.4.0，在“设置 → 窗口 → 主题”选择 Apple Design。仅本地打包，未签名，未发布或创建标签。
