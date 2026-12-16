@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import ts from 'typescript'
 import { firstBy } from 'thenby'
+import { startPageShortcut } from '../src/components/startPage.util.ts'
 
 function loadMethod (file, className, name, bindings = {}) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8')
@@ -15,7 +16,7 @@ function loadMethod (file, className, name, bindings = {}) {
     return new Function(...Object.keys(bindings), code)(...Object.values(bindings))
 }
 class SplitTab {}
-const Probe = loadMethod('../src/services/commands.service.ts', 'CommandService', 'showSelector', { SplitTabComponent: SplitTab, firstBy })
+const Probe = loadMethod('../src/services/commands.service.ts', 'CommandService', 'showSelector', { SplitTabComponent: SplitTab, firstBy, startPageShortcut })
 const { getActiveContexts } = loadMethod('../src/services/commands.service.ts', 'CommandService', 'getActiveContexts', { SplitTabComponent: SplitTab }).prototype
 
 function deferred () {
@@ -24,12 +25,13 @@ function deferred () {
     return { promise, resolve, reject }
 }
 
-function fixture () {
+function fixture (appearance = { theme: 'Default' }, hotkeys = {}) {
     const discovered = deferred(), closed = deferred()
     const calls = { discoveries: 0, modals: [] }
     const selector = { active: false, show: (...args) => { calls.modals.push(args); return closed.promise } }
     const service = Object.assign(new Probe(), {
         selector, app: { activeTab: null }, translate: { instant: s => s }, getActiveContexts,
+        config: { store: { appearance, hotkeys } },
         getCommandsWithContexts: async contexts => { calls.discoveries++; calls.contexts = contexts; return discovered.promise },
     })
     return { service, selector, discovered, closed, calls }
@@ -42,13 +44,28 @@ test('coalesces requests while discovery is pending and while the palette is ope
     const command = { label: 'Run', fullLabel: 'Run it', icon: 'icon', run: () => {} }
     f.discovered.resolve([command])
     await new Promise(resolve => setImmediate(resolve))
-    assert.deepEqual(f.calls.modals, [['Commands', [{ name: 'Run it', callback: command.run, icon: 'icon' }]]])
+    assert.deepEqual(f.calls.modals, [['Commands', [{ name: 'Run it', callback: command.run, icon: 'icon', shortcut: undefined }], 'standard']])
     await f.service.showSelector()
     assert.equal(f.calls.discoveries, 1)
     f.closed.resolve()
     await first
     await f.service.showSelector()
     assert.equal(f.calls.discoveries, 2)
+})
+
+test('Apple command palette preserves real commands and formats only configured bindings', async () => {
+    const f = fixture({ theme: 'Apple Design' }, { terminal: { open: [['Ctrl-J', 'Ctrl-K']] } })
+    const run = () => {}
+    f.discovered.resolve([{ label: 'Open', hotkey: 'terminal.open', run }, { label: 'Settings', run }])
+    f.closed.resolve()
+    await f.service.showSelector()
+    const [[title, options, appearance]] = f.calls.modals
+    assert.equal(title, 'Commands')
+    assert.equal(appearance, 'command-palette')
+    assert.equal(options[0].name, 'Open')
+    assert.equal(options[0].callback, run)
+    assert.equal(options[0].shortcut, 'Ctrl + J  Ctrl + K')
+    assert.equal(options[1].shortcut, '')
 })
 
 test('releases the pending request after discovery fails', async () => {

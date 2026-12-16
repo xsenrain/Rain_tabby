@@ -16,6 +16,8 @@ export class SelectorModalComponent<T> {
     @Input() filter = ''
     @Input() name: string
     @Input() selectedIndex = 0
+    @Input() profileTemplates = false
+    @Input() commandPalette = false
     hasGroups = false
     @ViewChildren('item') itemChildren: QueryList<ElementRef>
     private preventEdit: boolean
@@ -30,6 +32,13 @@ export class SelectorModalComponent<T> {
     }
 
     @HostListener('keydown', ['$event']) onKeyDown (event: KeyboardEvent): void {
+        if ((this.profileTemplates || this.commandPalette) && event.isComposing) {
+            return
+        }
+        const templateButton = this.profileTemplates && event.target instanceof HTMLButtonElement
+        if (templateButton && !(event.target as HTMLElement).closest('.profile-template-option') && event.key !== 'Escape') {
+            return
+        }
         if (event.key === 'Escape') {
             this.close()
         } else if (this.filteredOptions.length > 0) {
@@ -46,6 +55,9 @@ export class SelectorModalComponent<T> {
                 this.selectedIndex++
                 event.preventDefault()
             } else if (event.key === 'Enter') {
+                if (templateButton || !this.filteredOptions[this.selectedIndex]) {
+                    return
+                }
                 this.selectOption(this.filteredOptions[this.selectedIndex])
             } else if (event.key === 'Backspace' && !this.preventEdit) {
                 if (this.canEditSelected()) {
@@ -59,8 +71,12 @@ export class SelectorModalComponent<T> {
 
             this.selectedIndex = (this.selectedIndex + this.filteredOptions.length) % this.filteredOptions.length
 
-            Array.from(this.itemChildren)[this.selectedIndex]?.nativeElement.scrollIntoView({
-                behavior: 'smooth',
+            const selected = Array.from(this.itemChildren)[this.selectedIndex]?.nativeElement
+            if (templateButton && (event.key.startsWith('Arrow') || event.key.startsWith('Page'))) {
+                selected?.focus({ preventScroll: true })
+            }
+            selected?.scrollIntoView({
+                behavior: this.profileTemplates ? 'auto' : 'smooth',
                 block: 'nearest',
             })
         }

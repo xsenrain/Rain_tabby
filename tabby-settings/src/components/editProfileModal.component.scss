@@ -50,3 +50,119 @@
     height: 35px;
     width: 50px;
 }
+
+.apple-edit-header, .apple-edit-body, .apple-edit-footer {
+    padding: 16px 22px;
+}
+
+.apple-edit-body {
+    .edit-profile-meta {
+        label { margin-bottom: 5px; color: var(--apple-muted); }
+    }
+
+    .edit-profile-provider {
+        border-inline-start: 1px solid var(--apple-line);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .apple-edit-body .edit-profile-provider {
+        border-inline-start: none;
+        border-block-start: 1px solid var(--apple-line);
+        padding-top: 14px;
+    }
+}
+
+.apple-edit-kind {
+    margin-inline: 12px auto;
+    color: var(--apple-muted);
+}
+
+.apple-profile-icon-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 11px;
+    width: 100%;
+    border: 1px solid var(--apple-line);
+    border-radius: 8px;
+    color: var(--theme-fg);
+    background: var(--apple-field);
+    text-align: start;
+
+    & > i:last-child {
+        margin-inline-start: auto;
+        color: var(--apple-muted);
+    }
+
+    &:hover { background: var(--apple-hover); }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 1px; }
+}
+
+.apple-icon-header, .apple-icon-body, .apple-icon-footer {
+    padding: 16px 22px;
+}
+
+.profile-icon-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 7px;
+    padding: 2px;
+    margin-top: 12px;
+    max-height: min(32vh, 220px);
+    overflow: auto;
+}
+
+.profile-icon-option {
+    min-height: 36px;
+    border: 1px solid var(--apple-line);
+    border-radius: 8px;
+    background: var(--apple-field);
+    color: var(--theme-fg);
+
+    &:hover { background: var(--apple-hover); }
+    &[aria-pressed="true"] { border-color: var(--apple-blue); background: var(--apple-highlight); }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+}
+
+.profile-icon-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-icon-swatch {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    color: #fff;
+    background: var(--profile-swatch-color, #778498);
+
+    &[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--apple-panel), 0 0 0 3px var(--apple-blue); }
+    &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 3px; }
+}
+
+.apple-icon-options > summary { cursor: pointer; color: var(--apple-muted); }
+
+:host(.apple-profile-form-modal) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+
+    .apple-edit-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+// ng-bootstrap portals the typeahead popup to body in these dialogs so it
+// cannot be clipped when a field is near the scrollable body edge.
+::ng-deep body:has(.apple-profile-form-window.show) > ngb-typeahead-window {
+    z-index: 1080;
+}

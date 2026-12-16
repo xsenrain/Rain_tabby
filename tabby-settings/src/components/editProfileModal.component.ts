@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Observable, OperatorFunction, debounceTime, map, distinctUntilChanged } from 'rxjs'
-import { Component, Input, ViewChild, ViewContainerRef, ComponentFactoryResolver, Injector } from '@angular/core'
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
-import { PartialProfileGroup, Profile, ProfileProvider, ProfileSettingsComponent, ProfilesService, TAB_COLORS, ProfileGroup, ConnectableProfileProvider, FullyDefined, ConfigProxy } from 'tabby-core'
+import { Component, Input, ViewChild, ViewContainerRef, ComponentFactoryResolver, Injector, TemplateRef, HostBinding } from '@angular/core'
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap'
+import { ConfigService, PartialProfileGroup, Profile, ProfileProvider, ProfileSettingsComponent, ProfilesService, TAB_COLORS, ProfileGroup, ConnectableProfileProvider, FullyDefined, ConfigProxy } from 'tabby-core'
+
+import { PROFILE_MODAL_TYPEAHEAD } from './profileModalTypeahead'
 
 const iconsData = require('../../../tabby-core/src/icons.json')
 const iconsClassList = Array.from(Object.keys(iconsData)).sort().map(
@@ -11,14 +13,23 @@ const iconsClassList = Array.from(Object.keys(iconsData)).sort().map(
     ),
 ).flat()
 
+const popularProfileIcons = [
+    'fas fa-desktop', 'fas fa-terminal', 'fas fa-globe', 'fas fa-server', 'far fa-folder', 'far fa-star',
+    'fas fa-cube', 'fas fa-paperclip', 'far fa-keyboard', 'fas fa-cog', 'fas fa-key', 'fas fa-shield-alt',
+    'fas fa-cloud', 'far fa-window-maximize', 'far fa-file-alt', 'fas fa-lock', 'fas fa-code', 'fas fa-bolt',
+    'fas fa-plug', 'fas fa-network-wired', 'fas fa-palette', 'fas fa-exchange-alt', 'fas fa-th-large', 'far fa-sun',
+].filter(icon => iconsClassList.includes(icon))
+
 /** @hidden */
 @Component({
     templateUrl: './editProfileModal.component.pug',
     styleUrls: ['./editProfileModal.component.scss'],
+    providers: [PROFILE_MODAL_TYPEAHEAD],
 })
 export class EditProfileModalComponent<P extends Profile, PP extends ProfileProvider<P>> {
     @Input('profile') partialProfile: P
     @Input() profileProvider: PP
+    @Input() title = 'Edit profile'
     @Input() settingsComponent: new () => ProfileSettingsComponent<P, PP>
     @Input() defaultsMode: 'enabled'|'group'|'disabled' = 'disabled'
     @Input() profileGroup: PartialProfileGroup<ProfileGroup> | undefined
@@ -28,6 +39,12 @@ export class EditProfileModalComponent<P extends Profile, PP extends ProfileProv
     iconBrowserOpen = false
     iconBrowserSearch = ''
     visibleIcons: string[] = iconsClassList
+    readonly iconColors = TAB_COLORS
+    draftIcon: string | null = null
+    draftColor: string | null = null
+    draftIconSearch = ''
+    draftVisibleIcons = popularProfileIcons
+    allDraftIcons = false
 
     protected profile: FullyDefined<P> & ConfigProxy<FullyDefined<P>>
     private settingsComponentInstance?: ProfileSettingsComponent<P, PP>
@@ -37,6 +54,8 @@ export class EditProfileModalComponent<P extends Profile, PP extends ProfileProv
         private componentFactoryResolver: ComponentFactoryResolver,
         private profilesService: ProfilesService,
         private modalInstance: NgbActiveModal,
+        private config: ConfigService,
+        private ngbModal: NgbModal,
     ) {
         if (this.defaultsMode === 'disabled') {
             this.profilesService.getProfileGroups().then(groups => {
@@ -44,6 +63,35 @@ export class EditProfileModalComponent<P extends Profile, PP extends ProfileProv
                 this.profileGroup = groups.find(g => g.id === this.partialProfile.group)
             })
         }
+    }
+
+    @HostBinding('class.apple-profile-form-modal')
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    async openAppleIconPicker (content: TemplateRef<unknown>): Promise<void> {
+        this.draftIcon = this.profile.icon
+        this.draftColor = this.profile.color
+        this.draftIconSearch = ''
+        this.allDraftIcons = false
+        this.filterDraftIcons()
+        const modal = this.ngbModal.open(content, { centered: true, scrollable: true, ariaLabelledBy: 'profile-icon-title' })
+        if (await modal.result.catch(() => false)) {
+            this.profile.icon = this.draftIcon
+            this.profile.color = this.draftColor
+        }
+    }
+
+    filterDraftIcons (): void {
+        const query = this.draftIconSearch.trim().toLowerCase()
+        this.draftVisibleIcons = query
+            ? iconsClassList.filter(icon => icon.toLowerCase().includes(query))
+            : this.allDraftIcons ? iconsClassList : popularProfileIcons
+    }
+
+    get previewProfileIcon (): string {
+        return this.profile.icon && !this.profile.icon.startsWith('<') ? this.profile.icon : 'fas fa-terminal'
     }
 
     colorsAutocomplete = text$ => text$.pipe(

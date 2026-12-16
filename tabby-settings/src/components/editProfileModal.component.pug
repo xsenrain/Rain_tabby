@@ -1,30 +1,34 @@
-.modal-header(*ngIf='defaultsMode === "disabled"')
-    h3.m-0 {{profile.name}}
+.modal-header(*ngIf='defaultsMode === "disabled"', [class.apple-edit-header]='appleDesign')
+    h3#edit-profile-title.m-0 {{appleDesign ? (title | translate) : profile.name}}
+    small.apple-edit-kind(*ngIf='appleDesign') {{profileProvider.name | translate}}
+    button.btn-close(*ngIf='appleDesign', type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
 
-.modal-header(*ngIf='defaultsMode !== "disabled"')
-    h3.m-0(
+.modal-header(*ngIf='defaultsMode !== "disabled"', [class.apple-edit-header]='appleDesign')
+    h3#edit-profile-title.m-0(
         translate='Defaults for {type}',
         [translateParams]='{type: profileProvider.name}'
     )
+    button.btn-close(*ngIf='appleDesign', type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
 
-.modal-body
+.modal-body([class.apple-edit-body]='appleDesign')
     .row
-        .col-12.col-lg-4
+        .col-12.col-lg-4.edit-profile-meta
             .mb-3(*ngIf='defaultsMode === "disabled"')
-                label(translate) Name
-                input.form-control(
+                label(for='edit-profile-name', translate) Name
+                input#edit-profile-name.form-control(
                     type='text',
                     autofocus,
+                    [attr.ngbAutofocus]='appleDesign ? "" : null',
                     [(ngModel)]='profile.name',
                 )
 
             .mb-3(*ngIf='defaultsMode === "disabled"')
-                label(translate) Notes
-                input.form-control(type='text', maxlength='256', [(ngModel)]='profile.notes')
+                label(for='edit-profile-notes', translate) Notes
+                input#edit-profile-notes.form-control(type='text', maxlength='256', [(ngModel)]='profile.notes')
 
             .mb-3(*ngIf='defaultsMode === "disabled"')
-                label(translate) Group
-                input.form-control(
+                label(for='edit-profile-group', translate) Group
+                input#edit-profile-group.form-control(
                     type='text',
                     alwaysVisibleTypeahead,
                     [placeholder]='"Ungrouped"|translate',
@@ -36,15 +40,23 @@
                 )
 
             .mb-3(*ngIf='defaultsMode === "disabled"')
-                label(translate) Icon
-                .input-group
+                label(for='edit-profile-icon', translate) Icon
+                button#edit-profile-icon.apple-profile-icon-trigger(
+                    *ngIf='appleDesign',
+                    type='button',
+                    (click)='openAppleIconPicker(appleIconPicker)'
+                )
+                    profile-icon([icon]='previewProfileIcon', [color]='profile.color')
+                    span.text-truncate(translate) Browse icons
+                    i.fas.fa-chevron-right(aria-hidden='true')
+                .input-group(*ngIf='!appleDesign')
                     button.input-group-text.icon-browser-toggle(
                         type='button',
                         (click)='toggleIconBrowser()',
                         [ngbTooltip]='"Browse icons"|translate'
                     )
                         i.fas.fa-ellipsis-h
-                    input.form-control(
+                    input#edit-profile-icon.form-control(
                         type='text',
                         alwaysVisibleTypeahead,
                         [(ngModel)]='profile.icon',
@@ -57,7 +69,7 @@
                             [color]='profile.color'
                         )
 
-                .icon-browser(*ngIf='iconBrowserOpen')
+                .icon-browser(*ngIf='!appleDesign && iconBrowserOpen')
                     input.form-control.form-control-sm.icon-browser-search(
                         type='text',
                         [placeholder]='"Search icons"|translate',
@@ -78,22 +90,23 @@
                     i([class]='"fa-fw " + r')
                     ngb-highlight.ms-2([result]='r', [term]='t')
 
-            .form-line
-                .header
-                    .title(translate) Color
+            ng-container(*ngIf='!appleDesign || defaultsMode !== "disabled"')
+                .form-line
+                    .header
+                        .title(translate) Color
 
-            .d-flex.gap-2
-                input.form-control.color-picker(
-                    type='color',
-                    [(ngModel)]='profile.color'
-                )
-                input.form-control(
-                    type='text',
-                    [(ngModel)]='profile.color',
-                    placeholder='#000000',
-                    [ngbTypeahead]='colorsAutocomplete',
-                    [resultFormatter]='colorsFormatter'
-                )
+                .d-flex.gap-2
+                    input.form-control.color-picker(
+                        type='color',
+                        [(ngModel)]='profile.color'
+                    )
+                    input.form-control(
+                        type='text',
+                        [(ngModel)]='profile.color',
+                        placeholder='#000000',
+                        [ngbTypeahead]='colorsAutocomplete',
+                        [resultFormatter]='colorsFormatter'
+                    )
 
             .form-line
                 .header
@@ -121,9 +134,67 @@
                 )
             .mb-4
 
-        .col-12.col-lg-8(*ngIf='this.profileProvider.settingsComponent')
+        .col-12.col-lg-8.edit-profile-provider(*ngIf='this.profileProvider.settingsComponent')
             ng-template(#placeholder)
 
-.modal-footer
-    button.btn.btn-primary((click)='save()', translate) Save
-    button.btn.btn-danger((click)='cancel()', translate) Cancel
+.modal-footer([class.apple-edit-footer]='appleDesign')
+    ng-container(*ngIf='appleDesign; else defaultFooter')
+        button.btn.btn-secondary(type='button', (click)='cancel()', translate) Cancel
+        button.btn.btn-primary(type='button', (click)='save()', translate) Save
+    ng-template(#defaultFooter)
+        button.btn.btn-primary((click)='save()', translate) Save
+        button.btn.btn-danger((click)='cancel()', translate) Cancel
+
+ng-template(#appleIconPicker, let-modal)
+    .modal-header.apple-icon-header
+        h3#profile-icon-title.m-0(translate) Icon and color
+        button.btn-close(type='button', [attr.aria-label]='"Close"|translate', (click)='modal.dismiss()')
+    .modal-body.apple-icon-body
+        input.form-control(
+            type='search',
+            ngbAutofocus,
+            [attr.aria-label]='"Search icons"|translate',
+            [placeholder]='"Search icons"|translate',
+            [(ngModel)]='draftIconSearch',
+            (ngModelChange)='filterDraftIcons()'
+        )
+        .profile-icon-options(*ngIf='draftVisibleIcons.length; else noIcons')
+            button.profile-icon-option(
+                *ngFor='let icon of draftVisibleIcons',
+                type='button',
+                [attr.aria-pressed]='draftIcon === icon',
+                [attr.aria-label]='icon',
+                [title]='icon',
+                (click)='draftIcon = icon'
+            )
+                i([class]='"fa-fw " + icon', aria-hidden='true')
+        ng-template(#noIcons)
+            .text-muted.py-3.text-center(role='status', translate) No matching icons
+        button.btn.btn-link.btn-sm.px-0(
+            *ngIf='!draftIconSearch && !allDraftIcons',
+            type='button',
+            (click)='allDraftIcons = true; filterDraftIcons()',
+            translate
+        ) All icons
+        label.d-block.mb-2.mt-3(for='draft-profile-color', translate) Color
+        .profile-icon-swatches
+            button.profile-icon-swatch(
+                *ngFor='let color of iconColors',
+                type='button',
+                [attr.aria-label]='color.name|translate',
+                [attr.aria-pressed]='(draftColor || null) === color.value',
+                [style.--profile-swatch-color]='color.value',
+                (click)='draftColor = color.value'
+            )
+                i.fas.fa-check(*ngIf='(draftColor || null) === color.value', aria-hidden='true')
+        details.apple-icon-options.mt-3
+            summary(translate) Options
+            label.d-block.mt-2(for='draft-profile-icon', translate) Icon
+            input#draft-profile-icon.form-control(type='text', [(ngModel)]='draftIcon')
+            label.d-block.mt-2(for='draft-profile-color', translate) Color
+            .d-flex.gap-2
+                input.form-control.color-picker(type='color', [attr.aria-label]='"Color"|translate', [(ngModel)]='draftColor')
+                input#draft-profile-color.form-control(type='text', [(ngModel)]='draftColor', placeholder='#000000')
+    .modal-footer.apple-icon-footer
+        button.btn.btn-secondary(type='button', (click)='modal.dismiss()', translate) Cancel
+        button.btn.btn-primary(type='button', (click)='modal.close(true)', translate) OK

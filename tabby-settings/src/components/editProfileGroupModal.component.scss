@@ -1,0 +1,97 @@
+.apple-group-header, .apple-group-body, .apple-group-footer {
+    padding: 16px 22px;
+}
+
+.apple-group-body {
+    .group-fields, .group-defaults { width: 100%; }
+
+    .group-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        column-gap: 14px;
+
+        label { margin-bottom: 5px; color: var(--apple-muted); }
+    }
+
+    .group-palette {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .group-swatch {
+        width: 25px;
+        height: 25px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        color: #fff;
+        background-color: var(--group-swatch-color, #778498);
+
+        &[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--apple-panel), 0 0 0 3px var(--apple-blue); }
+        &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 3px; }
+    }
+
+    .apple-group-providers {
+        background: var(--apple-field);
+        border: 1px solid var(--apple-line);
+        border-radius: 10px;
+        margin: 10px 0 2px;
+    }
+
+    .apple-group-provider {
+        display: flex;
+        align-items: stretch;
+        & + .apple-group-provider { border-top: 1px solid var(--apple-line); }
+
+        button {
+            border: 0;
+            background: transparent;
+            color: inherit;
+            &:hover { background: var(--apple-hover); }
+            &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+        }
+    }
+
+    .apple-group-action {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 42px;
+        padding: 6px 12px;
+        text-align: start;
+        i { color: var(--apple-muted); }
+    }
+
+    .apple-group-reset {
+        flex: 0 0 36px;
+        border-left: 1px solid var(--apple-line) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .apple-group-body .group-fields { grid-template-columns: 1fr; }
+}
+
+:host(.apple-profile-form-modal) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+
+    .apple-group-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+::ng-deep body:has(.apple-profile-form-window.show) > ngb-typeahead-window {
+    z-index: 1080;
+}

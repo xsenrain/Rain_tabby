@@ -1,20 +1,22 @@
-.modal-header
-    h3.m-0 {{group.name}}
+.modal-header([class.apple-group-header]='appleDesign')
+    h3#edit-profile-group-title.m-0 {{group.name || (appleDesign ? ((group.id === 'new' ? 'New profile group' : 'Edit group') | translate) : '')}}
+    button.btn-close(*ngIf='appleDesign', type='button', [attr.aria-label]='"Close"|translate', (click)='cancel()')
 
-.modal-body
+.modal-body([class.apple-group-body]='appleDesign')
     .row
-        .col-12.col-lg-4
+        .col-12.col-lg-4.group-fields
             .mb-3
-                label(translate) Name
-                input.form-control(
+                label(for='profile-group-name', translate) Name
+                input#profile-group-name.form-control(
                     type='text',
                     autofocus,
+                    [attr.ngbAutofocus]='appleDesign ? "" : null',
                     [(ngModel)]='group.name',
                 )
 
             .mb-3
-                label(translate) Parent Group
-                input.form-control(
+                label(for='profile-group-parent', translate) Parent Group
+                input#profile-group-parent.form-control(
                     type='text',
                     alwaysVisibleTypeahead,
                     [placeholder]='"Ungrouped"|translate',
@@ -26,9 +28,9 @@
                 )
 
             .mb-3
-                label(translate) Icon
+                label(for='profile-group-icon', translate) Icon
                 .input-group
-                    input.form-control(
+                    input#profile-group-icon.form-control(
                         type='text',
                         alwaysVisibleTypeahead,
                         [(ngModel)]='group.icon',
@@ -46,28 +48,51 @@
                     ngb-highlight.ms-2([result]='r', [term]='t')
 
             .mb-3
-                label(translate) Color
+                label(for='profile-group-color', translate) Color
+                .group-palette(*ngIf='appleDesign')
+                    button.group-swatch(
+                        *ngFor='let color of groupColors',
+                        type='button',
+                        [attr.aria-label]='color.name|translate',
+                        [attr.aria-pressed]='(group.color || null) === color.value',
+                        [style.--group-swatch-color]='color.value',
+                        (click)='setGroupColor(color.value)'
+                    )
+                        i.fas.fa-check(*ngIf='(group.color || null) === color.value', aria-hidden='true')
                 .input-group
                     input.form-control.color-picker(
                         type='color',
+                        [attr.aria-label]='"Color"|translate',
                         [(ngModel)]='group.color',
                         [ngbTypeahead]='colorsAutocomplete',
                         [resultFormatter]='colorsFormatter'
                     )
-                    input.form-control(
+                    input#profile-group-color.form-control(
                         type='text',
                         [(ngModel)]='group.color',
                         [ngbTypeahead]='colorsAutocomplete',
                         [resultFormatter]='colorsFormatter'
                     )
 
-        .col-12.col-lg-8(*ngIf='providers.length !== 0')
+        .col-12.col-lg-8.group-defaults(*ngIf='providers.length !== 0')
             .form-line.content-box
                 .header
                     .title(translate) Default profile group settings
                     .description(translate) These apply to all profiles of a given type in this group
 
-            .list-group.mt-3.mb-3.content-box
+            .list-group.apple-group-providers(*ngIf='appleDesign')
+                .apple-group-provider(*ngFor='let provider of providers')
+                    button.apple-group-action(type='button', (click)='editDefaults(provider)')
+                        span {{provider.name|translate}}
+                        i.fas.fa-chevron-right(aria-hidden='true')
+                    button.apple-group-reset(
+                        type='button',
+                        [attr.aria-label]='"Restore settings to inherited defaults ?"|translate',
+                        [ngbTooltip]='"Restore settings to inherited defaults ?"|translate',
+                        (click)='deleteDefaults(provider)'
+                    )
+                        i.fas.fa-trash-arrow-up(aria-hidden='true')
+            .list-group.mt-3.mb-3.content-box(*ngIf='!appleDesign')
                 a.list-group-item.list-group-item-action.d-flex.align-items-center(
                     (click)='editDefaults(provider)',
                     *ngFor='let provider of providers'
@@ -76,6 +101,10 @@
                     button.btn.btn-link.hover-reveal.ms-1((click)='$event.stopPropagation(); deleteDefaults(provider)')
                         i.fas.fa-trash-arrow-up
 
-.modal-footer
-    button.btn.btn-primary((click)='save()', translate) Save
-    button.btn.btn-danger((click)='cancel()', translate) Cancel
+.modal-footer([class.apple-group-footer]='appleDesign')
+    ng-container(*ngIf='appleDesign; else defaultFooter')
+        button.btn.btn-secondary(type='button', (click)='cancel()', translate) Cancel
+        button.btn.btn-primary(type='button', (click)='save()', translate) Save
+    ng-template(#defaultFooter)
+        button.btn.btn-primary((click)='save()', translate) Save
+        button.btn.btn-danger((click)='cancel()', translate) Cancel

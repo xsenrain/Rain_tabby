@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { Component, Input } from '@angular/core'
+import { Component, Input, HostBinding } from '@angular/core'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { Observable, OperatorFunction, debounceTime, map, distinctUntilChanged } from 'rxjs'
-import { ConfigProxy, ProfileGroup, Profile, ProfileProvider, PlatformService, TranslateService, PartialProfileGroup, ProfilesService, TAB_COLORS } from 'tabby-core'
+import { ConfigService, ConfigProxy, ProfileGroup, Profile, ProfileProvider, PlatformService, TranslateService, PartialProfileGroup, ProfilesService, TAB_COLORS } from 'tabby-core'
+
+import { PROFILE_MODAL_TYPEAHEAD } from './profileModalTypeahead'
 
 const iconsData = require('../../../tabby-core/src/icons.json')
 const iconsClassList = Object.keys(iconsData).map(
@@ -14,12 +16,15 @@ const iconsClassList = Object.keys(iconsData).map(
 /** @hidden */
 @Component({
     templateUrl: './editProfileGroupModal.component.pug',
+    styleUrls: ['./editProfileGroupModal.component.scss'],
+    providers: [PROFILE_MODAL_TYPEAHEAD],
 })
 export class EditProfileGroupModalComponent<G extends ProfileGroup> {
     @Input() group: G & ConfigProxy<G>
     @Input() providers: ProfileProvider<Profile>[]
     @Input() selectedParentGroup: PartialProfileGroup<ProfileGroup> | undefined
     groups: PartialProfileGroup<ProfileGroup>[]
+    readonly groupColors = TAB_COLORS
 
     getValidParents (groups: PartialProfileGroup<ProfileGroup>[], targetId: string): PartialProfileGroup<ProfileGroup>[] {
         // Build a quick lookup: parentGroupId -> [child groups]
@@ -63,7 +68,17 @@ export class EditProfileGroupModalComponent<G extends ProfileGroup> {
         private profilesService: ProfilesService,
         private platform: PlatformService,
         private translate: TranslateService,
+        private config: ConfigService,
     ) { }
+
+    @HostBinding('class.apple-profile-form-modal')
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    setGroupColor (value: string | null): void {
+        this.group.color = value ?? undefined
+    }
 
     async ngOnInit () {
         const groups = await this.profilesService.getProfileGroups()

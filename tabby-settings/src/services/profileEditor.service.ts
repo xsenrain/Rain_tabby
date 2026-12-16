@@ -21,6 +21,10 @@ export class ProfileEditorService implements ProfileEditor {
         private translate: TranslateService,
     ) { }
 
+    private get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
     async newProfile (base?: PartialProfile<Profile>, groupId?: string): Promise<void> {
         if (!base) {
             let profiles = await this.profilesService.getProfiles()
@@ -35,6 +39,7 @@ export class ProfileEditorService implements ProfileEditor {
                     result: p,
                     weight: p.isTemplate ? 0 : 1,
                 })),
+                this.appleDesign ? 'profile-templates' : 'standard',
             ).catch(() => undefined)
             if (!base) {
                 return
@@ -52,7 +57,7 @@ export class ProfileEditorService implements ProfileEditor {
         }
         baseProfile.isBuiltin = false
         baseProfile.isTemplate = false
-        const result = await this.showProfileEditModal(baseProfile)
+        const result = await this.showProfileEditModal(baseProfile, base.isTemplate || base.isBuiltin ? 'New profile' : 'Duplicate profile')
         if (!result) {
             return
         }
@@ -73,16 +78,17 @@ export class ProfileEditorService implements ProfileEditor {
         await this.config.save()
     }
 
-    async showProfileEditModal (profile: PartialProfile<Profile>): Promise<PartialProfile<Profile>|null> {
+    async showProfileEditModal (profile: PartialProfile<Profile>, title = 'Edit profile'): Promise<PartialProfile<Profile>|null> {
         const modal = this.ngbModal.open(
             EditProfileModalComponent,
-            { size: 'lg' },
+            this.appleDesign ? { size: 'xl', centered: true, scrollable: true, windowClass: 'apple-profile-form-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
         )
         const provider = this.profilesService.providerForProfile(profile)
         if (!provider) {
             throw new Error('Cannot edit a profile without a provider')
         }
         modal.componentInstance.partialProfile = deepClone(profile)
+        modal.componentInstance.title = title
         modal.componentInstance.profileProvider = provider
 
         const result = await modal.result.catch(() => null)
@@ -138,7 +144,7 @@ export class ProfileEditorService implements ProfileEditor {
     async showProfileGroupEditModal (group: PartialProfileGroup<EditableGroup>): Promise<PartialProfileGroup<EditableGroup>|null> {
         const modal = this.ngbModal.open(
             EditProfileGroupModalComponent,
-            { size: 'lg' },
+            this.appleDesign ? { centered: true, scrollable: true, windowClass: 'apple-profile-form-window', ariaLabelledBy: 'edit-profile-group-title' } : { size: 'lg' },
         )
 
         modal.componentInstance.group = deepClone(group)
@@ -159,7 +165,7 @@ export class ProfileEditorService implements ProfileEditor {
     private async editProfileGroupDefaults (group: PartialProfileGroup<EditableGroup>, provider: ProfileProvider<Profile>): Promise<PartialProfileGroup<EditableGroup>|null> {
         const modal = this.ngbModal.open(
             EditProfileModalComponent,
-            { size: 'lg' },
+            this.appleDesign ? { size: 'lg', centered: true, scrollable: true, windowClass: 'apple-profile-form-window', ariaLabelledBy: 'edit-profile-title' } : { size: 'lg' },
         )
         const model = group.defaults?.[provider.id] ?? {}
         model.type = provider.id

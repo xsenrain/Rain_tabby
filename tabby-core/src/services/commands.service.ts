@@ -5,6 +5,7 @@ import { AppService } from './app.service'
 import { ConfigService } from './config.service'
 import { HotkeysService } from './hotkeys.service'
 import { SelectorService } from './selector.service'
+import { startPageShortcut } from '../components/startPage.util'
 import { firstBy } from 'thenby'
 
 const UNCLAIMED_HOTKEY_RECHECK_INTERVAL = 1000
@@ -179,13 +180,16 @@ export class CommandService {
                 .filter(x => x.run)
                 .sort(firstBy(x => x.weight ?? 0))
 
+            const apple = this.config.store.appearance.theme === 'Apple Design'
             await this.selector.show(
                 this.translate.instant('Commands'),
                 commands.map(c => ({
                     name: c.fullLabel ?? c.label,
                     callback: c.run,
                     icon: c.icon,
+                    shortcut: apple ? startPageShortcut(this.config.store.hotkeys, c.hotkey) : undefined,
                 })),
+                apple ? 'command-palette' : 'standard',
             )
         } finally {
             this.showingSelector = false

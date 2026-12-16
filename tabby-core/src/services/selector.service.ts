@@ -18,8 +18,10 @@ export class SelectorService {
         private ngbModal: NgbModal,
     ) { }
 
-    show <T> (name: string, options: SelectorOption<T>[]): Promise<T> {
-        const modal = this.ngbModal.open(SelectorModalComponent)
+    show <T> (name: string, options: SelectorOption<T>[], appearance: 'standard' | 'profile-templates' | 'command-palette' = 'standard'): Promise<T> {
+        const modal = this.ngbModal.open(SelectorModalComponent, appearance === 'profile-templates'
+            ? { size: 'lg', centered: true, scrollable: true, ariaLabelledBy: 'profile-template-title' }
+            : appearance === 'command-palette' ? { centered: true, ariaLabelledBy: 'command-palette-title' } : undefined)
         this.current = modal
         const clearCurrent = () => {
             if (this.current === modal) {
@@ -29,6 +31,8 @@ export class SelectorService {
         modal.result.then(clearCurrent, clearCurrent)
         const instance: SelectorModalComponent<T> = modal.componentInstance
         instance.name = name
+        instance.profileTemplates = appearance === 'profile-templates'
+        instance.commandPalette = appearance === 'command-palette'
         instance.options = options
         return modal.result as Promise<T>
     }

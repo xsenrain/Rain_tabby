@@ -8,5 +8,6 @@ export interface SelectorOption<T> {
     freeInputEquivalent?: string
     color?: string
     weight?: number
+    shortcut?: string
     callback?: (string?) => void
 }
