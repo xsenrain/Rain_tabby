@@ -1,8 +1,12 @@
 .modal-header
     h5(translate) Press the key now
 
-.modal-body
-    .input
+.modal-body([class.apple-key-capture]='appleDesign')
+    .keycap-preview(*ngIf='appleDesign', role='status')
+        .captured-stroke(*ngFor='let stroke of value')
+            kbd(*ngFor='let key of getKeycaps(stroke)') {{key}}
+        kbd(*ngIf='!value.length', aria-hidden='true') …
+    .input(*ngIf='!appleDesign')
         .stroke(
             *ngFor='let stroke of value',
             [@animateKey]='true',
@@ -11,6 +15,7 @@
 
     .timeout
         div([style.width]='timeoutProgress + "%"')
+    .capture-hint(*ngIf='appleDesign', translate) Press Esc to cancel
 
 .modal-footer
-    button.btn.btn-primary((click)='close()', translate) Cancel
+    button.btn((click)='close()', [class.btn-primary]='!appleDesign', [class.btn-secondary]='appleDesign', translate) Cancel

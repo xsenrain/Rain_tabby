@@ -1,4 +1,6 @@
-div
+h3.apple-preference-title(*ngIf='config.store.appearance.theme === "Apple Design"', translate) Terminal
+
+div.apple-preference-group(data-preference-group='rendering')
     h3.mb-3(translate) Rendering
 
     .form-line(*ngIf='hostApp.platform !== Platform.Web')
@@ -40,7 +42,7 @@ div
             (ngModelChange)='config.save(); config.requestRestart()'
         )
 
-div.mt-4
+div.mt-4.apple-preference-group(data-preference-group='keyboard')
     h3(translate) Keyboard
 
     .form-line
@@ -64,7 +66,7 @@ div.mt-4
             (ngModelChange)='config.save()',
         )
 
-div.mt-4
+div.mt-4.apple-preference-group(data-preference-group='mouse')
     h3(translate) Mouse
 
     .form-line
@@ -125,7 +127,7 @@ div.mt-4
             option(value='shiftKey') Shift
             option(value='metaKey') {{metaKeyName}}
 
-.mt-4
+.mt-4.apple-preference-group(data-preference-group='clipboard')
     h3(translate) Clipboard
 
     .form-line
@@ -180,7 +182,7 @@ div.mt-4
             (ngModelChange)='config.save()',
         )
 
-div.mt-4
+div.mt-4.apple-preference-group(data-preference-group='sound')
     h3(translate) Sound
 
     .form-line
@@ -240,7 +242,7 @@ div.mt-4
         .me-auto(translate) WSL terminal bell can only be muted via Volume Mixer
         button.btn.btn-secondary((click)='openWSLVolumeMixer()', translate) Show Mixer
 
-.mt-4
+.mt-4.apple-preference-group(data-preference-group='startup')
     h3(translate) Startup
 
     .form-line(*ngIf='hostApp.platform !== Platform.Web')
@@ -261,7 +263,7 @@ div.mt-4
             (ngModelChange)='config.save()',
         )
 
-div.mt-4(*ngIf='hostApp.platform === Platform.Windows')
+div.mt-4.apple-preference-group(data-preference-group='windows', *ngIf='hostApp.platform === Platform.Windows')
     h3(translate) Windows
 
     .form-line

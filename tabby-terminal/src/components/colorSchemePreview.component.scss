@@ -13,3 +13,17 @@
         white-space: pre;
     }
 }
+
+:host-context([data-apple-palette]) .preview {
+    margin: 8px 0 0;
+    min-width: 0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.35;
+
+    > div {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

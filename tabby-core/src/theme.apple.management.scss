@@ -1,0 +1,266 @@
+// Existing management screens. Loaded only with the Apple Design theme.
+@mixin management-surface {
+    background: var(--apple-panel);
+    border: 1px solid var(--apple-line);
+    border-radius: 14px;
+}
+
+@mixin management-icon($color, $size: 42px) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: $size;
+    height: $size;
+    border-radius: 12px;
+    background: color-mix(in srgb, $color 20%, var(--apple-raised));
+    color: $color;
+}
+
+vault-settings-tab, config-sync-settings-tab {
+    > h3:first-child, .management-vault-heading h3 {
+        font-size: 25px;
+        font-weight: 650;
+    }
+}
+
+vault-settings-tab {
+    .management-vault-heading, .management-vault-empty {
+        @include management-surface;
+        padding: 14px 18px;
+    }
+
+    .management-vault-heading {
+        gap: 12px;
+        .management-vault-symbol { display: grid !important; @include management-icon(#43a874); }
+        h3 { font-size: 19px; }
+    }
+
+    .management-vault-empty {
+        padding: 24px 16px;
+        > i:first-child {
+            @include management-icon(var(--apple-blue), 54px);
+            margin: 0 auto !important;
+            font-size: 24px;
+        }
+    }
+
+    .list-group {
+        @include management-surface;
+        margin-bottom: 20px;
+        padding: 0 14px;
+
+        &:empty { display: none; }
+        .list-group-item {
+            min-height: 48px;
+            gap: 12px;
+            padding: 6px 3px !important;
+            background: transparent;
+            color: var(--theme-fg);
+            + .list-group-item { border-top: 1px solid var(--apple-line); }
+            > i { color: var(--apple-blue); }
+            > .me-auto { min-width: 0; overflow-wrap: anywhere; }
+            .hover-reveal { opacity: 1; }
+        }
+    }
+
+    .management-vault-options {
+        @include management-surface;
+        padding: 0 16px;
+    }
+}
+
+config-sync-settings-tab, :has(> .management-plugin-heading) {
+    > .nav-tabs {
+        display: inline-flex;
+        max-width: 100%;
+        margin-bottom: 12px !important;
+        padding: 3px;
+        gap: 2px;
+        @include management-surface;
+        border-radius: 10px;
+        .nav-link {
+            border: 0;
+            border-radius: 7px;
+            padding: 6px 13px;
+            color: var(--apple-muted);
+            &:hover { background: var(--apple-hover); }
+            &.active {
+                background: var(--apple-raised);
+                color: var(--theme-fg);
+                box-shadow: 0 1px 2px #0001;
+            }
+        }
+    }
+}
+
+config-sync-settings-tab {
+    .management-sync-fields, .management-sync-parts {
+        @include management-surface;
+        padding: 0 16px;
+        margin-bottom: 14px;
+        &:empty { display: none; }
+        > .form-line + .form-line { border-top: 1px solid var(--apple-line); }
+    }
+
+    .management-sync-fields .input-group {
+        width: min(320px, 55%) !important;
+        margin-left: auto;
+        min-width: 0;
+        input { min-width: 0; }
+    }
+
+    .management-sync-configs {
+        @include management-surface;
+        padding: 0 14px;
+        > .list-group-item {
+            min-height: 48px;
+            flex-wrap: wrap;
+            column-gap: 5px;
+            padding: 7px 2px;
+            background: transparent;
+            color: var(--theme-fg);
+            + .list-group-item { border-top: 1px solid var(--apple-line); }
+            &.active { background: var(--apple-highlight); }
+            > .btn { border: 1px solid var(--apple-line); }
+        }
+    }
+}
+
+.management-plugin-heading {
+    align-items: center;
+    gap: 12px;
+    h3 { margin: 0; font-size: 25px; font-weight: 650; }
+}
+
+.management-plugin-page {
+    .management-plugin-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        text-align: left;
+        .management-plugin-symbol { display: grid !important; @include management-icon(var(--apple-blue), 29px); font-size: 13px; border-radius: 8px; }
+        > div { min-width: 0; overflow-wrap: anywhere; }
+    }
+
+    ngb-accordion {
+        display: block;
+        padding: 0 14px;
+        @include management-surface;
+    }
+
+    .accordion-item {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        + .accordion-item { border-top: 1px solid var(--apple-line); }
+    }
+
+    .accordion-header {
+        background: transparent;
+        border: 0;
+        .accordion-button { gap: 10px; padding: 7px 2px; min-height: 46px; white-space: normal; color: var(--theme-fg); background: transparent; box-shadow: none; }
+    }
+
+    .accordion-body {
+        padding: 10px 6px 12px;
+        border-top: 1px solid var(--apple-line);
+    }
+}
+
+.settings-config {
+    min-width: 0;
+    textarea.form-control {
+        min-height: 220px;
+        padding: 14px 16px;
+        box-shadow: inset 0 1px 2px #0001;
+        font-family: var(--bs-font-monospace);
+        font-size: 13px;
+        line-height: 1.65;
+        tab-size: 2;
+        white-space: pre;
+    }
+    .btn { margin-block: 2px; }
+}
+
+release-notes-tab .management-release-notes {
+    width: min(100%, 790px);
+    margin-inline: auto;
+
+    > article {
+        @include management-surface;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+
+        h1 { font-size: 23px; font-weight: 650; }
+        section { overflow-wrap: anywhere; }
+    }
+}
+
+ngb-modal-window .modal-dialog:has(.management-dialog) {
+    display: flex;
+    align-items: center;
+    max-width: min(460px, calc(100vw - 24px));
+    min-height: calc(100% - 24px);
+    margin: 12px auto;
+
+    .modal-content {
+        background: var(--theme-bg);
+        border-radius: 18px;
+    }
+    .modal-header, .modal-footer {
+        padding: 14px 20px;
+        border-color: var(--apple-line);
+    }
+    .modal-header {
+        font-size: 18px;
+        font-weight: 650;
+    }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer { gap: 6px; }
+    .btn { min-width: 70px; }
+    .input-group .btn { min-width: 42px; }
+    .management-dialog-symbol {
+        @include management-icon(var(--apple-blue), 52px);
+        margin: 0 auto 16px;
+        font-size: 22px;
+    }
+    .management-warning-symbol {
+        background: color-mix(in srgb, #d48f2c 23%, var(--apple-raised));
+        color: #df9a36;
+    }
+    .management-dialog-alt { display: initial !important; }
+    .management-dialog-symbol { display: grid !important; }
+    .modal-header.management-dialog-alt, .modal-footer.management-dialog-alt { display: flex !important; }
+    .management-dialog-icon-only { display: none !important; }
+    .management-dialog-error {
+        max-height: min(190px, 35vh);
+        overflow: auto;
+        padding: 12px;
+        background: var(--apple-field);
+        border: 1px solid var(--apple-line);
+        border-radius: 8px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
+.management-unlock {
+    display: grid;
+    gap: 10px;
+    .management-unlock-input { grid-row: 2; }
+    .management-unlock-instructions { grid-row: 4; margin: 0 !important; }
+    .management-unlock-row {
+        grid-row: 3;
+        margin: 0 !important;
+        > h3 { display: none; }
+        > .dropdown { width: 100%; margin: 0 !important; }
+        button.dropdown-toggle {
+            width: 100%;
+            text-align: left;
+            color: var(--theme-fg);
+            background: var(--apple-raised);
+            border: 1px solid var(--apple-line);
+        }
+    }
+}

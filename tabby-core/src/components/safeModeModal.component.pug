@@ -1,7 +1,9 @@
-.modal-body
+h3.modal-header.m-0.management-dialog-alt.d-none(translate) Safe mode
+.modal-body.management-dialog
+    i.fas.fa-shield-alt.management-dialog-symbol.management-warning-symbol.management-dialog-alt.d-none(aria-hidden='true')
     .alert.alert-danger(translate) Tabby could not start with your plugins, so all third party plugins have been disabled in this session. The error was:
 
-    pre {{error}}
+    pre.management-dialog-error {{error}}
 
 .modal-footer
     button.btn.btn-primary((click)='close()', translate) Close

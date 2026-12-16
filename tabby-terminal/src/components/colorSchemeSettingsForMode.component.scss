@@ -20,3 +20,64 @@
 .list-group-item color-scheme-preview {
     margin-left: 14px;
 }
+
+.head:not([data-apple-palette]) {
+    .palette-swatches, .ansi-swatches { display: contents; }
+}
+
+.head[data-apple-palette] {
+    .scheme-current, .palette-editor {
+        padding: 12px 14px;
+        background: var(--apple-panel);
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+    }
+    .scheme-current { flex-wrap: wrap; gap: 6px; }
+    .palette-editor-preview { margin: 0 -1px 12px; }
+    .palette-swatches, .ansi-swatches { margin-bottom: 4px !important; }
+    .palette-actions { gap: 4px; }
+}
+
+.body[data-apple-palette] {
+    .scheme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+        gap: 12px;
+        padding: 1px 2px 3px;
+    }
+    .scheme-card {
+        min-width: 0;
+        overflow: hidden;
+        text-align: left;
+        color: var(--theme-fg);
+        background: var(--apple-panel);
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 0;
+        &:hover { background: var(--apple-hover); }
+        &:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: -2px; }
+        &.active { border-color: var(--apple-blue); }
+        color-scheme-preview { margin: 0; }
+    }
+    .scheme-card-heading { gap: 4px; }
+    .scheme-card-heading .me-auto { min-width: 0; }
+    .scheme-card-heading .fa-check { color: var(--apple-blue); }
+    .scheme-name { overflow-wrap: anywhere; font-weight: 600; }
+    .scheme-swatch-strip {
+        display: flex;
+        gap: 4px;
+        margin-top: 10px;
+        > div { flex: 1 1 0; min-width: 0; gap: 3px; }
+        .swatch {
+            width: auto;
+            flex: 1 1 0;
+            min-width: 0;
+            height: 8px;
+            margin: 0;
+            border-radius: 3px;
+            box-shadow: inset 0 0 0 1px var(--apple-line);
+        }
+    }
+    .scheme-empty { padding: 18px 2px; }
+}

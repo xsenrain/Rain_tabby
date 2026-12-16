@@ -18,3 +18,60 @@ profile-icon {
 .collapse-item:hover {
     background-color: var(--theme-bg-less-2);
 }
+
+:host-context(settings-tab.apple-settings) {
+    .profiles-heading { font-size: 25px; font-weight: 650; }
+    .profiles-nav {
+        border-bottom: 1px solid var(--apple-line);
+        .nav-link {
+            color: var(--apple-muted);
+            padding: 6px 12px;
+            font-size: 13px;
+            &.active {
+                color: var(--theme-fg);
+                border-color: var(--apple-line);
+                background: var(--apple-panel);
+            }
+            &:focus-visible { outline: 2px solid var(--apple-blue); }
+        }
+    }
+    .form-line {
+        min-height: 48px;
+        gap: 8px;
+        .form-control { width: clamp(99px, 36%, 240px); }
+    }
+    .profile-actions {
+        gap: 9px;
+        .input-group { min-width: 0; }
+        .input-group-text { border-color: var(--apple-line); background: var(--apple-field); }
+        > .d-inline-block { margin-inline-start: 0 !important; }
+    }
+    .collapse-container {
+        padding: 5px !important;
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+        background: var(--apple-panel);
+    }
+    .collapse-item {
+        min-width: 0;
+        height: 37px;
+        background: transparent;
+        border-radius: 7px;
+        &:hover, &:focus-within { background: var(--apple-hover); }
+        &:focus-within .hover-reveal { opacity: 1; }
+        profile-icon { flex: none; }
+        .btn { padding: 3px 5px; }
+        .badge { font-size: 10px; }
+    }
+    .profile-group-row { font-weight: 600; }
+    .profile-settings-name, .profile-settings-description {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .profile-settings-name { min-width: 1.5em; }
+    .profile-settings-description { font-size: 12px; }
+    @container (max-width: 580px) {
+        .profile-settings-row { padding-inline-start: 8px !important; }
+        .profile-settings-description { display: none; }
+    }
+}

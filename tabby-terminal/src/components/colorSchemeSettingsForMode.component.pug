@@ -1,5 +1,5 @@
-.head
-    .d-flex.align-items-center(*ngIf='!editing')
+.head([attr.data-apple-palette]='appleDesign ? "" : null')
+    .d-flex.align-items-center.scheme-current(*ngIf='!editing')
         strong.me-2(translate) Current color scheme
         span {{getCurrentSchemeName()}}
         .me-auto
@@ -15,59 +15,62 @@
                 i.fas.fa-trash
                 span(translate) Delete
 
-    div(*ngIf='editing')
+    .palette-editor(*ngIf='editing')
         .mb-3
-            label(translate) Name
-            input.form-control(type='text', [(ngModel)]='config.store.terminal[this.configKey].name')
+            label([attr.for]='configKey + "-scheme-name"', translate) Name
+            input.form-control(type='text', [id]='configKey + "-scheme-name"', [(ngModel)]='editableScheme.name')
 
-        .mb-3
+        color-scheme-preview.palette-editor-preview(*ngIf='appleDesign', [scheme]='editableScheme')
+
+        .mb-3.palette-swatches
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].foreground',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.foreground',
+                (modelChange)='onColorChange()',
                 title='FG',
-                hint='Foreground'
+                [hint]='appleDesign ? ("Foreground"|translate) : "Foreground"'
             )
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].background',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.background',
+                (modelChange)='onColorChange()',
                 title='BG',
-                hint='Background'
+                [hint]='appleDesign ? ("Background"|translate) : "Background"'
             )
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].cursor',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.cursor',
+                (modelChange)='onColorChange()',
                 title='CU',
-                hint='Cursor color'
+                [hint]='appleDesign ? ("Cursor color"|translate) : "Cursor color"'
             )
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].cursorAccent',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.cursorAccent',
+                (modelChange)='onColorChange()',
                 title='CA',
-                hint='Block cursor foreground'
+                [hint]='appleDesign ? ("Block cursor foreground"|translate) : "Block cursor foreground"'
             )
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].selection',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.selection',
+                (modelChange)='onColorChange()',
                 title='SB',
-                hint='Selection background'
+                [hint]='appleDesign ? ("Selection background"|translate) : "Selection background"'
             )
             color-picker(
-                [(model)]='config.store.terminal[this.configKey].selectionForeground',
-                (modelChange)='config.save()',
+                [(model)]='editableScheme.selectionForeground',
+                (modelChange)='onColorChange()',
                 title='SF',
-                hint='Selection foreground'
+                [hint]='appleDesign ? ("Selection foreground"|translate) : "Selection foreground"'
             )
+        .mb-3.ansi-swatches
             color-picker(
-                *ngFor='let _ of config.store.terminal[this.configKey].colors; let idx = index; trackBy: colorsTrackBy',
-                [(model)]='config.store.terminal[this.configKey].colors[idx]',
-                (modelChange)='config.save()',
+                *ngFor='let _ of editableScheme.colors; let idx = index; trackBy: colorsTrackBy',
+                [(model)]='editableScheme.colors[idx]',
+                (modelChange)='onColorChange()',
                 [title]='idx.toString()',
                 hint='ANSI color {{idx}}'
             )
 
-    color-scheme-preview([scheme]='config.store.terminal[this.configKey]')
+    color-scheme-preview(*ngIf='!appleDesign', [scheme]='editableScheme')
 
-    .btn-toolbar.d-flex.mt-2(*ngIf='editing')
+    .btn-toolbar.d-flex.mt-2.palette-actions(*ngIf='editing')
         .me-auto
         button.btn.btn-primary((click)='saveScheme()')
             i.fas.fa-check
@@ -79,38 +82,43 @@
 
     hr.mt-3.mb-4
 
-    .input-group.mb-3
+    .input-group.mb-3.scheme-search
         .input-group-text
             i.fas.fa-fw.fa-search
-        input.form-control(type='search', [placeholder]='"Search color schemes"|translate', [(ngModel)]='filter')
+        input.form-control(type='search', [placeholder]='"Search color schemes"|translate', [attr.aria-label]='"Search color schemes"|translate', [(ngModel)]='filter')
 
-.body
-    .list-group.list-group-light.mb-3
-        ng-container(*ngFor='let scheme of allColorSchemes')
-            .list-group-item.list-group-item-action(
-                [hidden]='filter && !scheme.name.toLowerCase().includes(filter.toLowerCase())',
+.body([attr.data-apple-palette]='appleDesign ? "" : null')
+    .text-muted.scheme-empty(*ngIf='appleDesign && !visibleColorSchemes.length', role='status', translate) No matching color schemes
+    .list-group.list-group-light.mb-3.scheme-grid
+        ng-container(*ngFor='let scheme of (appleDesign ? visibleColorSchemes : allColorSchemes)')
+            button.list-group-item.list-group-item-action.scheme-card(
+                type='button',
+                [hidden]='!appleDesign && filter && !scheme.name.toLowerCase().includes(filter.toLowerCase())',
                 (click)='selectScheme(scheme)',
-                [class.active]='(currentCustomScheme || currentStockScheme) === scheme'
+                [class.active]='(currentCustomScheme || currentStockScheme) === scheme',
+                [attr.aria-pressed]='(currentCustomScheme || currentStockScheme) === scheme'
             )
-                .d-flex.w-100.align-items-center
+                .d-flex.w-100.align-items-center.scheme-card-heading
                     i.fas.fa-fw([class.fa-check]='(currentCustomScheme || currentStockScheme) === scheme')
 
                     .ms-2
 
                     .me-auto
-                        span {{scheme.name}}
+                        span.scheme-name {{scheme.name}}
                         .badge.text-bg-info.ms-2(*ngIf='customColorSchemes.includes(scheme)', translate) Custom
-
-                    div
-                        .d-flex
-                            .swatch(
-                                *ngFor='let index of colorIndexes.slice(0, 8)',
-                                [style.background-color]='scheme.colors[index]'
-                            )
-                        .d-flex
-                            .swatch(
-                                *ngFor='let index of colorIndexes.slice(8, 16)',
-                                [style.background-color]='scheme.colors[index]'
-                            )
-
+                    ng-container(*ngIf='!appleDesign', [ngTemplateOutlet]='schemeSwatches')
                 color-scheme-preview([scheme]='scheme')
+                ng-container(*ngIf='appleDesign', [ngTemplateOutlet]='schemeSwatches')
+
+            ng-template(#schemeSwatches)
+                .scheme-swatch-strip(aria-hidden='true')
+                    .d-flex
+                        .swatch(
+                            *ngFor='let index of colorIndexes.slice(0, 8)',
+                            [style.background-color]='scheme.colors[index]'
+                        )
+                    .d-flex
+                        .swatch(
+                            *ngFor='let index of colorIndexes.slice(8, 16)',
+                            [style.background-color]='scheme.colors[index]'
+                        )

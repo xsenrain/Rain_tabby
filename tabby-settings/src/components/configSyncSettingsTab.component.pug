@@ -4,39 +4,41 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
     li(ngbNavItem)
         a(ngbNavLink, translate) Sync
         ng-template(ngbNavContent)
-            .form-line
-                .header
-                    .title(translate) Sync host
+            .management-sync-fields
+                .form-line
+                    .header
+                        .title(translate) Sync host
 
-                .input-group.w-50
-                    input.form-control(
-                        type='text',
-                        [(ngModel)]='config.store.configSync.host',
-                        (keydown.enter)='config.save()',
-                        (change)='config.save(); testConnection()',
-                    )
-                    button.btn.btn-secondary(
-                        *ngIf='config.store.configSync.host',
-                        (click)='openSyncHost()'
-                    )
-                        i.fas.fa-external-link-alt
+                    .input-group.w-50
+                        input.form-control(
+                            type='text',
+                            [(ngModel)]='config.store.configSync.host',
+                            (keydown.enter)='config.save()',
+                            (change)='config.save(); testConnection()',
+                        )
+                        button.btn.btn-secondary(
+                            *ngIf='config.store.configSync.host',
+                            (click)='openSyncHost()',
+                            [attr.aria-label]='"Open sync host"|translate'
+                        )
+                            i.fas.fa-external-link-alt
 
-            .form-line(*ngIf='config.store.configSync.host')
-                .header
-                    .title(translate) Secret sync token
-                    .description(translate) Get it from the Tabby Web settings window
+                .form-line(*ngIf='config.store.configSync.host')
+                    .header
+                        .title(translate) Secret sync token
+                        .description(translate) Get it from the Tabby Web settings window
 
-                .input-group
-                    input.form-control(
-                        type='password',
-                        [(ngModel)]='config.store.configSync.token',
-                        (keydown.enter)='config.save(); testConnection()',
-                        (change)='config.save(); testConnection()'
-                    )
-                    .input-group-text(*ngIf='config.store.configSync.token')
-                        i.fas.fa-fw.fa-circle-notch.fa-spin.text-warning(*ngIf='connectionSuccessful === null')
-                        i.fas.fa-fw.fa-check.text-success(*ngIf='connectionSuccessful')
-                        i.fas.fa-fw.fa-exclamation-triangle.text-danger(*ngIf='connectionSuccessful === false')
+                    .input-group
+                        input.form-control(
+                            type='password',
+                            [(ngModel)]='config.store.configSync.token',
+                            (keydown.enter)='config.save(); testConnection()',
+                            (change)='config.save(); testConnection()'
+                        )
+                        .input-group-text(*ngIf='config.store.configSync.token')
+                            i.fas.fa-fw.fa-circle-notch.fa-spin.text-warning(*ngIf='connectionSuccessful === null')
+                            i.fas.fa-fw.fa-check.text-success(*ngIf='connectionSuccessful')
+                            i.fas.fa-fw.fa-exclamation-triangle.text-danger(*ngIf='connectionSuccessful === false')
 
             .alert.alert-info.d-flex.align-items-center
                 .me-auto
@@ -58,7 +60,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                     span.ms-2(translate) Loading configs...
 
                 ng-container(*ngIf='configs !== null')
-                    .list-group.list-group-light
+                    .list-group.list-group-light.management-sync-configs
                         .list-group-item.d-flex.align-items-center(
                             *ngFor='let cfg of configs',
                             [class.active]='isActiveConfig(cfg)',
@@ -116,28 +118,29 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
             .alert.alert-info(*ngIf='config.store.encrypted')
                 div(translate) Partial config sync is not possible when the config is encrypted via Vault.
 
-            .form-line(*ngIf='!config.store.encrypted')
-                .header
-                    .title(translate) Sync hotkeys
-                toggle(
-                    [(ngModel)]='config.store.configSync.parts.hotkeys',
-                    (ngModelChange)='config.save()',
-                )
+            .management-sync-parts(*ngIf='!config.store.encrypted')
+                .form-line
+                    .header
+                        .title(translate) Sync hotkeys
+                    toggle(
+                        [(ngModel)]='config.store.configSync.parts.hotkeys',
+                        (ngModelChange)='config.save()',
+                    )
 
-            .form-line(*ngIf='!config.store.encrypted')
-                .header
-                    .title(translate) Sync window settings
-                toggle(
-                    [(ngModel)]='config.store.configSync.parts.appearance',
-                    (ngModelChange)='config.save()',
-                )
+                .form-line
+                    .header
+                        .title(translate) Sync window settings
+                    toggle(
+                        [(ngModel)]='config.store.configSync.parts.appearance',
+                        (ngModelChange)='config.save()',
+                    )
 
-            .form-line(*ngIf='!config.store.encrypted')
-                .header
-                    .title(translate) Sync Vault
-                toggle(
-                    [(ngModel)]='config.store.configSync.parts.vault',
-                    (ngModelChange)='config.save()',
-                )
+                .form-line
+                    .header
+                        .title(translate) Sync Vault
+                    toggle(
+                        [(ngModel)]='config.store.configSync.parts.vault',
+                        (ngModelChange)='config.save()',
+                    )
 
 div([ngbNavOutlet]='nav')

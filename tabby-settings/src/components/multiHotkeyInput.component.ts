@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { HotkeyInputModalComponent } from './hotkeyInputModal.component'
 import { Hotkey } from 'tabby-core'
+import { getKeycaps } from './hotkeyPresentation'
 
 /** @hidden */
 @Component({
@@ -12,7 +13,9 @@ import { Hotkey } from 'tabby-core'
 })
 export class MultiHotkeyInputComponent {
     @Input() hotkeys: Hotkey[] = []
+    @Input() appleDesign = false
     @Output() hotkeysChange = new EventEmitter()
+    getKeycaps = getKeycaps
 
     constructor (
         private ngbModal: NgbModal,
@@ -29,14 +32,14 @@ export class MultiHotkeyInputComponent {
                 this.hotkeys[index].strokes = newStrokes
                 this.storeUpdatedHotkeys()
             }
-        })
+        }, () => undefined)
     }
 
     addItem (): void {
         this.ngbModal.open(HotkeyInputModalComponent).result.then((value: string[]) => {
             this.hotkeys = [...this.hotkeys, { strokes: value, isDuplicate: false }]
             this.storeUpdatedHotkeys()
-        })
+        }, () => undefined)
     }
 
     removeItem (index: number, event?: MouseEvent): void {

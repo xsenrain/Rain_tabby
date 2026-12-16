@@ -1,5 +1,5 @@
 h3.modal-header.m-0.pb-0(translate) Set master passphrase
-.modal-body
+.modal-body.management-dialog
     .mb-2(translate) You can change it later, but it's unrecoverable if forgotten.
     .input-group
         input.form-control.form-control-lg(
@@ -7,12 +7,16 @@ h3.modal-header.m-0.pb-0(translate) Set master passphrase
             autofocus,
             [(ngModel)]='passphrase',
             #input,
+            [attr.aria-label]='"Master passphrase"|translate',
             [placeholder]='"Master passphrase"|translate',
             (keyup.enter)='ok()',
             (keyup.esc)='cancel()',
         )
-        button.btn.btn-secondary((click)='showPassphrase = !showPassphrase')
-            i.fas.fa-eye
+        button.btn.btn-secondary(
+            [attr.aria-label]='(showPassphrase ? "Hide" : "Show")|translate',
+            (click)='showPassphrase = !showPassphrase'
+        )
+            i.fas([class.fa-eye]='!showPassphrase', [class.fa-eye-slash]='showPassphrase')
 
 .modal-footer
     button.btn.btn-primary((click)='ok()', translate) Set passphrase

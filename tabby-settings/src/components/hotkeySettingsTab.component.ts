@@ -7,7 +7,8 @@ import {
     HotkeyDescription,
     HotkeysService,
     HostAppService,
-    PlatformService } from 'tabby-core'
+    PlatformService,
+    TranslateService } from 'tabby-core'
 
 _('Search hotkeys')
 
@@ -19,7 +20,7 @@ _('Search hotkeys')
 })
 export class HotkeySettingsTabComponent {
     hotkeyFilter = ''
-    hotkeyDescriptions: HotkeyDescription[]
+    hotkeyDescriptions?: HotkeyDescription[]
     allDuplicateHotkeys = this.getAllDuplicateHotkeys()
 
     constructor (
@@ -27,11 +28,27 @@ export class HotkeySettingsTabComponent {
         public hostApp: HostAppService,
         public zone: NgZone,
         private platform: PlatformService,
+        private translate: TranslateService,
         hotkeys: HotkeysService,
     ) {
         hotkeys.getHotkeyDescriptions().then(descriptions => {
             this.hotkeyDescriptions = descriptions
         })
+    }
+
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    get appleHotkeys (): HotkeyDescription[] {
+        const descriptions = this.hotkeyDescriptions ?? []
+        const query = this.hotkeyFilter.trim().toLowerCase()
+        if (!query) {
+            return descriptions
+        }
+        const keyQuery = query.replace(/\s*\+\s*/g, '-')
+        return descriptions.filter(hotkey => this.hotkeyFilterFn(hotkey, keyQuery) ||
+            this.translate.instant(hotkey.name).toLowerCase().includes(query))
     }
 
     getHotkeys (id: string): Hotkey[] {

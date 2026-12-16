@@ -19,4 +19,40 @@
             height: 5px;
         }
     }
+
+    > .modal-body.apple-key-capture {
+        padding: 16px 22px !important;
+    }
+
+    .keycap-preview {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        min-height: 84px;
+
+        .captured-stroke { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        kbd {
+            display: inline-block;
+            background: var(--apple-field);
+            border: 1px solid var(--apple-line);
+            color: var(--theme-fg);
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 17px;
+        }
+    }
+
+    .apple-key-capture .timeout {
+        overflow: hidden;
+        margin: 0 auto;
+        max-width: 230px;
+        border-radius: 8px;
+        background: var(--apple-line);
+        height: 3px;
+        div { background: var(--apple-blue); height: 100%; }
+    }
+
+    .capture-hint { text-align: center; color: var(--apple-muted); margin-top: 12px; }
 }

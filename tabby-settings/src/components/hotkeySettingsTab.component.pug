@@ -1,11 +1,21 @@
 h3.mb-3(translate) Hotkeys
 
-.input-group.mb-4
+.input-group.mb-4.hotkey-search
     .input-group-text
         i.fas.fa-fw.fa-search
-    input.form-control(type='search', [placeholder]='"Search hotkeys"|translate', [(ngModel)]='hotkeyFilter')
+    input.form-control(type='search', [placeholder]='"Search hotkeys"|translate', [attr.aria-label]='"Search hotkeys"|translate', [(ngModel)]='hotkeyFilter')
 
-.mb-3
+.hotkey-sheet.mb-3(*ngIf='appleDesign')
+    .text-muted.hotkey-empty(*ngIf='hotkeyDescriptions && !appleHotkeys.length', role='status', translate) No matching hotkeys
+    .hotkey-row(*ngFor='let hotkey of appleHotkeys')
+        button.hotkey-id(type='button', [ngbTooltip]='hotkey.id', (click)='copyId(hotkey.id)') {{hotkey.name|translate}}
+        multi-hotkey-input(
+            [appleDesign]='true',
+            [hotkeys]='getHotkeys(hotkey.id) || []',
+            (hotkeysChange)='setHotkeys(hotkey.id, $event)'
+        )
+
+.mb-3(*ngIf='!appleDesign')
     ng-container(*ngFor='let hotkey of hotkeyDescriptions')
         .row.align-items-center(*ngIf='!hotkeyFilter || hotkeyFilterFn(hotkey, hotkeyFilter)')
             .col-8.py-2.hotkey-name-cell

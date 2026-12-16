@@ -1,7 +1,11 @@
-.modal-body
-    .d-flex.align-items-center.mb-3
+h3.modal-header.m-0.management-dialog-alt.d-none(translate) Vault is locked
+.modal-body.management-dialog.management-unlock
+    i.fas.fa-lock.management-dialog-symbol.management-dialog-alt.d-none(aria-hidden='true')
+
+    .d-flex.align-items-center.mb-3.management-unlock-row
         h3.m-0(translate) Vault is locked
         .ms-auto(ngbDropdown, placement='bottom-right')
+            .small.text-muted.mb-2.management-dialog-alt.d-none(translate) Remember
             button.btn.btn-link(ngbDropdownToggle, (click)='$event.stopPropagation()')
                 span(
                     *ngIf='rememberFor',
@@ -19,18 +23,29 @@
                     (click)='rememberFor = x',
                 ) {{getRememberForDisplay(x)}}
 
-    .text-muted.small.mb-3(translate)
+    .text-muted.small.mb-3.management-unlock-instructions(translate)
         | The master passphrase is kept in memory only. Closing Tabby requires unlocking the vault again.
 
-    .input-group
-        input.form-control.form-control-lg(
-            type='password',
-            autofocus,
-            [(ngModel)]='passphrase',
-            #input,
-            [placeholder]='"Master passphrase"|translate',
-            (keyup.enter)='passphrase && ok()',
-            (keyup.esc)='cancel()',
-        )
-        button.btn.btn-secondary((click)='ok()', *ngIf='passphrase')
-            i.fas.fa-check
+    .management-unlock-input
+        label.small.text-muted.mb-2.management-dialog-alt.d-none(for='vault-unlock-passphrase', translate) Master passphrase
+        .input-group
+            input#vault-unlock-passphrase.form-control.form-control-lg(
+                type='password',
+                autofocus,
+                [(ngModel)]='passphrase',
+                #input,
+                [attr.aria-label]='"Master passphrase"|translate',
+                [placeholder]='"Master passphrase"|translate',
+                (keyup.enter)='passphrase && ok()',
+                (keyup.esc)='cancel()',
+            )
+            button.btn.btn-secondary.management-dialog-icon-only(
+                *ngIf='passphrase',
+                (click)='ok()',
+                [attr.aria-label]='"Unlock"|translate',
+            )
+                i.fas.fa-check
+
+.modal-footer.management-dialog-alt.d-none
+    button.btn.btn-secondary((click)='cancel()', translate) Cancel
+    button.btn.btn-primary([disabled]='!passphrase', (click)='ok()', translate) Unlock

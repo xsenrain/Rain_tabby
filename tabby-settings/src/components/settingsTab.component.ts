@@ -20,6 +20,12 @@ import {
 import { SettingsTabProvider } from '../api'
 import { ReleaseNotesComponent } from './releaseNotesTab.component'
 
+const APPLE_NAV_GROUPS = [
+    ['profiles', 'window', 'terminal-appearance', 'terminal-color-scheme', 'hotkeys'],
+    ['terminal', 'terminal-shell', 'ssh'],
+    ['vault', 'config-sync', 'plugins'],
+]
+
 /** @hidden */
 @Component({
     selector: 'settings-tab',
@@ -38,6 +44,9 @@ export class SettingsTabComponent extends BaseTabComponent {
     updateAvailable = false
     showConfigDefaults = false
     allLanguages = LocaleService.allLanguages
+    navigationFilter = ''
+    private readonly classicNavigation: SettingsTabProvider[]
+    private readonly appleNavigation: SettingsTabProvider[]
     @HostBinding('class.pad-window-controls') padWindowControls = false
 
     constructor (
@@ -50,7 +59,7 @@ export class SettingsTabComponent extends BaseTabComponent {
         public updater: UpdaterService,
         private app: AppService,
         @Inject(SettingsTabProvider) public settingsProviders: SettingsTabProvider[],
-        translate: TranslateService,
+        private translate: TranslateService,
         injector: Injector,
     ) {
         super(injector)
@@ -58,6 +67,13 @@ export class SettingsTabComponent extends BaseTabComponent {
         this.settingsProviders = config.enabledServices(this.settingsProviders)
         this.settingsProviders = this.settingsProviders.filter(x => !!x.getComponentType())
         this.settingsProviders.sort((a, b) => a.weight - b.weight + a.title.localeCompare(b.title))
+        this.classicNavigation = [
+            ...this.settingsProviders.filter(provider => provider.prioritized),
+            ...this.settingsProviders.filter(provider => !provider.prioritized),
+        ]
+        const appleOrder = new Map(APPLE_NAV_GROUPS.flat().map((id, index) => [id, index]))
+        this.appleNavigation = [...this.classicNavigation].sort((a, b) =>
+            (appleOrder.get(a.id) ?? appleOrder.size) - (appleOrder.get(b.id) ?? appleOrder.size))
 
         this.configDefaults = yaml.dump(config.getDefaults())
 
@@ -69,6 +85,61 @@ export class SettingsTabComponent extends BaseTabComponent {
 
         this.subscribeUntilDestroyed(config.changed$, onConfigChange)
         onConfigChange()
+    }
+
+    @HostBinding('class.apple-settings') get appleSettings (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
+    }
+
+    get previousTab (): BaseTabComponent|undefined {
+        const parent = this.app.getParentTab(this)
+        return this.app.mruTabs.find(tab => tab !== this && tab !== parent && this.app.tabs.includes(tab))
+    }
+
+    backToTerminal (): void {
+        if (this.previousTab) {
+            this.app.selectTab(this.previousTab)
+        }
+    }
+
+    pageTitle (id: string): string {
+        if (!id || id === 'application') {
+            return this.appleSettings ? _('General') : _('Application')
+        }
+        if (id === 'config-file') {
+            return _('Config file')
+        }
+        return this.settingsProviders.find(provider => provider.id === id)?.title ?? id
+    }
+
+    navigationMatch (id: string): boolean {
+        const filter = this.navigationFilter.trim().toLocaleLowerCase()
+        return !this.appleSettings || !filter || this.translate.instant(this.pageTitle(id)).toLocaleLowerCase().includes(filter)
+    }
+
+    get navigationProviders (): SettingsTabProvider[] {
+        return this.appleSettings ? this.appleNavigation : this.classicNavigation
+    }
+
+    navigationDividerBefore (index: number): boolean {
+        const current = this.navigationProviders[index]
+        const previous = index > 0 ? this.navigationProviders[index - 1] : undefined
+        if (this.appleSettings) {
+            const group = (provider?: SettingsTabProvider) => provider ? APPLE_NAV_GROUPS.findIndex(ids => ids.includes(provider.id)) : 0
+            return !this.navigationFilter.trim() && group(previous) !== group(current)
+        }
+        return !current.prioritized && (!previous || previous.prioritized)
+    }
+
+    get navigationDividerBeforeConfig (): boolean {
+        return this.appleSettings
+            ? !this.navigationFilter.trim() && this.appleNavigation.length > 0
+            : !this.classicNavigation.some(provider => !provider.prioritized)
+    }
+
+    get firstNavigationMatch (): string|undefined {
+        return ['application', ...this.navigationProviders.map(provider => provider.id), 'config-file']
+            .find(id => this.navigationMatch(id))
     }
 
     async ngOnInit () {

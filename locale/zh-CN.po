@@ -944,6 +944,117 @@ msgstr "固定工具栏"
 msgid "Unpin toolbar"
 msgstr "取消固定工具栏"
 
+msgid "Continue"
+msgstr "继续"
+
+msgid "No matching color schemes"
+msgstr "未找到匹配的配色方案"
+
+msgid "No matching hotkeys"
+msgstr "未找到匹配的快捷键"
+
+msgid "Edit shortcut"
+msgstr "编辑快捷键"
+
+msgid "Remove shortcut"
+msgstr "移除快捷键"
+
+msgid "Press Esc to cancel"
+msgstr "按 Esc 取消"
+
+msgid "Foreground"
+msgstr "前景色"
+
+msgid "Background"
+msgstr "背景色"
+
+msgid "Cursor color"
+msgstr "光标颜色"
+
+msgid "Block cursor foreground"
+msgstr "块状光标前景色"
+
+msgid "Selection background"
+msgstr "选区背景色"
+
+msgid "Selection foreground"
+msgstr "选区前景色"
+
+msgid "SSH authentication"
+msgstr "SSH 身份验证"
+
+msgid "Verify the full fingerprint with your administrator before continuing."
+msgstr "请与管理员核对完整指纹后再继续。"
+
+msgid "Clear search"
+msgstr "清空搜索"
+
+msgid "Local forwarding"
+msgstr "本地转发"
+
+msgid "Remote forwarding"
+msgstr "远程转发"
+
+msgid "Listening address"
+msgstr "监听地址"
+
+msgid "Target address"
+msgstr "目标地址"
+
+msgid "No forwarded ports"
+msgstr "暂无端口转发"
+
+msgid "Session disconnected"
+msgstr "会话已断开"
+
+msgid "Search settings"
+msgstr "搜索设置"
+
+msgid "No matching settings"
+msgstr "没有匹配的设置"
+
+msgid "Back to terminal"
+msgstr "返回终端"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Unlock"
+msgstr "解锁"
+
+msgid "Safe mode"
+msgstr "安全模式"
+
+msgid "Open sync host"
+msgstr "打开同步服务"
+
+msgid "Icon and color"
+msgstr "图标与颜色"
+
+msgid "No matching icons"
+msgstr "未找到匹配的图标"
+
+msgid "All icons"
+msgstr "全部图标"
+
+msgid "Display"
+msgstr "显示"
+
+msgid "SSH agent"
+msgstr "SSH 代理"
+
+msgid "External tools"
+msgstr "外部工具"
+
+msgid "Restore pane"
+msgstr "还原窗格"
+
+msgid "Close pane"
+msgstr "关闭窗格"
+
+msgid "No matching commands"
+msgstr "未找到匹配的命令"
+
 msgid "Terminal colors are configured separately"
 msgstr "终端颜色由配色方案单独控制"
 

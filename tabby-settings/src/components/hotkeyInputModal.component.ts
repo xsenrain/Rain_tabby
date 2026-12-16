@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core'
 import { trigger, transition, style, animate } from '@angular/animations'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { HotkeysService, BaseComponent, Keystroke, ConfigService } from 'tabby-core'
+import { getKeycaps } from './hotkeyPresentation'
 
 const INPUT_TIMEOUT = 1000
 
@@ -38,6 +39,7 @@ const INPUT_TIMEOUT = 1000
 export class HotkeyInputModalComponent extends BaseComponent {
     @Input() value: Keystroke[] = []
     @Input() timeoutProgress = 0
+    getKeycaps = getKeycaps
 
     private lastKeyEvent: number|null = null
     private keyTimeoutInterval: number|null = null
@@ -63,6 +65,10 @@ export class HotkeyInputModalComponent extends BaseComponent {
 
     splitKeys (keys: string): string[] {
         return keys.split('+').map((x) => x.trim())
+    }
+
+    get appleDesign (): boolean {
+        return this.config.store.appearance.theme === 'Apple Design'
     }
 
     ngOnInit (): void {

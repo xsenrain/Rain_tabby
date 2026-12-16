@@ -1,3 +1,5 @@
+@use 'theme.apple.management';
+
 // Appended only while Apple Design is selected. The terminal keeps its own palette.
 body {
     color-scheme: dark;
@@ -219,6 +221,12 @@ app-root > .window > profile-tree {
 
 body app-root > title-bar { background: var(--apple-bar); }
 
+// Standalone Windows settings already has a navigation sidebar. Keep the tree
+// mounted to preserve its filter, groups and width when switching back.
+app-root.platform-win32 > .window:has(> .main.content > .content > tab-body.content-tab-active > settings-tab.apple-settings) > profile-tree {
+    display: none;
+}
+
 body app-root > .window {
     --tabs-height: max(38px, calc(52px * var(--spaciness)));
     --side-tab-width: max(150px, calc(200px * var(--spaciness)));
@@ -377,6 +385,75 @@ body app-root > .window {
             }
         }
         .btn-group, .transfer-tools { justify-content: center; flex-wrap: wrap; }
+    }
+}
+
+// Shared card treatment for real settings providers. The classic templates
+// keep their existing controls, order and interaction handlers.
+settings-tab.apple-settings {
+    .apple-preference-title { font-size: 25px; font-weight: 650; margin: 0 0 15px; }
+    .apple-preference-group, .apple-preference-single {
+        min-width: 0;
+        margin: 0 0 14px !important;
+        border: 1px solid var(--apple-line);
+        border-radius: 12px;
+        background: var(--apple-panel);
+    }
+    .apple-preference-group {
+        padding: 0 12px;
+        h3 {
+            margin: 0 !important;
+            padding-top: 10px;
+            color: var(--apple-muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+        .form-line {
+            border-bottom: 1px solid var(--apple-line);
+            &:last-child { border-bottom: 0; }
+        }
+        .form-line, .form-line > * { min-width: 0; }
+    }
+    .apple-preference-group[data-preference-group='agent']:not(:has(.form-line)) { display: none; }
+    .apple-preference-single { padding: 0 12px; }
+    .apple-preference-group .form-line, .apple-preference-single {
+        flex-wrap: wrap;
+        min-height: 49px;
+        gap: 7px;
+        padding-block: 8px;
+
+        > .header { flex: 1 1 190px; }
+        > .form-control { width: clamp(112px, 38%, 256px); }
+        .description { font-size: 12px; line-height: 1.35; }
+        .btn-group { flex-wrap: wrap; }
+        .btn-group .btn { padding: 4px 8px; font-size: 12px; }
+        .btn-check:checked + .btn { background-color: var(--apple-highlight); color: var(--theme-fg); }
+    }
+    .apple-preference-note {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--apple-line);
+        color: var(--theme-fg);
+        background: var(--apple-highlight);
+        font-size: 12px;
+    }
+    .apple-appearance-display { max-width: none; }
+    .apple-appearance-fonts {
+        display: flex;
+        flex-direction: column;
+        .apple-appearance-grid, .apple-appearance-preview, .apple-appearance-controls { display: contents; }
+        .apple-appearance-preview > color-scheme-preview {
+            order: -1;
+            margin: 12px 0 0;
+            min-width: 0;
+        }
+        > .form-line > .input-group { width: min(100%, 340px) !important; }
+        .font-size-input { width: min(88px, 29%); }
+    }
+    .apple-custom-css {
+        .form-line { min-height: auto; border: 0; }
+        > textarea { margin-bottom: 12px !important; resize: vertical; }
     }
 }
 

@@ -1,12 +1,29 @@
 .content
     ul.nav-pills(ngbNav, #nav='ngbNav', [activeId]='activeTab', orientation='vertical')
-        li(ngbNavItem='application')
-            a(ngbNavLink, draggable='false')
-                i.fas.fa-fw.fa-window-maximize.me-2
-                span(translate) Application
+        li.settings-nav-tools(*ngIf='appleSettings', role='presentation')
+            .settings-nav-title
+                .tabby-logo(aria-hidden='true')
+                strong(translate) Settings
+            .settings-search
+                i.fas.fa-search(aria-hidden='true')
+                input.form-control(
+                    type='search',
+                    [attr.aria-label]='"Search settings"|translate',
+                    [placeholder]='"Search settings"|translate',
+                    [(ngModel)]='navigationFilter',
+                    (keydown)='$event.stopPropagation()',
+                    (keydown.enter)='firstNavigationMatch && nav.select(firstNavigationMatch)'
+                )
+            p.settings-no-matches(*ngIf='!firstNavigationMatch', role='status', translate) No matching settings
+
+        li(ngbNavItem='application', [hidden]='!navigationMatch("application")')
+            a(ngbNavLink, draggable='false', data-settings-page='application')
+                i.fas.fa-fw.fa-window-maximize.me-2(aria-hidden='true')
+                span {{pageTitle("application")|translate}}
             ng-template(ngbNavContent)
-                .content-box
-                    .row
+                .content-box.settings-application
+                    h1.settings-page-title(*ngIf='appleSettings', translate) General
+                    .row.application-intro
                         .col-12.col-md-6
                             .logo-area
                                 .tabby-logo.mt-3
@@ -32,7 +49,8 @@
                                     i.fas.fa-sync
                                     span(translate) Update
 
-                        .col-12.col-md-6
+                        .col-12.col-md-6.application-links
+                            h3(*ngIf='appleSettings', translate) About
                             .list-group.list-group-light.mb-5
                                 button.list-group-item.list-group-item-action.link-card((click)='homeBase.reportBug()')
                                     i.fas.fa-fw.fa-bug
@@ -97,30 +115,22 @@
                             (ngModelChange)='config.save()'
                         )
 
-        ng-container(*ngFor='let provider of settingsProviders')
-            li(*ngIf='provider.prioritized', [ngbNavItem]='provider.id')
-                a.d-flex.align-items-center(ngbNavLink, draggable='false')
-                    i(class='fas fa-fw me-2 fa-{{provider.icon}}')
+        ng-container(*ngFor='let provider of navigationProviders; let index = index')
+            li.settings-nav-divider.mb-3(*ngIf='navigationDividerBefore(index)', role='presentation')
+            li([ngbNavItem]='provider.id', [hidden]='!navigationMatch(provider.id)')
+                a.d-flex.align-items-center(ngbNavLink, draggable='false', [attr.data-settings-page]='provider.id')
+                    i(class='fas fa-fw me-2 fa-{{provider.icon || (provider.prioritized ? "" : "puzzle-piece")}}', aria-hidden='true')
                     span {{provider.title|translate}}
                 ng-template(ngbNavContent)
                     settings-tab-body([provider]='provider')
 
-        .mb-3
-
-        ng-container(*ngFor='let provider of settingsProviders')
-            li(*ngIf='!provider.prioritized', [ngbNavItem]='provider.id')
-                a.d-flex.align-items-center(ngbNavLink, draggable='false')
-                    i(class='fas fa-fw me-2 fa-{{provider.icon || "puzzle-piece"}}')
-                    span {{provider.title|translate}}
-                ng-template(ngbNavContent)
-                    settings-tab-body([provider]='provider')
-
-        li(ngbNavItem='config-file')
-            a.d-flex.align-items-center(ngbNavLink, draggable='false')
+        li.settings-nav-divider.mb-3(*ngIf='navigationDividerBeforeConfig', role='presentation')
+        li(ngbNavItem='config-file', [hidden]='!navigationMatch("config-file")')
+            a.d-flex.align-items-center(ngbNavLink, draggable='false', data-settings-page='config-file')
                 i.fas.fa-fw.fa-code.me-2
                 span(translate) Config file
             ng-template.test(ngbNavContent)
-                .d-flex.flex-column.w-100.h-100
+                .settings-config.d-flex.flex-column.w-100.h-100
                     .h-100.d-flex
                         .w-100.d-flex.flex-column
                             h3(translate) Config file
@@ -151,7 +161,17 @@
                             i.fas.fa-external-link-square-alt.me-2
                             span(translate) Show config file
 
-    div([ngbNavOutlet]='nav')
+        li.settings-return(*ngIf='appleSettings && previousTab', role='presentation')
+            button.btn.btn-link(type='button', (click)='backToTerminal()')
+                i.fas.fa-arrow-left(aria-hidden='true')
+                span(translate) Back to terminal
+
+    .settings-main
+        .settings-breadcrumb(*ngIf='appleSettings')
+            span(translate) Settings
+            span(aria-hidden='true') /
+            strong {{pageTitle(nav.activeId)|translate}}
+        div([ngbNavOutlet]='nav')
 
 button.btn.btn-warning.btn-block(
     *ngIf='config.restartRequested',

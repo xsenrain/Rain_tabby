@@ -1,11 +1,12 @@
-.text-center(*ngIf='!vault.isEnabled()')
+.text-center.management-vault-empty(*ngIf='!vault.isEnabled()')
     i.fas.fa-key.fa-3x.m-3
     h3.m-3(translate) Vault is not configured
     .m-3(translate) Vault is an always-encrypted container for secrets such as SSH passwords and private key passphrases.
     button.btn.btn-primary.m-2((click)='enableVault()', translate) Set master passphrase
 
 div(*ngIf='vault.isEnabled()')
-    .d-flex.align-items-center.mb-3
+    .d-flex.align-items-center.mb-3.management-vault-heading
+        i.fas.fa-shield-alt.management-vault-symbol.d-none(aria-hidden='true')
         h3.m-0(translate) Vault
         .d-flex.ms-auto(ngbDropdown, *ngIf='vault.isEnabled()')
             button.btn.btn-secondary(ngbDropdownToggle, translate) Options
@@ -27,7 +28,7 @@ div(*ngIf='vault.isEnabled()')
                 [(ngModel)]='searchTerm'
             )
 
-        .text-center(*ngIf='!vaultContents.secrets.length')
+        .text-center.management-vault-empty(*ngIf='!vaultContents.secrets.length')
             i.fas.fa-empty-set.fa-3x
             h3.m-3(translate) Vault is empty
 
@@ -37,7 +38,7 @@ div(*ngIf='vault.isEnabled()')
                 .me-auto {{getSecretLabel(secret)}}
 
                 .hover-reveal(ngbDropdown)
-                    button.btn.btn-link(ngbDropdownToggle)
+                    button.btn.btn-link(ngbDropdownToggle, [attr.aria-label]='"Options"|translate')
                         i.fas.fa-ellipsis-v
                     div(ngbDropdownMenu)
                         button(ngbDropdownItem, (click)='showSecret(secret)')
@@ -69,7 +70,7 @@ div(*ngIf='vault.isEnabled()')
                             span(translate) Delete
 
         h3.mt-5(translate) Options
-        .form-line
+        .form-line.management-vault-options
             .header
                 .title(translate) Encrypt config file
                 .description(translate) Puts all of Tabby's configuration into the vault
@@ -78,7 +79,7 @@ div(*ngIf='vault.isEnabled()')
                 (click)='toggleConfigEncrypted()',
             )
 
-    .text-center(*ngIf='!vaultContents')
+    .text-center.management-vault-empty(*ngIf='!vaultContents')
         i.fas.fa-key.fa-3x
         h3.m-3(translate) Vault is locked
         button.btn.btn-primary.m-2((click)='loadVault()', translate) Show vault contents

@@ -1,4 +1,24 @@
-h3.mb-3(translate) Window
+h3.window-heading.mb-3(translate) Window
+
+.interface-appearance(*ngIf='config.store.appearance.theme === "Apple Design"')
+    .btn-group.interface-modes(role='group', [attr.aria-label]='"Interface mode"|translate')
+        button.btn.btn-secondary.mode-card(
+            type='button',
+            *ngFor='let mode of interfaceModes',
+            [attr.data-mode]='mode.value',
+            [class.active]='config.store.appearance.interfaceMode === mode.value',
+            [attr.aria-pressed]='config.store.appearance.interfaceMode === mode.value',
+            (click)='config.store.appearance.interfaceMode = mode.value; config.save()'
+        )
+            span.mode-preview(aria-hidden='true')
+                span.mode-window
+                    span.mode-window-side
+                    span.mode-window-content
+                        i
+                        i
+                        i
+            span.mode-label {{mode.label|translate}}
+    p.text-muted.mode-description(translate) Terminal colors are configured separately
 
 .form-line(*ngIf='themes.length > 1')
     .header
@@ -8,18 +28,6 @@ h3.mb-3(translate) Window
         (ngModelChange)='saveConfiguration()',
     )
         option(*ngFor='let theme of themes', [ngValue]='theme.name') {{theme.name|translate}}
-
-.form-line(*ngIf='config.store.appearance.theme === "Apple Design"')
-    .header
-        .title(translate) Interface mode
-        .description(translate) Terminal colors are configured separately
-    .btn-group(role='group')
-        button.btn.btn-secondary(
-            *ngFor='let mode of interfaceModes',
-            [class.active]='config.store.appearance.interfaceMode === mode.value',
-            [attr.aria-pressed]='config.store.appearance.interfaceMode === mode.value',
-            (click)='config.store.appearance.interfaceMode = mode.value; config.save()'
-        ) {{mode.label | translate}}
 
 .form-line
     .header
@@ -224,7 +232,7 @@ h3.mt-4(translate) Docking
             id='dockScreenCurrent',
             value='current'
         )
-        label.btn.btn-secondary(id='dockScreenCurrent')
+        label.btn.btn-secondary(for='dockScreenCurrent')
             span(translate) Current
         input.btn-check(
             *ngFor='let screen of screens',

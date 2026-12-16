@@ -1,6 +1,6 @@
-h3.mb-3(translate) Profiles
+h3.profiles-heading.mb-3(translate) Profiles
 
-ul.nav-tabs(ngbNav, #nav='ngbNav')
+ul.nav-tabs.profiles-nav(ngbNav, #nav='ngbNav')
     li(ngbNavItem)
         a(ngbNavLink, translate) Profiles
         ng-template(ngbNavContent)
@@ -23,7 +23,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                             [ngValue]='profile.id'
                         ) {{profile.name}}
 
-            .d-flex.mb-3
+            .d-flex.mb-3.profile-actions
                 .input-group
                     .input-group-text
                         i.fas.fa-fw.fa-search
@@ -46,7 +46,7 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                     ng-container(*ngTemplateOutlet='recursiveGroup; context: {$implicit: group}')
 
             ng-template(#recursiveGroup let-group)
-                .collapse-item.d-flex.align-items-center.p-1((click)='toggleGroupCollapse(group)')
+                .collapse-item.profile-group-row.d-flex.align-items-center.p-1((click)='toggleGroupCollapse(group)')
                     profile-icon.ms-1([icon]='group.icon ?? (group.collapsed ? "far fa-folder" : "far fa-folder-open")', [color]='group?.color')
                     span.ms-3.me-auto {{ group.name || ("Ungrouped"|translate) }}
 
@@ -57,10 +57,10 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
 
                 ng-container(*ngIf='!group.collapsed')
                     ng-container(*ngFor='let profile of group.profiles')
-                        .collapse-item.d-flex.align-items-center.p-1.ps-4(*ngIf='isProfileVisible(profile)', [class.list-group-item-action]='!profile.isBuiltin', (click)='profile.isBuiltin ? null : editor.editProfile(profile)')
+                        .collapse-item.profile-settings-row.d-flex.align-items-center.p-1.ps-4(*ngIf='isProfileVisible(profile)', [class.list-group-item-action]='!profile.isBuiltin', (click)='profile.isBuiltin ? null : editor.editProfile(profile)')
                             profile-icon.ms-1([icon]='profile.icon', [color]='profile.color')
-                            span.ms-3.no-wrap {{ profile.name }}
-                            .text-muted.no-wrap.ms-2 {{ getDescription(profile) }}
+                            span.ms-3.no-wrap.profile-settings-name {{ profile.name }}
+                            .text-muted.no-wrap.ms-2.profile-settings-description {{ getDescription(profile) }}
                             .me-auto
                             button.btn.btn-link.hover-reveal.ms-1(*ngIf='!profile.isTemplate', (click)='$event.stopPropagation(); launchProfile(profile)')
                                 i.fas.fa-play

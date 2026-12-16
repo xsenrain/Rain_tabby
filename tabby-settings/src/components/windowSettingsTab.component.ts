@@ -19,6 +19,7 @@ import {
 @Component({
     selector: 'window-settings-tab',
     templateUrl: './windowSettingsTab.component.pug',
+    styleUrls: ['./windowSettingsTab.component.scss'],
 })
 export class WindowSettingsTabComponent extends BaseComponent {
     screens: Screen[]
